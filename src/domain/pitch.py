@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -88,6 +87,13 @@ class DimensionScores:
     team:           float = 0.0
     ask:            float = 0.0
     unique_insight: float = 0.0
+
+    def __post_init__(self) -> None:
+        for name in DIMENSION_NAMES:
+            value = float(getattr(self, name))
+            if value != value:
+                value = 0.0
+            setattr(self, name, min(100.0, max(0.0, value)))
 
     def as_dict(self) -> dict[str, float]:
         return {k: getattr(self, k) for k in DIMENSION_NAMES}

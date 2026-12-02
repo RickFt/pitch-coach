@@ -8,7 +8,7 @@ Each rubric entry contains:
 """
 from __future__ import annotations
 
-from src.domain.pitch import DIMENSION_NAMES, PitchContext
+from src.domain.pitch import PitchContext
 
 # ---------------------------------------------------------------------------
 # Rubric catalogue

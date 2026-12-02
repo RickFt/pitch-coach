@@ -47,6 +47,23 @@ Pour une session réelle :
 
 Sans ces deux clés, le serveur peut démarrer, mais le coaching et les comptes ne répondent pas.
 
+## Reprendre le moteur
+
+Le paquet `pitch_coach` n’a aucune dépendance. Un autre projet l’importe sans lancer le site :
+
+```bash
+pip install -e .
+```
+
+```python
+from pitch_coach import PitchContext, extract_live_signals, get_weights
+
+signals = extract_live_signals("Euh, peut-être que le marché est grand.", "standard")
+weights = get_weights(PitchContext(target="investor").target)
+```
+
+Les notes restent entre 0 et 100. Un jury inconnu retombe sur la grille investisseur. Les poids de chaque grille somment à 1.
+
 ## Carte du dépôt
 
 | Chemin | Rôle |
@@ -65,7 +82,7 @@ Le détail du découpage est dans [docs/architecture.md](docs/architecture.md).
 La suite publique ne demande ni clé, ni GPU, ni modèle :
 
 ```bash
-python -m pytest tests/test_domain_layer.py tests/test_cloud_storage.py tests/test_training_config.py tests/test_manifests.py tests/test_quality_gate.py tests/test_external_code_safety_scan.py tests/test_external_knowledge_intake.py tests/test_coach_live_summary.py tests/test_evaluate_lipsync.py -q
+python -m pytest tests/test_domain_layer.py tests/test_engine_contract.py tests/test_cloud_storage.py tests/test_training_config.py tests/test_manifests.py tests/test_quality_gate.py tests/test_external_code_safety_scan.py tests/test_external_knowledge_intake.py tests/test_coach_live_summary.py tests/test_evaluate_lipsync.py -q
 ```
 
 GitHub Actions lance cette suite sur chaque push et chaque pull request. La procédure est dans [CONTRIBUTING.md](CONTRIBUTING.md).

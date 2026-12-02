@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
-from src.domain.pitch import DimensionScores, PitchAnalysis, PitchContext
+from src.domain.pitch import PitchAnalysis, PitchContext
 from src.domain.coach import CoachRebound, CoachSession, LiveSignals
 
 # ---------------------------------------------------------------------------
@@ -189,20 +190,33 @@ def build_rebound(
     )
 
 
+def _fold(text: str) -> str:
+    """Lowercase and drop accents so « peut-être » matches the marker « peut-etre »."""
+    normalized = (
+        str(text or "")
+        .replace("\u2019", "'")
+        .replace("\u2018", "'")
+        .replace("`", "'")
+    )
+    decomposed = unicodedata.normalize("NFKD", normalized.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _marker_hits(text: str, words: list[str], token: str) -> int:
+    if any(ch in token for ch in " -'"):
+        return text.count(token)
+    return sum(1 for word in words if word == token)
+
+
 def extract_live_signals(transcript: str, session_mode: str = "standard") -> LiveSignals:
     """Detect speech quality signals (fillers, hesitations, weak markers)."""
-    text  = str(transcript or "").strip()
-    lower = text.lower()
+    text = str(transcript or "").strip()
+    lower = _fold(text)
     words = re.findall(r"\b\w+\b", lower)
     total = len(words)
 
-    filler_count = 0
-    for token in _FILLER_TOKENS:
-        filler_count += lower.count(token) if " " in token else sum(1 for w in words if w == token)
-
-    weak_count = 0
-    for token in _WEAK_MARKERS:
-        weak_count += lower.count(token) if " " in token else sum(1 for w in words if w == token)
+    filler_count = sum(_marker_hits(lower, words, token) for token in _FILLER_TOKENS)
+    weak_count = sum(_marker_hits(lower, words, token) for token in _WEAK_MARKERS)
 
     hesitations = sum(1 for i in range(1, len(words)) if words[i] == words[i - 1])
     filler_pct  = round((filler_count / total) * 100.0, 1) if total else 0.0

@@ -17,7 +17,7 @@ Ouvre une issue si le changement touche le score, l’API ou le format des donn�
 Lance la suite légère avant d’ouvrir la pull request :
 
 ```bash
-python -m pytest tests/test_domain_layer.py tests/test_cloud_storage.py tests/test_training_config.py tests/test_manifests.py tests/test_quality_gate.py tests/test_external_code_safety_scan.py tests/test_external_knowledge_intake.py tests/test_coach_live_summary.py tests/test_evaluate_lipsync.py -q
+python -m pytest tests/test_domain_layer.py tests/test_engine_contract.py tests/test_cloud_storage.py tests/test_training_config.py tests/test_manifests.py tests/test_quality_gate.py tests/test_external_code_safety_scan.py tests/test_external_knowledge_intake.py tests/test_coach_live_summary.py tests/test_evaluate_lipsync.py -q
 ```
 
 Si tu modifies le tableau de bord ou l’évaluation, lance aussi les tests du fichier concerné.

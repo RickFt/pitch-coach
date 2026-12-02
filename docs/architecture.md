@@ -24,6 +24,10 @@ flowchart LR
   Configs --> AV
 ```
 
+## Point d’entrée stable
+
+Un autre projet importe `pitch_coach`. Ce paquet réexporte le domaine et n’entraîne ni Flask, ni Supabase, ni modèle. Le site reste dans `src.dashboard`.
+
 ## Domaine
 
 `src/domain` est du Python pur. Pas de Flask, pas de base, pas d’appel à un modèle.
