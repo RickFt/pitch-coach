@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Generation - Quota Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .quota-status {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .quota-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .quota-item {
+            padding: 15px;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .quota-label {
+            color: #666;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .quota-value {
+            color: #333;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .quota-limit {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .form-section {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .result {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result pre {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Video Generation Demo</h1>
+        <p class="subtitle">Test the quota system with limited daily budget</p>
+        
+        <!-- Quota Status -->
+        <div class="quota-status">
+            <h2 style="font-size: 16px; margin-bottom: 15px; color: #333;">Today's Quota</h2>
+            <div id="quota-info" style="color: #999; text-align: center; padding: 40px 20px;">
+                Loading quota status...
+            </div>
+        </div>
+        
+        <!-- Video Generation Form -->
+        <div class="form-section">
+            <h2 style="font-size: 16px; margin-bottom: 20px; color: #333;">Generate Video</h2>
+            
+            <div id="alerts"></div>
+            
+            <form id="videoForm">
+                <div class="form-group">
+                    <label for="script">Script (required)</label>
+                    <textarea id="script" placeholder="What should the avatar say?" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="character">Character</label>
+                        <select id="character">
+                            <option value="avatar_01">Avatar 1 (Female)</option>
+                            <option value="avatar_02">Avatar 2 (Male)</option>
+                            <option value="avatar_03">Avatar 3 (Neutral)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duration">Duration (seconds)</label>
+                        <input type="number" id="duration" value="30" min="10" max="60">
+                    </div>
+                </div>
+                
+                <button type="submit" id="submitBtn">Generate Video</button>
+            </form>
+        </div>
+        
+        <!-- Result -->
+        <div id="result" class="result">
+            <h3 style="margin-bottom: 10px; color: #333;">Response</h3>
+            <pre id="resultContent"></pre>
+        </div>
+    </div>
+    
+    <script>
+        async function loadQuota() {
+            try {
+                const resp = await fetch('/api/video/quota');
+                if (!resp.ok) throw new Error('Failed to load quota');
+                
+                const data = await resp.json();
+                const today = data.today;
+                const remaining = data.remaining;
+                
+                const quotaHtml = `
+                    <div class="quota-row">
+                        <div class="quota-item">
+                            <div class="quota-label">Videos Used</div>
+                            <div class="quota-value">${today.video_count}</div>
+                            <div class="quota-limit">Limit: ${data.limits.max_videos_per_day}</div>
+                        </div>
+                        <div class="quota-item">
+                            <div class="quota-label">Duration Used</div>
+                            <div class="quota-value">${today.total_seconds}s</div>
+                            <div class="quota-limit">Limit: ${data.limits.max_seconds_per_day}s</div>
+                        </div>
+                        <div class="quota-item">
+                            <div class="quota-label">Budget Used</div>
+                            <div class="quota-value">$${(today.total_cost_cents / 100).toFixed(2)}</div>
+                            <div class="quota-limit">Limit: $${(data.limits.max_cost_cents_per_day / 100).toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <div style="color: #666; font-size: 13px;">
+                        <strong>Remaining today:</strong>
+                        ${remaining.videos} videos, ${remaining.seconds}s duration, $${(remaining.cost_cents / 100).toFixed(2)} budget
+                    </div>
+                `;
+                
+                document.getElementById('quota-info').innerHTML = quotaHtml;
+            } catch (err) {
+                document.getElementById('quota-info').innerHTML = `<div class="alert alert-error">Error: ${err.message}</div>`;
+            }
+        }
+        
+        function showAlert(message, type = 'info') {
+            const alertsDiv = document.getElementById('alerts');
+            const alertEl = document.createElement('div');
+            alertEl.className = `alert alert-${type}`;
+            alertEl.textContent = message;
+            alertsDiv.appendChild(alertEl);
+            setTimeout(() => alertEl.remove(), 5000);
+        }
+        
+        document.getElementById('videoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const script = document.getElementById('script').value;
+            const character = document.getElementById('character').value;
+            const duration = parseInt(document.getElementById('duration').value);
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> Generating...';
+            
+            try {
+                const resp = await fetch('/api/video/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        character_id: character,
+                        script: script,
+                        duration_seconds: duration,
+                        language: 'en'
+                    })
+                });
+                
+                const data = await resp.json();
+                
+                if (resp.status === 402) {
+                    showAlert(data.message, 'error');
+                } else if (resp.ok) {
+                    showAlert('Video generation started!', 'success');
+                    document.getElementById('resultContent').textContent = JSON.stringify(data, null, 2);
+                    document.getElementById('result').style.display = 'block';
+                    document.getElementById('script').value = '';
+                    loadQuota();
+                } else {
+                    showAlert(data.error || 'Unknown error', 'error');
+                }
+            } catch (err) {
+                showAlert(err.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Generate Video';
+            }
+        });
+        
+        // Load quota on page load
+        loadQuota();
+        
+        // Refresh quota every 10 seconds
+        setInterval(loadQuota, 10000);
+    </script>
+</body>
+</html>

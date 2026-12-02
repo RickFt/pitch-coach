@@ -1,0 +1,1 @@
+Suppression des anciennes pages livechat_voice_ws.html, livechat_voice.html, livechat_test.html validée par l'utilisateur.

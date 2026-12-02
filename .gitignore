@@ -1,0 +1,57 @@
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+
+# Secrets — never commit
+.env
+NEOMA_Venture_LAB/
+Glaucoia.ipynb
+.env.local
+.env.*.local
+
+# Large data / model files
+data/
+models/
+results/
+checkpoints/
+
+# External ML repos: keep source code, ignore heavy runtime artifacts
+SadTalker/venv/
+SadTalker/checkpoints/
+SadTalker/results/
+SadTalker/results_test/
+SadTalker/gfpgan/weights/
+Wav2Lip/venv/
+Wav2Lip/checkpoints/
+Wav2Lip/results/
+syncnet_python/venv/
+
+# Large model assets
+*.pth
+*.ckpt
+*.bin
+
+# Logs & temp files
+*.log
+*.tmp
+tmp_*.txt
+
+# Media outputs (runtime-generated — static landing videos in src/dashboard/static/ are committed)
+data/**/*.mp4
+data/**/*.wav
+data/**/*.mp3
+data/**/*.webm
+*.wav
+*.mp3
+*.webm
+
+# Misc
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+
+# Additional ML tmp files
+syncnet_python/tmp_eval/
+SadTalker/tmp/
+

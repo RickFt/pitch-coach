@@ -1,0 +1,55 @@
+seed: 42
+device: cuda
+
+paths:
+  unlabeled_manifest: data/manifests/unlabeled_manifest.jsonl
+  train_manifest: data/manifests/train_manifest.jsonl
+  val_manifest: data/manifests/val_manifest.jsonl
+  checkpoints_dir: checkpoints/ssl
+
+training:
+  batch_size: 2
+  num_workers: 0
+  epochs: 20
+  lr: 0.0003
+  weight_decay: 0.0001
+  grad_clip_norm: 1.0
+  mask_ratio_audio: 0.2
+  mask_ratio_video: 0.75
+
+modalities:
+  sample_rate: 16000
+  audio_seconds: 12
+  n_mels: 80
+  video_fps: 10
+  video_seconds: 12
+  video_size: 160
+
+model:
+  audio_hidden: 192
+  video_hidden: 192
+  fusion_hidden: 256
+  num_heads: 8
+  num_layers_audio: 2
+  num_layers_video: 2
+  num_layers_fusion: 2
+  dropout: 0.1
+
+ssl:
+  proj_dim: 256
+  temperature: 0.07
+  audio_recon_weight: 1.0
+  video_recon_weight: 1.0
+  av_contrastive_weight: 1.0
+
+# Dummy sections for SSL (not used, but required by config validator)
+labels:
+  - vertical_score
+  - vertical_tags
+
+loss_weights:
+  huber_loss_weight: 1.0
+  general_tags_weight: 1.0
+  vertical_tags_weight: 1.0
+  general_score_weight: 1.0
+  vertical_score_weight: 1.0

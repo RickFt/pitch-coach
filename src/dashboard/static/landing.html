@@ -1,0 +1,3335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project X | AI Pitch Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,:before,:after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"IBM Plex Sans",sans-serif;background:#f8fafc;color:var(--text);overflow-x:hidden}
+:root{
+  --bg:#f8fafc;
+  --bg-soft:#f1f5f9;
+  --panel:rgba(255,255,255,.85);
+  --panel-strong:rgba(255,255,255,.98);
+  --line:rgba(61,94,148,.1);
+  --text-on-dark:#e7edf8;
+  --muted-on-dark:#b3bfd4;
+  --text-on-light:#0f172a;
+  --muted-on-light:#334155;
+  --text:var(--text-on-light);
+  --muted:#64748b;
+  --teal:#1f3f73;
+  --teal-strong:#17325b;
+  --amber:#f2b56b;
+  --glow:rgba(44,84,145,.1);
+  --radius:24px;
+  --shadow:0 30px 90px rgba(0,0,0,.08);
+  --max:1240px;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(31,63,115,.2), transparent 34%),
+    radial-gradient(circle at 85% 15%, rgba(242,181,107,.12), transparent 24%),
+    radial-gradient(circle at 50% 100%, rgba(44,84,145,.12), transparent 36%),
+    linear-gradient(180deg, rgba(255,255,255,.015), rgba(255,255,255,0));
+  pointer-events:none;
+}
+body:after{
+  content:"";
+  position:fixed;
+  inset:0;
+  opacity:.08;
+  pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px);
+  background-size:92px 92px;
+  mask-image:radial-gradient(circle at center, black 32%, transparent 82%);
+}
+a{color:inherit;text-decoration:none}
+.shell{position:relative;z-index:1}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  backdrop-filter:blur(14px);
+  background:rgba(255,255,255,.68);
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+.topbar-inner,.section-inner,.footer-inner{width:min(var(--max),calc(100% - 40px));margin:0 auto}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:24px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg, rgba(31,63,115,.36), rgba(242,181,107,.12));
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 34px rgba(0,0,0,.28);
+  color:var(--text-on-light);
+  font-family:"Syne",sans-serif;font-weight:800;font-size:16px;letter-spacing:.08em;
+}
+.brand-copy strong{display:block;font-family:"Syne",sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.brand-copy span{display:block;font-size:12px;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.nav a{font-size:13px;color:var(--muted);transition:color .2s ease}
+.nav a:hover{color:var(--text)}
+.button-row{display:flex;gap:12px;flex-wrap:wrap}
+.topbar-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lang-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.lang-btn{border:none;background:transparent;color:var(--muted);padding:8px 12px;border-radius:999px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s ease,color .2s ease}
+.lang-btn.active{background:rgba(255,255,255,.12);color:var(--text)}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;
+  border:1px solid rgba(0,0,0,.08);font-size:13px;font-weight:600;letter-spacing:.02em;
+  transition:transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+  transform:translate3d(0,0,0);
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg, var(--teal), #c4fff2);color:var(--text-on-light);border-color:transparent;box-shadow:0 18px 38px rgba(141,224,207,.24)}
+.btn-secondary{background:rgba(0,0,0,.02);color:var(--text)}
+.btn-magnetic{will-change:transform}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:54px 0 70px}
+#orb-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.96}
+.hero-vignette{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 64% 54%, transparent 0%, rgba(7,16,21,.26) 52%, rgba(7,16,21,.78) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+.hero-inner{position:relative;z-index:1;width:min(var(--max),calc(100% - 40px));margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:42px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:22px;
+  border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(0,0,0,.08);
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cce6df;
+}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 16px var(--teal)}
+.hero-copy h1{
+  margin:0;max-width:12ch;font-family:"Syne",sans-serif;font-size:clamp(3.5rem,8vw,7.2rem);
+  line-height:.92;letter-spacing:-.06em;text-transform:uppercase;
+}
+.hero-copy h1 span{display:block;color:#cfe0ff}
+.hero-copy p{
+  margin:24px 0 0;max-width:62ch;font-size:18px;line-height:1.72;color:var(--muted)
+}
+.hero-copy p em{font-family:"Instrument Serif",serif;font-style:italic;color:#d9d0c0;font-size:1.12em}
+.hero-actions{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+.hero-foot{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px;color:#c4cedf}
+.hero-stat strong{display:block;font-size:26px;font-family:"Syne",sans-serif}
+.hero-stat span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hero-side{display:grid;gap:18px}
+.glass-card{
+  position:relative;background:linear-gradient(180deg, rgba(14,28,37,.9), rgba(8,17,22,.68));
+  border:1px solid rgba(0,0,0,.08);border-radius:30px;padding:24px;box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.glass-card:before{
+  content:"";position:absolute;inset:-1px auto auto -1px;width:42%;height:1px;
+  background:linear-gradient(90deg, rgba(141,224,207,.58), transparent);
+}
+.pulse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.pulse-item{padding:16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.pulse-item strong{display:block;font-size:26px;font-family:"Syne",sans-serif;margin-bottom:6px}
+.pulse-item span{display:block;color:var(--muted);font-size:12px;line-height:1.5;text-transform:uppercase;letter-spacing:.05em}
+.mini-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c5d4ea}
+.stack-lines{display:grid;gap:10px;margin-top:16px}
+.stack-line{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+.stack-line:last-child{border-bottom:none;padding-bottom:0}
+.stack-line span:last-child{color:#d5deec}
+.quote{font-size:20px;line-height:1.55;color:#e2e8f3;max-width:18ch}
+.quote-thesis{font-size:19px;line-height:1.55;font-style:italic;max-width:22ch}
+.section{padding:84px 0;position:relative}
+.section-divider{height:1px;background:linear-gradient(90deg, transparent, rgba(141,224,207,.34), transparent);opacity:.6}
+.section-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:34px;flex-wrap:wrap}
+.section-kicker{color:#c5d4ea;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.section-title{margin:0;font-family:"Syne",sans-serif;font-size:clamp(2rem,4vw,3.7rem);line-height:.96;letter-spacing:-.05em;text-transform:uppercase;max-width:10ch}
+.section-copy{max-width:58ch;color:var(--muted);font-size:16px;line-height:1.8}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.feature-card,.metric-card,.journey-card,.case-card,.cta-panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:var(--shadow)
+}
+.feature-card,.journey-card,.case-card,.work-card{transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease}
+.feature-card:hover,.journey-card:hover,.case-card:hover,.work-card:hover{transform:translateY(-4px);border-color:rgba(141,224,207,.34);box-shadow:0 34px 100px rgba(0,0,0,.34)}
+.feature-card h3,.metric-card h3,.journey-card h3,.case-card h3{margin:0 0 12px;font-size:20px;font-family:"Syne",sans-serif;letter-spacing:-.03em}
+.feature-card p,.metric-card p,.journey-card p,.case-card p{margin:0;color:var(--muted);line-height:1.7}
+.feature-index{font-family:"Instrument Serif",serif;font-size:30px;color:var(--amber);margin-bottom:18px}
+.metrics-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.metric-band{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.metric-chip{padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.metric-chip strong{display:block;font-size:20px;font-family:"Syne",sans-serif}
+.metric-chip span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.journey-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.journey-step{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#cbd8eb;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.journey-step i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;background:rgba(141,224,207,.14);border:1px solid rgba(141,224,207,.18)}
+.case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.case-tag{display:inline-flex;padding:7px 11px;border-radius:999px;background:rgba(242,181,107,.18);border:1px solid rgba(242,181,107,.26);color:var(--text-on-light);font-size:12px;margin-bottom:16px}
+.ticker-wrap{
+  position:relative;
+  margin-top:18px;
+  border:1px solid rgba(255,255,255,.06);
+  border-left:none;
+  border-right:none;
+  background:rgba(0,0,0,.02);
+  overflow:hidden;
+}
+.ticker-track{display:flex;gap:14px;min-width:max-content;padding:14px 0;animation:tickerMove 30s linear infinite}
+.ticker-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  border:1px solid rgba(0,0,0,.08);background:rgba(7,16,21,.5);font-size:12px;color:#d5ece6;text-transform:uppercase;letter-spacing:.06em
+}
+.ticker-pill b{font-family:"Syne",sans-serif;font-size:12px;color:#cadad5}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.scene-journey{
+  position:relative;
+  height:600vh;
+  background:linear-gradient(180deg, rgba(5,10,14,.24), rgba(6,13,18,.82) 20%, rgba(4,8,12,.98) 100%);
+}
+.scene-sticky{
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:hidden;
+  border-top:1px solid rgba(255,255,255,.04);
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+#journey-canvas,
+.scene-shade,
+.scene-grid,
+.scene-copy{position:absolute;inset:0}
+#journey-canvas{width:100%;height:100%}
+.scene-shade{
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0%, rgba(5,10,14,.12) 34%, rgba(5,10,14,.78) 100%),
+    linear-gradient(180deg, rgba(7,16,21,.1), rgba(7,16,21,.38));
+}
+.scene-grid{
+  pointer-events:none;
+  opacity:.1;
+  background-image:linear-gradient(rgba(141,224,207,.15) 1px, transparent 1px),linear-gradient(90deg, rgba(141,224,207,.15) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:linear-gradient(180deg, transparent, rgba(0,0,0,.86) 40%, transparent);
+  transform:perspective(900px) rotateX(72deg) translateY(38vh) scale(1.7);
+  transform-origin:center center;
+}
+.scene-copy{
+  z-index:2;
+  width:min(var(--max),calc(100% - 40px));
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(280px,360px) minmax(0,620px);
+  gap:36px;
+  align-items:center;
+  pointer-events:none;
+}
+.scene-copy-inner{max-width:620px}
+.scene-map{
+  position:relative;
+  align-self:center;
+  padding:26px 22px 26px 28px;
+  border-radius:28px;
+  background:rgba(7,16,21,.34);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 20px 50px rgba(0,0,0,.22);
+  backdrop-filter:blur(10px);
+}
+.scene-map-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c7d5ea;margin-bottom:18px}
+.scene-map-track{position:relative;display:grid;gap:10px;padding-left:20px}
+.scene-map-track:before{
+  content:"";
+  position:absolute;
+  left:7px;
+  top:4px;
+  bottom:4px;
+  width:1px;
+  background:rgba(255,255,255,.09);
+}
+.scene-map-progress{
+  position:absolute;
+  left:7px;
+  top:4px;
+  width:1px;
+  height:calc(var(--sceneProgress, 0) * (100% - 8px));
+  background:linear-gradient(180deg, var(--amber), var(--teal));
+  box-shadow:0 0 14px rgba(141,224,207,.34);
+}
+.scene-map-item{position:relative;display:grid;gap:2px;opacity:.38;transition:opacity .28s ease, transform .28s ease;color:#89a29c}
+.scene-map-item.active{opacity:1;transform:translateX(4px);color:#eef2f8}
+.scene-map-item.passed{opacity:.72;color:#c9e7e0}
+.scene-map-dot{
+  position:absolute;
+  left:-20px;
+  top:6px;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(7,16,21,.92);
+  box-shadow:0 0 0 4px rgba(7,16,21,.6);
+}
+.scene-map-item.active .scene-map-dot,.scene-map-item.passed .scene-map-dot{background:linear-gradient(135deg, var(--amber), var(--teal));border-color:transparent}
+.scene-map-label{font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.scene-map-sub{font-size:11px;color:var(--muted)}
+.scene-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 14px;
+  border-radius:999px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(0,0,0,.08);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  color:#d8efe9;
+}
+.scene-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 16px rgba(242,181,107,.65)}
+.scene-title{
+  margin:18px 0 0;
+  font-family:"Syne",sans-serif;
+  font-size:clamp(2.8rem,6vw,6rem);
+  line-height:.92;
+  letter-spacing:-.06em;
+  text-transform:uppercase;
+  max-width:10ch;
+}
+.scene-description{
+  margin:20px 0 0;
+  max-width:54ch;
+  font-size:18px;
+  line-height:1.75;
+  color:#becbe0;
+}
+#scene-description{
+  display:inline-block;
+  width:fit-content;
+  padding:4px 12px;
+  border-radius:999px;
+  color:#1b6a49;
+  background:rgba(240,250,245,.78);
+  border:1px solid rgba(27,106,73,.3);
+  backdrop-filter:blur(4px);
+  text-shadow:0 1px 0 rgba(255,255,255,.62);
+}
+.scene-hud{
+  margin-top:26px;
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.scene-chip{
+  padding:10px 12px;
+  border-radius:16px;
+  background:rgba(7,16,21,.42);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 16px 28px rgba(0,0,0,.24);
+}
+.scene-chip strong{display:block;font-family:"Syne",sans-serif;font-size:16px}
+.scene-chip span{display:block;margin-top:4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.scene-steps{
+  position:relative;
+  z-index:3;
+  width:min(var(--max),calc(100% - 40px));
+  margin:0 auto;
+  padding:22vh 0 18vh;
+}
+.scene-step{
+  min-height:80vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-end;
+}
+.scene-panel{
+  width:min(460px,100%);
+  margin-top:2vh;
+  padding:24px;
+  border-radius:26px;
+  background:rgba(7,16,21,.48);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 24px 80px rgba(0,0,0,.28);
+  opacity:.42;
+  transform:translateY(24px) scale(.96);
+  transition:opacity .35s ease, transform .35s ease, border-color .35s ease;
+}
+.scene-step.active .scene-panel{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  border-color:rgba(141,224,207,.28);
+}
+.scene-index{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c6e6de}
+.scene-panel h3{margin:10px 0 12px;font-family:"Syne",sans-serif;font-size:28px;letter-spacing:-.04em}
+.scene-panel p{margin:0;color:#b3c8c2;line-height:1.75}
+.scene-panel ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.scene-panel li{font-size:13px;color:#def0eb;display:flex;gap:10px;align-items:flex-start}
+.scene-panel li:before{content:"";width:7px;height:7px;border-radius:50%;margin-top:6px;background:var(--teal);box-shadow:0 0 12px rgba(141,224,207,.44);flex-shrink:0}
+.scene-stage-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.scene-stage-tags span{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(0,0,0,.08);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#def0eb}
+
+.schema-grid{display:grid;grid-template-columns:1.15fr .85fr 1fr;gap:18px}
+.schema-card{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:var(--shadow)}
+.schema-card h3{margin:0 0 14px;font-family:"Syne",sans-serif;font-size:22px;letter-spacing:-.03em}
+.schema-card p{margin:0;color:var(--muted);line-height:1.65}
+.ladder{display:grid;gap:10px;margin-top:18px}
+.ladder-step{display:grid;grid-template-columns:88px 1fr 66px;gap:12px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.ladder-step strong{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d9efe9}
+.ladder-step span{font-size:13px;color:#eff6f2}
+.ladder-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.ladder-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--teal))}
+.readiness-grid{display:grid;gap:12px;margin-top:18px}
+.readiness-item{display:grid;gap:6px}
+.readiness-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#d9efe9;text-transform:uppercase;letter-spacing:.08em}
+.readiness-track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.readiness-value{height:100%;border-radius:999px;background:linear-gradient(90deg,#7fe9d2,#bffce8)}
+.loop-diagram{position:relative;min-height:280px;margin-top:12px}
+.loop-ring{position:absolute;inset:28px;border:1px dashed rgba(255,255,255,.14);border-radius:50%}
+.loop-node{position:absolute;display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.04);border:1px solid rgba(0,0,0,.08);text-align:center;padding:10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#eff6f2}
+.loop-node strong{display:block;font-size:18px;font-family:"Syne",sans-serif}
+.loop-node.n1{top:0;left:50%;transform:translateX(-50%)}
+.loop-node.n2{top:50%;right:0;transform:translateY(-50%)}
+.loop-node.n3{bottom:0;left:50%;transform:translateX(-50%)}
+.loop-node.n4{top:50%;left:0;transform:translateY(-50%)}
+.loop-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,rgba(141,224,207,.16),rgba(242,181,107,.12));border:1px solid rgba(0,0,0,.08);text-align:center;padding:16px}
+.loop-center strong{display:block;font-family:"Syne",sans-serif;font-size:24px}
+.loop-center span{display:block;font-size:11px;color:#d8efe9;letter-spacing:.08em;text-transform:uppercase}
+
+.work-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.work-card{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(160deg, rgba(16,32,41,.94), rgba(8,17,22,.9));
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:28px;
+  padding:22px;
+  box-shadow:var(--shadow);
+  transform-style:preserve-3d;
+}
+.work-card:before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%), rgba(141,224,207,.16), transparent 44%);
+  opacity:.7;
+  pointer-events:none;
+}
+.work-card-xl{grid-column:span 7}
+.work-card-md{grid-column:span 5}
+.work-card-sm{grid-column:span 4}
+.work-card h3{margin:0 0 10px;font-family:"Syne",sans-serif;font-size:28px;line-height:1;letter-spacing:-.03em}
+.work-card p{margin:0;color:var(--muted);line-height:1.7;max-width:56ch}
+.work-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.work-meta span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#cbe6e0;background:rgba(255,255,255,.03);border:1px solid rgba(0,0,0,.08);padding:7px 10px;border-radius:999px}
+.work-kpi{margin-top:20px;display:flex;gap:16px;flex-wrap:wrap}
+.work-kpi b{display:block;font-family:"Syne",sans-serif;font-size:24px}
+.work-kpi i{display:block;font-style:normal;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.architecture{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch
+}
+.arch-map{padding:28px;background:linear-gradient(180deg, rgba(9,20,27,.86), rgba(7,15,20,.96));border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
+.arch-flow{display:grid;gap:14px}
+.arch-row{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+.arch-row strong{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#c9e7e0;padding-top:8px}
+.arch-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.arch-box{padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.arch-box b{display:block;font-size:15px;margin-bottom:6px}
+.arch-box span{display:block;font-size:13px;color:var(--muted);line-height:1.6}
+.cta-panel{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:32px;
+  background:linear-gradient(135deg, rgba(14,28,37,.96), rgba(12,32,32,.76));
+}
+.cta-panel h2{margin:0;font-family:"Syne",sans-serif;font-size:clamp(2.1rem,4vw,4rem);line-height:.94;letter-spacing:-.05em;text-transform:uppercase;max-width:11ch}
+.cta-panel p{margin:12px 0 0;max-width:52ch;color:var(--muted);line-height:1.75}
+.footer{padding:48px 0 0;color:var(--muted)}
+.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px;padding-bottom:28px;font-size:12px;font-family:"Space Grotesk",sans-serif}
+.footer-brand strong{display:block;font-family:"Syne",sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-on-light);margin-bottom:4px}
+.footer-brand p{font-size:12px;color:var(--muted-on-light);max-width:190px;line-height:1.6}
+.footer-brand-mark-sm{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(31,63,115,.36),rgba(242,181,107,.12));border:1px solid rgba(0,0,0,.08);font-family:"Syne",sans-serif;font-weight:800;font-size:12px;letter-spacing:.08em;color:var(--text-on-light);margin-bottom:10px}
+.footer-col-landing h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-on-light);margin-bottom:12px}
+.footer-col-landing a{display:block;color:var(--muted-on-light);text-decoration:none;font-size:12px;margin-bottom:8px;transition:color .18s}
+.footer-col-landing a:hover{color:var(--text-on-light)}
+.footer-bottom-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 0 24px;border-top:1px solid rgba(0,0,0,.07);font-size:11px;color:var(--muted-on-light);flex-wrap:wrap;gap:8px}
+.footer-bottom-bar a{color:var(--muted-on-light);text-decoration:none;transition:color .18s}
+.footer-bottom-bar a:hover{color:var(--text-on-light)}
+.footer-bottom-links{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:900px){.footer-top{grid-template-columns:1fr 1fr}.footer-brand{grid-column:1/-1}}
+@media(max-width:600px){.footer-top{grid-template-columns:1fr}}
+.scroll-progress{
+  position:fixed;
+  top:0;
+  left:0;
+  height:2px;
+  width:100%;
+  transform-origin:left center;
+  transform:scaleX(0);
+  z-index:40;
+  background:linear-gradient(90deg, var(--amber), var(--teal));
+  box-shadow:0 0 18px rgba(141,224,207,.45);
+}
+.brand-copy strong,
+.hero-copy h1,
+.section-title,
+.scene-title,
+.cta-panel h2,
+.feature-card h3,
+.metric-card h3,
+.journey-card h3,
+.schema-card h3,
+.scene-panel h3,
+.loop-center strong,
+.loop-node strong,
+.hero-stat strong,
+.pulse-item strong,
+.work-card h3,
+.quote,
+.brand-mark{
+  font-family:"Fraunces",serif;
+}
+body,
+.nav a,
+.btn,
+.scene-map-label,
+.scene-map-sub,
+.scene-index,
+.section-kicker,
+.hero-stat span,
+.pulse-item span,
+.stack-line,
+.feature-card p,
+.metric-card p,
+.journey-card p,
+.schema-card p,
+.scene-panel p,
+.scene-description,
+.cta-panel p,
+.footer,
+.footer-inner,
+.lang-btn{
+  font-family:"Space Grotesk",Segoe UI,sans-serif;
+}
+body{
+  color:#203036;
+  background:
+    radial-gradient(1200px 640px at -10% -10%, rgba(253,232,206,.88) 0%, transparent 55%),
+    radial-gradient(920px 560px at 110% 0%, rgba(212,239,245,.92) 0%, transparent 52%),
+    radial-gradient(980px 540px at 50% 100%, rgba(255,242,224,.78) 0%, transparent 50%),
+    linear-gradient(180deg, #fbf8f2 0%, #f3ede4 100%);
+}
+body:before{
+  background:
+    radial-gradient(circle at 14% 8%, rgba(221,90,47,.14), transparent 30%),
+    radial-gradient(circle at 86% 12%, rgba(15,123,133,.14), transparent 30%),
+    radial-gradient(circle at 50% 84%, rgba(221,90,47,.08), transparent 38%),
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0));
+}
+body:after{
+  opacity:.05;
+  background-image:linear-gradient(rgba(31,42,46,.26) 1px, transparent 1px),linear-gradient(90deg, rgba(31,42,46,.26) 1px, transparent 1px);
+  background-size:88px 88px;
+}
+.topbar{
+  background:rgba(247,244,239,.74);
+  border-bottom:1px solid rgba(214,206,190,.82);
+  box-shadow:0 8px 30px rgba(40,34,23,.05);
+}
+.brand-mark{
+  color:#133038;
+  background:linear-gradient(135deg, rgba(255,255,255,.95), rgba(244,239,231,.88));
+  border:1px solid rgba(214,206,190,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.96),0 14px 34px rgba(40,34,23,.08);
+}
+.brand-copy strong{font-size:18px;letter-spacing:.01em;text-transform:none;color:#132127}
+.brand-copy span{color:#52686f}
+.nav a{color:#52686f}
+.topbar .nav a.active,.nav a:hover{color:#132127}
+.lang-toggle{background:rgba(255,255,255,.68);border-color:rgba(214,206,190,.9)}
+.lang-btn{color:#52686f}
+.lang-btn.active{background:#17353b;color:#fff}
+.btn{border-color:rgba(214,206,190,.9)}
+.btn-primary{
+  color:#fff;
+  background:linear-gradient(135deg, #dd5a2f, #ef7d47);
+  box-shadow:0 18px 38px rgba(221,90,47,.22);
+}
+.btn-secondary{background:rgba(255,255,255,.72);color:#203036}
+.hero{padding:64px 0 84px}
+#orb-canvas{opacity:1;mix-blend-mode:multiply}
+.hero-vignette{
+  background:
+    radial-gradient(circle at 24% 18%, rgba(255,255,255,.68) 0%, rgba(255,255,255,0) 30%),
+    radial-gradient(circle at 68% 58%, rgba(15,123,133,.10) 0%, rgba(15,123,133,0) 30%),
+    linear-gradient(180deg, rgba(251,248,242,.06), rgba(243,237,228,.2) 70%, rgba(243,237,228,.82) 100%);
+}
+.eyebrow,
+.scene-kicker{
+  background:rgba(255,255,255,.76);
+  border:1px solid rgba(214,206,190,.92);
+  color:#38565c;
+}
+.eyebrow:before{background:#0f7b85;box-shadow:0 0 16px rgba(15,123,133,.26)}
+.scene-kicker:before{background:#dd5a2f;box-shadow:0 0 16px rgba(221,90,47,.28)}
+.hero-copy h1,
+.section-title,
+.cta-panel h2{
+  color:#0f1b1e;
+  letter-spacing:-.04em;
+  text-transform:none;
+}
+.scene-title{
+  color:#6b3b28;
+  text-shadow:0 2px 12px rgba(255,234,210,.38), 0 1px 0 rgba(255,245,232,.55);
+}
+.hero-copy h1 span{color:#0f7b85}
+.hero-copy p,
+.section-copy,
+.scene-description,
+.cta-panel p{color:#4f666c}
+.feature-card p,
+.journey-card p,
+.metric-card p,
+.schema-card p,
+.work-card p,
+.arch-box span,
+.stack-line span:first-child,
+.loop-center span,
+.readiness-head,
+.ladder-step span,
+.scene-map-sub,
+.scene-chip span,
+.scene-panel p,
+.scene-panel li,
+.footer{color:#38545b}
+.journey-step{color:#2c4650}
+.journey-step i{
+  background:rgba(15,123,133,.14);
+  border-color:rgba(15,123,133,.24);
+  color:#1e3a43;
+}
+.stack-line span:last-child{color:#2a4350}
+.quote-thesis{color:#1c3126;font-weight:500}
+.scene-panel p,
+.scene-panel li,
+.scene-description,
+.section-copy,
+.hero-copy p{text-wrap:pretty}
+.hero-copy p em{font-family:"Fraunces",serif;color:#17353b}
+.hero-foot{color:#203036}
+.hero-stat span,.section-kicker,.scene-index,.scene-chip span,.mini-label,.scene-map-title{color:#5a716f}
+.hero-stat strong,.pulse-item strong,.loop-center strong,.loop-node strong{color:#132127}
+.glass-card,
+.feature-card,
+.metric-card,
+.journey-card,
+.schema-card,
+.case-card,
+.cta-panel,
+.arch-map,
+.scene-map,
+.scene-panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(250,246,239,.74));
+  border:1px solid rgba(214,206,190,.92);
+  box-shadow:0 20px 50px rgba(40,34,23,.09);
+}
+.glass-card:before{background:linear-gradient(90deg, rgba(15,123,133,.42), transparent)}
+.pulse-item,
+.metric-chip,
+.arch-box,
+.ladder-step,
+.loop-node,
+.scene-chip,
+.scene-stage-tags span{
+  background:rgba(255,255,255,.7);
+  border:1px solid rgba(214,206,190,.78);
+}
+.pulse-item span,
+.metric-chip span,
+.arch-box span,
+.feature-card p,
+.metric-card p,
+.journey-card p,
+.scene-panel p,
+.schema-card p,
+.stack-line span:first-child,
+.scene-map-sub,
+.loop-center span{color:#54696e}
+#scene-description{
+  color:#165a3f;
+  background:rgba(236,248,241,.94);
+  border-color:rgba(22,90,63,.26);
+}
+.feature-card:hover,.journey-card:hover,.case-card:hover,.work-card:hover{border-color:rgba(15,123,133,.28);box-shadow:0 28px 64px rgba(40,34,23,.12)}
+.section-divider{background:linear-gradient(90deg, transparent, rgba(15,123,133,.28), transparent);opacity:.9}
+.ticker-wrap{border-color:rgba(214,206,190,.82);background:rgba(255,255,255,.36)}
+.ticker-pill{border-color:rgba(214,206,190,.82);background:rgba(255,255,255,.74);color:#38565c}
+.ticker-pill b{color:#132127}
+.scene-journey{
+  background:
+    radial-gradient(1200px 640px at 20% 0%, rgba(255,236,205,.85) 0%, transparent 56%),
+    radial-gradient(900px 540px at 100% 16%, rgba(214,239,245,.92) 0%, transparent 50%),
+    linear-gradient(180deg, rgba(255,251,246,.92), rgba(244,238,228,.98) 36%, rgba(237,229,214,1) 100%);
+}
+.scene-shade{
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255,255,255,0) 0%, rgba(243,237,228,.08) 40%, rgba(230,221,206,.54) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(230,221,206,.34));
+}
+.scene-grid{
+  opacity:.09;
+  background-image:linear-gradient(rgba(31,42,46,.18) 1px, transparent 1px),linear-gradient(90deg, rgba(31,42,46,.18) 1px, transparent 1px);
+}
+.scene-map-title{color:#17353b}
+.scene-map-track:before{background:rgba(82,104,111,.24)}
+.scene-map-progress{background:linear-gradient(180deg, #dd5a2f, #0f7b85);box-shadow:0 0 14px rgba(15,123,133,.22)}
+.scene-map-item{color:#7a8f95}
+.scene-map-item.active{color:#102328}
+.scene-map-item.passed{color:#3f5b61}
+.scene-map-dot{background:#fff;border-color:rgba(214,206,190,.9);box-shadow:0 0 0 4px rgba(251,248,242,.96)}
+.scene-map-item.active .scene-map-dot,.scene-map-item.passed .scene-map-dot{background:linear-gradient(135deg, #dd5a2f, #0f7b85)}
+.scene-description{max-width:58ch}
+.scene-chip strong,.feature-card h3,.metric-card h3,.journey-card h3,.schema-card h3,.scene-panel h3,.arch-box b{color:#132127}
+.scene-panel{background:rgba(255,255,255,.78);backdrop-filter:blur(14px)}
+.scene-step.active .scene-panel{border-color:rgba(15,123,133,.28)}
+.scene-panel li{color:#2c4a51}
+.scene-panel li:before{background:#0f7b85;box-shadow:0 0 12px rgba(15,123,133,.24)}
+.scene-stage-tags span{color:#234147}
+.scene-panel{box-shadow:0 20px 52px rgba(40,34,23,.14)}
+.scene-map,
+.scene-chip,
+.scene-stage-tags span,
+.scene-panel,
+.loop-node,
+.metric-chip,
+.arch-box,
+.pulse-item{border-color:rgba(186,173,152,.74)}
+.ladder-step strong,.readiness-head,.arch-row strong{color:#17353b}
+.ladder-step span,.readiness-head span:last-child,.loop-node,.loop-center span{color:#203036}
+.ladder-bar,.readiness-track,.loop-ring{background:rgba(214,206,190,.44)}
+.ladder-fill,.readiness-value,.scroll-progress{background:linear-gradient(90deg, #dd5a2f, #0f7b85)}
+.loop-node{box-shadow:0 12px 26px rgba(40,34,23,.08)}
+.loop-center{background:linear-gradient(135deg, rgba(255,238,218,.94), rgba(224,244,246,.86));border-color:rgba(214,206,190,.88)}
+.architecture{align-items:start}
+.arch-map{background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(246,241,233,.78))}
+.cta-panel{background:linear-gradient(135deg, rgba(255,255,255,.92), rgba(242,237,228,.84))}
+.footer{color:#5c7176}
+.footer-inner{border-top:1px solid rgba(214,206,190,.82)}
+.topbar .nav a.active{color:#132127}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+.parallax{transform:translate3d(0,var(--parallaxY,0px),0)}
+@media (max-width:1120px){
+  .hero-inner,.metrics-grid,.architecture{grid-template-columns:1fr}
+  .feature-grid,.case-grid,.journey-grid,.schema-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .work-card-xl,.work-card-md,.work-card-sm{grid-column:span 6}
+  .scene-copy{grid-template-columns:1fr}
+  .scene-step{justify-content:flex-start}
+}
+@media (max-width:760px){
+  .topbar-inner{padding:14px 0}
+  .nav{display:none}
+  .hero{min-height:auto;padding:42px 0 60px}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-copy h1{max-width:none}
+  .feature-grid,.case-grid,.journey-grid,.pulse-grid,.metric-band,.arch-boxes,.work-grid,.schema-grid{grid-template-columns:1fr}
+  .work-card-xl,.work-card-md,.work-card-sm{grid-column:span 1}
+  .arch-row{grid-template-columns:1fr}
+  .section{padding:64px 0}
+  .cta-panel{flex-direction:column}
+  .scene-journey{height:560vh}
+  .scene-copy{width:calc(100% - 28px)}
+  .scene-title{font-size:clamp(2.4rem,12vw,3.8rem)}
+  .scene-description{font-size:16px}
+  .scene-steps{width:calc(100% - 28px);padding-top:18vh}
+  .scene-step{min-height:72vh;justify-content:flex-start}
+  .scene-panel{width:100%;margin-top:0}
+  .scene-map{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .ticker-track{animation:none}
+  .reveal{opacity:1;transform:none}
+  .scene-panel{opacity:1;transform:none}
+}
+  </style>
+</head>
+<body>
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <div class="brand-mark">PX</div>
+        <div class="brand-copy">
+          <strong>Project X</strong>
+          <span>AI Pitch Coach · SaaS</span>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="#voyage">Voyage</a>
+        <a href="#commercial">Product</a>
+        <a href="#signal">Signal</a>
+        <a href="#research">Research</a>
+        <a href="#loop">Live loop</a>
+        <a href="#stack">Stack</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="lang-toggle" aria-label="Language switcher">
+          <button class="lang-btn active" type="button" data-lang="en">EN</button>
+          <button class="lang-btn" type="button" data-lang="fr">FR</button>
+        </div>
+        <div class="button-row">
+          <a class="btn btn-primary btn-magnetic" href="/dashboard">Open demo</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <canvas id="orb-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy reveal parallax" data-speed="0.35">
+          <div class="eyebrow">Advanced prototype toward robust pre-product</div>
+          <h1>Coach your pitch <span>in real time</span></h1>
+          <p>Project X est un coach IA multimodal pour founders, chercheurs et équipes produit. Il écoute, retranscrit, corrige, challenge et restitue un feedback exploitable <em>à chaque répétition.</em></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-magnetic" href="/dashboard">Entrer dans le dashboard</a>
+            <a class="btn btn-secondary" href="#signal">Voir le niveau de maturité</a>
+          </div>
+          <div class="hero-foot">
+            <div class="hero-stat">
+              <strong>Transcription live</strong>
+              <span>Chaque mot, capturé en temps réel</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Voix de coaching</strong>
+              <span>Naturelle et adaptative</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Q&A live</strong>
+              <span>Pitch puis contre-interrogatoire</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-side reveal">
+          <div class="glass-card">
+            <div class="mini-label">Session pulse</div>
+            <div class="pulse-grid">
+              <div class="pulse-item">
+                <strong>Live</strong>
+                <span>Capture micro, webcam, transcription, signaux non verbaux</span>
+              </div>
+              <div class="pulse-item">
+                <strong>Coach</strong>
+                <span>Questions adaptatives, voix synthétique, restitution tabulée</span>
+              </div>
+              <div class="pulse-item">
+                <strong>Stats</strong>
+                <span>Timeline substance, forme, congruence, articulation</span>
+              </div>
+              <div class="pulse-item">
+                <strong>Sécurisé</strong>
+                <span>Vos sessions sont privées, vos données vous appartiennent</span>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="mini-label">Pipeline backbone</div>
+            <div class="stack-lines">
+              <div class="stack-line"><span>Écoute</span><span>Transcription live, corrigée en temps réel</span></div>
+              <div class="stack-line"><span>Coach</span><span>Questions adaptatives et contre-argumentation contextuelle</span></div>
+              <div class="stack-line"><span>Restitution</span><span>Scorecards, graphiques et replay de session complet</span></div>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="mini-label">Product thesis</div>
+            <div class="quote quote-thesis" id="quote-thesis">Great demo base. Not commercial-ready yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ticker-wrap" aria-label="Project X capabilities marquee">
+      <div class="ticker-track">
+        <span class="ticker-pill"><b>Live transcription</b> Every word, in real time</span>
+        <span class="ticker-pill"><b>Coaching voice</b> Spoken, adaptive, in session</span>
+        <span class="ticker-pill"><b>Live Q&A</b> Pitch then pressure test</span>
+        <span class="ticker-pill"><b>Session report</b> Scores, charts and full replay</span>
+        <span class="ticker-pill"><b>Session integrity</b> Nothing is lost mid-session</span>
+        <span class="ticker-pill"><b>Presence cues</b> Webcam posture and non-verbal signals</span>
+        <span class="ticker-pill"><b>Live transcription</b> Every word, in real time</span>
+        <span class="ticker-pill"><b>Coaching voice</b> Spoken, adaptive, in session</span>
+        <span class="ticker-pill"><b>Live Q&A</b> Pitch then pressure test</span>
+        <span class="ticker-pill"><b>Session report</b> Scores, charts and full replay</span>
+        <span class="ticker-pill"><b>Session integrity</b> Nothing is lost mid-session</span>
+        <span class="ticker-pill"><b>Presence cues</b> Webcam posture and non-verbal signals</span>
+      </div>
+    </section>
+
+    <section class="scene-journey" id="voyage">
+      <div class="scene-sticky">
+        <canvas id="journey-canvas" aria-hidden="true"></canvas>
+        <div class="scene-grid" aria-hidden="true"></div>
+        <div class="scene-shade" aria-hidden="true"></div>
+        <div class="scene-copy">
+          <div class="scene-map reveal">
+            <div class="scene-map-title">Project X across the founder path</div>
+            <div class="scene-map-track">
+              <div class="scene-map-progress" id="scene-map-progress"></div>
+            </div>
+          </div>
+          <div class="scene-copy-inner reveal">
+            <div class="scene-kicker">Project X across the founder path</div>
+            <h2 class="scene-title" id="scene-title">From school to exit</h2>
+            <p class="scene-description" id="scene-description">Le voyage suit la trajectoire d'un entrepreneur: formation, idée, marché, équipe, premiers revenus, levées et scaling. Le scroll devient une traversée visuelle de cette montée en complexité.</p>
+            <div class="scene-hud">
+              <div class="scene-chip">
+                <strong id="scene-phase">Student / Operator</strong>
+                <span>Current stage</span>
+              </div>
+              <div class="scene-chip">
+                <strong id="scene-depth">1 person</strong>
+                <span>Team size</span>
+              </div>
+              <div class="scene-chip">
+                <strong id="scene-focus">Bootstrapped</strong>
+                <span>Capital state</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="scene-steps">
+        <article class="scene-step active" data-scene-index="0">
+          <div class="scene-panel">
+            <div class="scene-index">Stage 01</div>
+            <h3>Foundation</h3>
+            <p>L'école, le travail, les frustrations vécues sur le terrain construisent le regard qui fera naître une opportunité. Project X aide à entraîner la clarté avant même que la startup n'existe.</p>
+            <div class="scene-stage-tags"><span>School</span><span>Work</span><span>Expertise</span></div>
+          </div>
+        </article>
+        <article class="scene-step" data-scene-index="1">
+          <div class="scene-panel">
+            <div class="scene-index">Stage 02</div>
+            <h3>Discovery</h3>
+            <p>Une douleur émerge, on parle aux utilisateurs, on affine le marché. Project X aide à répéter les interviews, entendre les objections et tighter ce qui résonne vraiment.</p>
+            <div class="scene-stage-tags"><span>Insight</span><span>ICP</span><span>Demand</span></div>
+          </div>
+        </article>
+        <article class="scene-step" data-scene-index="2">
+          <div class="scene-panel">
+            <div class="scene-index">Stage 03</div>
+            <h3>Build &amp; First revenue</h3>
+            <p>Prototype, co-fondateur, premier client payant. Project X aide à aligner la vision, rendre la démo crédible et gagner en conviction au moment de closer.</p>
+            <div class="scene-stage-tags"><span>MVP</span><span>Revenue</span><span>PMF signal</span></div>
+          </div>
+        </article>
+        <article class="scene-step" data-scene-index="3">
+          <div class="scene-panel">
+            <div class="scene-index">Stage 04</div>
+            <h3>Fundraising</h3>
+            <p>Il faut convaincre avant d'avoir tout prouvé. Project X aide à répéter la pression investisseur, compresser le récit et défendre la vitesse d'apprentissage.</p>
+            <div class="scene-stage-tags"><span>Pitch</span><span>Conviction</span><span>Runway</span></div>
+          </div>
+        </article>
+        <article class="scene-step" data-scene-index="4">
+          <div class="scene-panel">
+            <div class="scene-index">Stage 05</div>
+            <h3>Scale</h3>
+            <p>L'équipe grandit, le produit se répète. Project X aide les leaders à garder une histoire cohérente à travers équipes, marchés et parties prenantes.</p>
+            <div class="scene-stage-tags"><span>Hiring</span><span>Go-to-market</span><span>Systems</span></div>
+          </div>
+        </article>
+        <article class="scene-step" data-scene-index="5">
+          <div class="scene-panel">
+            <div class="scene-index">Stage 06</div>
+            <h3>Exit</h3>
+            <p>Acquisition, IPO ou transmission: les enjeux culminent. Project X reste utile quand la précision de la parole est la plus critique.</p>
+            <div class="scene-stage-tags"><span>Acquisition</span><span>IPO</span><span>Legacy</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <section class="section" id="commercial">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker" id="commercial-kicker">Product readiness</div>
+            <h2 class="section-title" id="commercial-title">Why Project X can become a real coaching product</h2>
+          </div>
+          <p class="section-copy" id="commercial-copy">Project X already turns a live pitch into transcript, pressure-test and measurable feedback. The remaining work is product hardening, not searching for a use case.</p>
+        </div>
+        <div class="schema-grid">
+          <article class="schema-card reveal">
+            <h3 id="ladder-title">Product ladder</h3>
+            <div class="ladder" id="commercial-ladder"></div>
+          </article>
+          <article class="schema-card reveal">
+            <h3 id="readiness-title">Readiness bars</h3>
+            <div class="readiness-grid" id="readiness-grid"></div>
+          </article>
+          <article class="schema-card reveal">
+            <h3 id="loop-title">Value loop</h3>
+            <p id="loop-copy">Each session creates clearer speaking, better objections handling and denser review material for the next repetition.</p>
+            <div class="loop-diagram">
+              <div class="loop-ring"></div>
+              <div class="loop-node n1" id="loop-node-1"><strong>01</strong>Record</div>
+              <div class="loop-node n2" id="loop-node-2"><strong>02</strong>Challenge</div>
+              <div class="loop-node n3" id="loop-node-3"><strong>03</strong>Measure</div>
+              <div class="loop-node n4" id="loop-node-4"><strong>04</strong>Repeat</div>
+              <div class="loop-center"><strong id="loop-center-title">Progress</strong><span id="loop-center-copy">Session after session</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="signal">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Signal produit</div>
+            <h2 class="section-title">Ce qui est déjà tangible</h2>
+          </div>
+          <p class="section-copy">La base n'est pas une promesse marketing. C'est un prototype avancé qui sait déjà exécuter une session live, produire des réponses coach, afficher des feedbacks structurés et documenter ses limites réelles.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-index">01</div>
+            <h3>Compréhension live fiable</h3>
+            <p>La transcription tient sur des sessions courtes comme longues, sans pertes ni fausses fins de session.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-index">02</div>
+            <h3>Feedback réellement exploitable</h3>
+            <p>La session produit un rapport complet: résumé structuré, graphiques d'évolution, transcription et enregistrements.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-index">03</div>
+            <h3>Vos données, votre contrôle</h3>
+            <p>Project X est un SaaS conçu pour respecter votre vie privée. Vos sessions ne sont jamais partagées sans votre accord explicite.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <!-- ── ML Research Benchmark ─────────────────────────────────────────────── -->
+    <section class="section" id="research">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Model credibility</div>
+            <h2 class="section-title">Research-grade AI under the hood</h2>
+          </div>
+          <p class="section-copy">The scoring model is evaluated across multiple seeds with bootstrap CI95 uncertainty bounds — the same protocol used in peer-reviewed ML research. Not a black box: reproducible results, honest baselines.</p>
+        </div>
+
+        <!-- KPI row -->
+        <div class="metric-band reveal" id="benchKpiRow" style="margin-bottom:28px">
+          <div class="metric-chip">
+            <strong id="lndKpiVmae">—</strong>
+            <span>Vertical MAE ↓ (mean ± CI95)</span>
+          </div>
+          <div class="metric-chip">
+            <strong id="lndKpiVf1">—</strong>
+            <span>F1-macro ↑ (multi-seed)</span>
+          </div>
+          <div class="metric-chip">
+            <strong id="lndKpiVr">—</strong>
+            <span>Pearson r ↑ (speech quality)</span>
+          </div>
+        </div>
+
+        <!-- Evidence cards -->
+        <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px" class="reveal">
+          <article class="schema-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+              <h3 style="margin:0">Multi-seed leaderboard</h3>
+              <span id="lndBenchBadge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(214,206,190,.42);color:#52686f;border:1px solid rgba(214,206,190,.9)">
+                <span id="lndBadgeDot" style="width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block"></span>
+                <span id="lndBadgeText">Chargement…</span>
+              </span>
+            </div>
+            <p style="margin:0 0 16px;color:#54696e;font-size:14px;line-height:1.7" id="lndBenchMeta">Benchmark cross-seed avec CI95 · run : <code id="lndBenchSource">—</code></p>
+            <div id="lndBenchTable" style="overflow-x:auto;font-size:13px">
+              <div style="color:#8a9faa;font-style:italic">Chargement des résultats…</div>
+            </div>
+          </article>
+          <article class="schema-card">
+            <h3>Why this matters</h3>
+            <p>Most demo-phase models skip reproducibility. Project X benchmarks against a random baseline with bootstrap confidence intervals — so the margin of improvement is honest, not cherry-picked.</p>
+            <div class="ladder" style="margin-top:18px">
+              <div class="ladder-step"><strong>Multi-seed</strong><span>Results average over 3+ random seeds</span><div class="ladder-bar"><div class="ladder-fill" style="width:90%"></div></div></div>
+              <div class="ladder-step"><strong>CI95</strong><span>Bootstrap uncertainty on every metric</span><div class="ladder-bar"><div class="ladder-fill" style="width:100%"></div></div></div>
+              <div class="ladder-step"><strong>Baseline</strong><span>Explicit random-chance comparison</span><div class="ladder-bar"><div class="ladder-fill" style="width:85%"></div></div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider" aria-hidden="true"></div>
+
+    <section class="section" id="loop">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Boucle live</div>
+            <h2 class="section-title">Pitch. Stress test. Amélioration.</h2>
+          </div>
+          <p class="section-copy">Le produit vise une vraie boucle d'entraînement. Une prise de parole est captée, analysée, challengée par un coach vocal, puis synthétisée en axes d'amélioration au lieu de simples scores décoratifs.</p>
+        </div>
+        <div class="journey-grid">
+          <article class="journey-card reveal">
+            <div class="journey-step"><i>1</i>Capture</div>
+            <h3>Voix + présence</h3>
+            <p>Micro et webcam sont traités ensemble pour lier le contenu, la diction et les signaux non verbaux dans la même session.</p>
+          </article>
+          <article class="journey-card reveal">
+            <div class="journey-step"><i>2</i>Analyse</div>
+            <h3>Transcription optimisée</h3>
+            <p>La transcription corrige les approximations en cours de session pour que le coach dispose toujours d'une base solide.</p>
+          </article>
+          <article class="journey-card reveal">
+            <div class="journey-step"><i>3</i>Challenge</div>
+            <h3>Questions utiles</h3>
+            <p>Le coach suit l'historique des questions pour éviter les répétitions et pousser les zones faibles jusqu'au nombre de tours défini.</p>
+          </article>
+          <article class="journey-card reveal">
+            <div class="journey-step"><i>4</i>Restitution</div>
+            <h3>Mesure lisible</h3>
+            <p>Timeline, dimensions, articulation et congruence donnent une lecture d'évolution, pas seulement une note finale isolée.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack">
+      <div class="section-inner">
+        <div class="section-head reveal">
+          <div>
+            <div class="section-kicker">Comment ça marche</div>
+            <h2 class="section-title">Built to coach</h2>
+          </div>
+          <p class="section-copy">Every step of the session is handled securely: capture, transcription, coaching and review. Your data stays yours.</p>
+        </div>
+        <div class="architecture">
+          <div class="arch-map reveal">
+            <div class="arch-flow">
+              <div class="arch-row">
+                <strong>Entrées</strong>
+                <div class="arch-boxes">
+                  <div class="arch-box"><b>Audio live</b><span>Voix captée en continu pendant toute la durée de la session.</span></div>
+                  <div class="arch-box"><b>Vidéo live</b><span>Présence et signaux non verbaux capturés pour enrichir la lecture du pitch.</span></div>
+                </div>
+              </div>
+              <div class="arch-row">
+                <strong>Transcription</strong>
+                <div class="arch-boxes">
+                  <div class="arch-box"><b>Compréhension</b><span>Chaque mot est transcrit en temps réel, pendant que vous parlez.</span></div>
+                  <div class="arch-box"><b>Correction</b><span>Les erreurs et approximations sont filtrées avant transmission au coach.</span></div>
+                </div>
+              </div>
+              <div class="arch-row">
+                <strong>Coach</strong>
+                <div class="arch-boxes">
+                  <div class="arch-box"><b>Analyse</b><span>Le coach génère questions, reformulations et feedbacks en contexte.</span></div>
+                  <div class="arch-box"><b>Voix</b><span>Le feedback est restitué à voix haute, de façon naturelle et adaptative.</span></div>
+                </div>
+              </div>
+              <div class="arch-row">
+                <strong>Sorties</strong>
+                <div class="arch-boxes">
+                  <div class="arch-box"><b>Rapport</b><span>Résumé lisible de la session: clarté, structure, arguments et axes d'amélioration.</span></div>
+                  <div class="arch-box"><b>Replay</b><span>Enregistrements et transcription complète disponibles pour revue ou démonstration.</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="metric-card reveal">
+            <div class="section-kicker">État honnête</div>
+            <h3>The product thesis is already visible</h3>
+            <p>Project X already demonstrates the full coaching arc. The next milestone is not another story layer, it is stronger live understanding, cleaner coach voice and more reliable session metrics.</p>
+            <div class="stack-lines">
+              <div class="stack-line"><span>Demo-ready</span><span>Yes, on controlled scenarios</span></div>
+              <div class="stack-line"><span>Pilot-ready</span><span>After live, voice and stats hardening</span></div>
+              <div class="stack-line"><span>Differentiation</span><span>Cloud coaching, your data stays private and under your control</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-inner">
+        <div class="cta-panel reveal">
+          <div>
+            <div class="section-kicker">Accès</div>
+            <h2>Open the live demo</h2>
+            <p>The dashboard is where Project X proves itself: live sessions, coach outputs, media artifacts and detailed feedback in one place.</p>
+          </div>
+          <div class="button-row">
+            <a class="btn btn-primary btn-magnetic" href="/dashboard">Open dashboard</a>
+            <a class="btn btn-secondary" href="#top">Back to top</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-brand-mark-sm">PX</div>
+          <strong>Project X</strong>
+          <p>Coaching live adaptatif · SaaS · données privées</p>
+        </div>
+        <div class="footer-col-landing">
+          <h4>Produit</h4>
+          <a href="/#voyage">Comment ça marche</a>
+          <a href="/#signal">Ce qui fonctionne</a>
+          <a href="/#stack">Architecture</a>
+          <a href="/register">Rejoindre la bêta</a>
+        </div>
+        <div class="footer-col-landing">
+          <h4>Légal</h4>
+          <a href="/privacy">Confidentialité</a>
+          <a href="/terms">CGU</a>
+          <a href="/legal">Mentions légales</a>
+          <a href="/cookies">Politique cookies</a>
+        </div>
+        <div class="footer-col-landing">
+          <h4>Accès</h4>
+          <a href="/login">Connexion</a>
+          <a href="/register">Inscription</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="mailto:contact@getrickup.com">Contact</a>
+        </div>
+      </div>
+      <div class="footer-bottom-bar">
+        <span>© 2026 Project X · Tous droits réservés</span>
+        <div class="footer-bottom-links">
+          <a href="/privacy">Confidentialité</a>
+          <a href="/terms">CGU</a>
+          <a href="/legal">Mentions légales</a>
+          <a href="/cookies">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let currentLanguage = "en";
+
+  const scrollProgress = document.getElementById("scroll-progress");
+  const navLinks = Array.from(document.querySelectorAll(".nav a"));
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+  const magneticButtons = Array.from(document.querySelectorAll(".btn-magnetic"));
+  const parallaxNodes = Array.from(document.querySelectorAll(".parallax"));
+  const tiltCards = Array.from(document.querySelectorAll(".work-card"));
+
+  const journeySection = document.getElementById("voyage");
+  const sceneMapTrack = document.querySelector(".scene-map-track");
+  const sceneStepsHost = document.querySelector(".scene-steps");
+  const sceneTitle = document.getElementById("scene-title");
+  const sceneDescription = document.getElementById("scene-description");
+  const scenePhase = document.getElementById("scene-phase");
+  const sceneDepth = document.getElementById("scene-depth");
+  const sceneFocus = document.getElementById("scene-focus");
+
+  let journeySteps = [];
+  let sceneMapItems = [];
+  let sceneMapProgress = null;
+
+  const commercialLadder = document.getElementById("commercial-ladder");
+  const readinessGrid = document.getElementById("readiness-grid");
+
+  // ── Research Benchmark live load ────────────────────────────────────────
+  async function loadLandingBenchmark() {
+    const fmt = (v, d=3) => (v==null || Number.isNaN(+v)) ? '—' : Number(v).toFixed(d);
+    const fmtCI = (obj, d=3) => obj && obj.mean!=null ? `${fmt(obj.mean,d)} [${fmt(obj.ci95_low,d)}, ${fmt(obj.ci95_high,d)}]` : '—';
+    try {
+      const res = await fetch('/api/research/benchmark');
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.hint || data.error || 'unavailable');
+      const agg = data.aggregate || {};
+      const seeds = Array.isArray(data.seeds) ? data.seeds : [];
+      const vmae = agg.vertical_mae || {};
+      const vf1  = agg.vertical_f1_macro || {};
+      const vr   = agg.vertical_pearson || {};
+      const gain = agg.vertical_mae_improvement || {};
+      const el = (id) => document.getElementById(id);
+      if(el('lndKpiVmae')) el('lndKpiVmae').textContent = fmtCI(vmae);
+      if(el('lndKpiVf1'))  el('lndKpiVf1').textContent  = fmtCI(vf1);
+      if(el('lndKpiVr'))   el('lndKpiVr').textContent   = fmtCI(vr);
+      if(el('lndBenchSource')) el('lndBenchSource').textContent = data._source || 'leaderboard.json';
+      if(el('lndBenchMeta')) el('lndBenchMeta').innerHTML = `Seeds: ${seeds.join(', ') || '—'} &middot; Baseline comparison: random &middot; CI method: bootstrap`;
+      const wow = (vf1.mean ?? 0) >= 0.75 && (vr.mean ?? 0) >= 0.45 && (gain.mean ?? 0) > 0;
+      if(el('lndBadgeDot')) el('lndBadgeDot').style.background = wow ? '#1b8f5f' : '#dd5a2f';
+      if(el('lndBadgeText')) {
+        el('lndBadgeText').textContent = wow ? 'Senior-credible results' : 'Active benchmark · improving';
+        el('lndBenchBadge').style.background = wow ? 'rgba(27,143,95,.1)' : 'rgba(221,90,47,.1)';
+        el('lndBenchBadge').style.color = wow ? '#1b8f5f' : '#dd5a2f';
+        el('lndBenchBadge').style.borderColor = wow ? 'rgba(27,143,95,.25)' : 'rgba(221,90,47,.25)';
+      }
+      const preferred = ['vertical_mae','vertical_f1_macro','vertical_pearson','vertical_mae_improvement','general_mae','general_f1_macro','general_pearson'];
+      const rows = preferred.filter(k => agg[k] && agg[k].mean != null).map(k => ({k, v: agg[k]}));
+      if(el('lndBenchTable') && rows.length) {
+        const dir = {vertical_mae:'↓',vertical_f1_macro:'↑',vertical_pearson:'↑',vertical_mae_improvement:'↑',general_mae:'↓',general_f1_macro:'↑',general_pearson:'↑'};
+        el('lndBenchTable').innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr style="border-bottom:1px solid rgba(214,206,190,.8)">
+            <th style="text-align:left;padding:8px 10px;color:#52686f;text-transform:uppercase;font-size:10px;letter-spacing:.08em">Metric ${dir['vertical_mae'] || ''}</th>
+            <th style="text-align:right;padding:8px 10px;color:#52686f;text-transform:uppercase;font-size:10px;letter-spacing:.08em">Mean</th>
+            <th style="text-align:right;padding:8px 10px;color:#52686f;text-transform:uppercase;font-size:10px;letter-spacing:.08em">Std</th>
+            <th style="text-align:right;padding:8px 10px;color:#52686f;text-transform:uppercase;font-size:10px;letter-spacing:.08em">CI95 low</th>
+            <th style="text-align:right;padding:8px 10px;color:#52686f;text-transform:uppercase;font-size:10px;letter-spacing:.08em">CI95 high</th>
+          </tr></thead>
+          <tbody>${rows.map(r => `<tr style="border-bottom:1px solid rgba(214,206,190,.4)">
+            <td style="padding:8px 10px;font-weight:600;color:#132127">${r.k} ${dir[r.k] || ''}</td>
+            <td style="text-align:right;padding:8px 10px;color:#17353b;font-weight:700;font-family:'Space Grotesk',sans-serif">${fmt(r.v.mean)}</td>
+            <td style="text-align:right;padding:8px 10px;color:#52686f">${fmt(r.v.std)}</td>
+            <td style="text-align:right;padding:8px 10px;color:#52686f">${fmt(r.v.ci95_low)}</td>
+            <td style="text-align:right;padding:8px 10px;color:#52686f">${fmt(r.v.ci95_high)}</td>
+          </tr>`).join('')}</tbody>
+        </table>`;
+      } else if(el('lndBenchTable')) {
+        el('lndBenchTable').innerHTML = '<div style="color:#8a9faa;font-style:italic;font-size:13px">No benchmark data yet. Run <code>python -m src.scripts.run_research_benchmark</code>.</div>';
+      }
+    } catch(e) {
+      const el = (id) => document.getElementById(id);
+      if(el('lndBadgeText')) el('lndBadgeText').textContent = 'Benchmark not yet run';
+      if(el('lndBenchTable')) el('lndBenchTable').innerHTML = `<div style="color:#8a9faa;font-style:italic;font-size:13px">No results loaded — ${String(e.message||e)}.</div>`;
+    }
+  }
+  loadLandingBenchmark();
+
+  const text = {
+    en: {
+      nav: ["Journey", "Product", "Signal", "Live Loop", "How it works"],
+      brandSubtitle: "Real-time coaching for high-stakes speaking",
+      topButtons: ["Open Demo", "Open Dashboard", "See Maturity"],
+      hero: {
+        eyebrow: "Built for founders who need to get better, fast",
+        title: "Coach your pitch <span>in real time</span>",
+        body: "Project X listens to your pitch, challenges your answers and gives you structured feedback, so every rehearsal makes the next one sharper.",
+        stats: [["Live transcription", "Every word, captured in real time"], ["Coaching voice", "Adaptive questions, spoken out loud"], ["Live Q&A", "Pitch then pressure test"]],
+        pulseTitles: ["Session Pulse", "What happens in a session", "Product Thesis"],
+        pulseItems: [["Listen", "Voice and presence, captured live"], ["Understand", "Every word transcribed and corrected in real time"], ["Challenge", "Smart follow-up questions pushed back to you"], ["Measure", "Every dimension of your pitch scored"]],
+        stackLines: [["Listen", "Live transcription, corrected in real time"], ["Coach", "Adaptive questions and contextual push-back"], ["Report", "Scorecards, charts and full session replay"]],
+        thesis: "Great demo base. Not commercial-ready yet."
+      },
+      sections: {
+        commercial: ["Product readiness", "Why Project X can become a real coaching product", "The use case is already clear. What remains is making the live experience reliable enough to sell."],
+        signal: ["Product Signal", "What already works", "The core coaching loop is live and operational."],
+        loop: ["Live Loop", "Listen. Understand. Challenge. Measure.", "One loop, four steps."],
+        craft: ["Execution", "Reliability first, polish second", "The focus is on making every session dependable before expanding the feature set."],
+        metrics: ["Current Priority", "Coaching quality you can trust", "Real-time understanding, natural coaching voice, consistent session reports."],
+        position: ["Positioning", "Serious tool, not finished product", "An honest state beats fake readiness."],
+        stack: ["How it works", "Built to coach", "Your sessions are processed securely in the cloud. With your consent, they may be used to improve coach quality. You can opt out anytime in Settings."],
+        honest: ["Honest State", "The product direction is already clear", "The next step is sharper real-time understanding, a more natural coaching voice and more reliable session reports."],
+        use: ["Use Cases", "Built for high-stakes speaking", "Founders, researchers, operators."],
+        cta: ["Access", "Open the live demo", "The dashboard is where Project X proves the product."]
+      },
+      cards: {
+        features: [["Real-time understanding", "Captures and corrects what you say, even mid-sentence."], ["Structured feedback", "Charts, session tabs and visual replay."], ["Your data, your control", "Built as a SaaS. Your sessions remain private, and model-improvement consent can be changed in Settings."]],
+        loop: [["Listen", "Voice and presence"], ["Understand", "Live transcription and correction"], ["Challenge", "Adaptive coaching questions"], ["Measure", "Session scores and signals"]],
+        work: [["Reliable sessions", "A difficult moment in a session no longer breaks the full analysis."], ["Rich review interface", "Every session is fully reviewable, with visual and structured feedback."], ["Focused questioning", "The coach stays on track and never loses the thread."], ["In-session cues", "Actionable coaching notes delivered in real time."], ["Secure by default", "Sessions are processed in the cloud with strict access control. Improvement consent is explicit and reversible."]],
+        metrics: [["Session recovery", "Protects against late-session failures"], ["Live coaching cues", "In-session, real-time"], ["Q&A closure", "Controlled and consistent"]],
+        stackRows: [["Demo readiness", "Good"], ["Commercial readiness", "Not yet"], ["Next step", "Live quality, voice, reporting"]],
+        cases: [["Founder mode", "Investor pitch rehearsal"], ["Research mode", "Technical narrative clarity"], ["Operator mode", "Team coaching audit"]]
+      },
+      commercial: {
+        ladderTitle: "Product Ladder",
+        readinessTitle: "Readiness Bars",
+        loopTitle: "Value Loop",
+        loopCopy: "Every session should improve clarity, objection handling and the next rehearsal.",
+        loopNodes: ["Record", "Challenge", "Measure", "Repeat"],
+        loopCenter: ["Progress", "Session after session"],
+        ladder: [["01", "Live session", 30], ["02", "Reliable transcript", 52], ["03", "Useful coach", 68], ["04", "Actionable feedback", 79], ["05", "Pilot-ready flow", 88], ["06", "Commercial motion", 100]],
+        readiness: [["Problem clarity", 88], ["Product proof", 73], ["Live robustness", 58], ["Voice quality", 49], ["Commercial readiness", 41]]
+      },
+      journeyMeta: {
+        mapTitle: "Project X across the founder path",
+        kicker: "Project X across the founder path",
+        hud: ["Current stage", "Team size", "Capital state"],
+        stepLabel: "Stage"
+      },
+      footer: ["Project X · AI Pitch Coach · SaaS", "Secure cloud coaching · Real-time understanding · Adaptive feedback"]
+    },
+    fr: {
+      nav: ["Voyage", "Produit", "Signal", "Boucle Live", "Comment ça marche"],
+      brandSubtitle: "Coaching live pour les prises de parole à fort enjeu",
+      topButtons: ["Ouvrir la Démo", "Ouvrir le Dashboard", "Voir la Maturité"],
+      hero: {
+        eyebrow: "Conçu pour les founders qui veulent progresser vite",
+        title: "Coach your pitch <span>en temps réel</span>",
+        body: "Project X écoute votre pitch, challenge vos réponses et restitue un feedback structuré, pour que chaque répétition rende la prochaine plus affûtée.",
+        stats: [["Transcription live", "Chaque mot, capturé en direct"], ["Voix de coaching", "Questions adaptatives, dites à voix haute"], ["Q&A live", "Pitch puis contre-interrogatoire"]],
+        pulseTitles: ["Pulse Session", "Ce qui se passe en session", "Thèse Produit"],
+        pulseItems: [["Écoute", "Voix et présence, captées en direct"], ["Comprend", "Chaque mot transcrit et corrigé en temps réel"], ["Challenge", "Questions intelligentes renvoyées vers vous"], ["Mesure", "Chaque dimension de votre pitch scorée"]],
+        stackLines: [["Écoute", "Transcription live, corrigée en temps réel"], ["Coach", "Questions adaptatives et contre-argumentation contextuelle"], ["Restitution", "Scorecards, graphiques et replay de session complet"]],
+        thesis: "Très bonne base démo. Pas encore commercialisable."
+      },
+      sections: {
+        commercial: ["Maturité produit", "Pourquoi Project X peut devenir un vrai produit de coaching", "Le use case est déjà clair. Il reste à rendre l'expérience live assez fiable pour la vendre."],
+        signal: ["Signal Produit", "Ce qui marche déjà", "La boucle de coaching centrale tourne en live."],
+        loop: ["Boucle Live", "Écouter. Comprendre. Challenger. Mesurer.", "Une boucle, quatre étapes."],
+        craft: ["Exécution", "La fiabilité d'abord, le polish ensuite", "L'objectif est de rendre chaque session solide avant d'élargir le périmètre."],
+        metrics: ["Priorité Actuelle", "Une qualité de coaching en laquelle avoir confiance", "Compréhension en temps réel, voix naturelle, rapports de session cohérents."],
+        position: ["Positionnement", "Outil sérieux, produit pas fini", "Un état honnête vaut mieux qu'une fausse readiness."],
+        stack: ["Comment ça marche", "Conçu pour coacher", "Vos sessions sont traitées en sécurité dans le cloud. Avec votre consentement, elles peuvent servir à améliorer le coach. Vous pouvez le désactiver à tout moment dans Paramètres."],
+        honest: ["État Honnête", "La direction produit est déjà claire", "Le prochain palier est une compréhension plus fine en temps réel, une voix plus naturelle et des rapports de session plus fiables."],
+        use: ["Usages", "Conçu pour les prises de parole à enjeu", "Founders, chercheurs, opérateurs."],
+        cta: ["Accès", "Ouvrir la démo live", "Le dashboard est l'endroit où Project X prouve le produit."]
+      },
+      cards: {
+        features: [["Compréhension en temps réel", "Capture et corrige ce que vous dites, même en cours de phrase."], ["Feedback structuré", "Graphiques, tabs de session et replay visuel."], ["Vos données, votre contrôle", "SaaS conçu pour respecter votre vie privée. Le consentement d'amélioration du modèle est modifiable dans Paramètres."]],
+        loop: [["Écouter", "Voix et présence"], ["Comprendre", "Transcription et correction live"], ["Challenger", "Questions de coaching adaptatives"], ["Mesurer", "Scores et signaux de session"]],
+        work: [["Sessions fiables", "Un moment difficile en session ne casse plus l'analyse complète."], ["Interface de revue riche", "Chaque session est entièrement rejouable, avec feedback visuel et structuré."], ["Questions ciblées", "Le coach reste dans le fil et ne se perd pas."], ["Indices en session", "Notes de coaching actionnables délivrées en temps réel."], ["Sécurisé par défaut", "Les sessions sont traitées dans le cloud avec contrôle d'accès strict. Le consentement d'amélioration est explicite et réversible."]],
+        metrics: [["Récupération de session", "Protège contre les échecs en fin de session"], ["Indices de coaching live", "En session, en temps réel"], ["Clôture Q&A", "Contrôlée et cohérente"]],
+        stackRows: [["Prêt démo", "Bon"], ["Prêt commercial", "Pas encore"], ["Next step", "Qualité live, voix, rapports"]],
+        cases: [["Mode founder", "Répétition pitch investisseur"], ["Mode recherche", "Clarté du récit technique"], ["Mode opérateur", "Audit coaching équipe"]]
+      },
+      commercial: {
+        ladderTitle: "Échelle Produit",
+        readinessTitle: "Barres de Maturité",
+        loopTitle: "Boucle de Valeur",
+        loopCopy: "Chaque session doit améliorer la clarté, la gestion des objections et la répétition suivante.",
+        loopNodes: ["Capturer", "Challenger", "Mesurer", "Répéter"],
+        loopCenter: ["Progression", "Session après session"],
+        ladder: [["01", "Session live", 30], ["02", "Transcription fiable", 52], ["03", "Coach utile", 68], ["04", "Feedback actionnable", 79], ["05", "Flow prêt pilote", 88], ["06", "Mouvement commercial", 100]],
+        readiness: [["Clarté problème", 88], ["Preuve produit", 73], ["Robustesse live", 58], ["Qualité voix", 49], ["Readiness commerciale", 41]]
+      },
+      journeyMeta: {
+        mapTitle: "Project X sur le parcours founder",
+        kicker: "Project X sur le parcours founder",
+        hud: ["Étape actuelle", "Taille équipe", "État du capital"],
+        stepLabel: "Étape"
+      },
+      footer: ["Project X · AI Pitch Coach · SaaS", "Coaching cloud sécurisé · Compréhension temps réel · Coaching adaptatif"]
+    }
+  };
+
+  const journeyStages = {
+    en: [
+      { map:["Foundation","Train the early story"], panel:["Foundation","Project X helps a future founder practice clarity before the company even exists."], tags:["School","Work","Clarity"], phase:"Foundation", team:"1", capital:"Bootstrap", visual:{a:[120,198,255],b:[255,204,132],speed:0.9,zoom:0.9,swirl:0.08,flare:0.08} },
+      { map:["Discovery","Interview and refine"], panel:["Customer discovery","Use Project X to rehearse interviews, hear objections and tighten what actually resonates."], tags:["Interviews","ICP","Demand"], phase:"Discovery", team:"1", capital:"Time", visual:{a:[148,236,198],b:[255,176,124],speed:1.3,zoom:1.3,swirl:0.14,flare:0.11} },
+      { map:["Build & Revenue","Demo, ship, first client"], panel:["Build & First revenue","Train the demo, sharpen the pitch and gain closing confidence at the first sale."], tags:["MVP","Revenue","PMF signal"], phase:"Revenue", team:"2-3", capital:"Bootstrap", visual:{a:[255,197,124],b:[255,134,151],speed:2.0,zoom:2.0,swirl:0.24,flare:0.17} },
+      { map:["Fundraising","Pitch with conviction"], panel:["Fundraising","Rehearse investor pressure, compress the story and defend the learning velocity more clearly."], tags:["Pitch","Conviction","Runway"], phase:"Fundraising", team:"4-7", capital:"Pre-seed", visual:{a:[255,216,148],b:[142,236,214],speed:2.45,zoom:2.45,swirl:0.28,flare:0.2} },
+      { map:["Scale","Train the growing team"], panel:["Scale","As the org expands, Project X keeps the story consistent across teams, markets and stakeholders."], tags:["Hiring","GTM","Systems"], phase:"Scale", team:"8-50", capital:"Seed/A", visual:{a:[133,246,220],b:[138,190,255],speed:2.75,zoom:2.7,swirl:0.32,flare:0.22} },
+      { map:["Exit","High-stakes narrative"], panel:["Exit","Acquisition, IPO or transition still require precise speaking. Project X stays useful when the stakes peak."], tags:["Exit","IPO","Legacy"], phase:"Exit", team:"50+", capital:"Liquidity", visual:{a:[255,232,176],b:[152,246,255],speed:3.4,zoom:3.35,swirl:0.4,flare:0.3} }
+    ],
+    fr: [
+      { map:["Fondation","Travailler la clarté très tôt"], panel:["Fondation","Project X aide un futur founder à entraîner son récit avant même que la startup n'existe."], tags:["Ecole","Travail","Clarté"], phase:"Fondation", team:"1", capital:"Bootstrap", visual:{a:[120,198,255],b:[255,204,132],speed:0.9,zoom:0.9,swirl:0.08,flare:0.08} },
+      { map:["Discovery","Interview et itération"], panel:["Discovery client","Project X aide à répéter les interviews, entendre les objections et affiner ce qui résonne vraiment."], tags:["Interviews","ICP","Urgence"], phase:"Discovery", team:"1", capital:"Temps", visual:{a:[148,236,198],b:[255,176,124],speed:1.3,zoom:1.3,swirl:0.14,flare:0.11} },
+      { map:["Build & Revenu","Démo, ship, premier client"], panel:["Build & Premier revenu","Répéter la démo, rendre la valeur évidente et gagner en conviction de closing au premier client payant."], tags:["MVP","Revenu","Signal PMF"], phase:"Revenu", team:"2-3", capital:"Bootstrap", visual:{a:[255,197,124],b:[255,134,151],speed:2.0,zoom:2.0,swirl:0.24,flare:0.17} },
+      { map:["Fundraising","Pitcher avec conviction"], panel:["Fundraising","Répéter la pression investisseur, compresser le récit et mieux défendre la vitesse d'apprentissage."], tags:["Pitch","Conviction","Runway"], phase:"Fundraising", team:"4-7", capital:"Pre-seed", visual:{a:[255,216,148],b:[142,236,214],speed:2.45,zoom:2.45,swirl:0.28,flare:0.2} },
+      { map:["Scale","Former l'équipe qui grandit"], panel:["Scale","Quand l'orga grossit, Project X aide à garder une histoire cohérente à travers équipes, marchés et parties prenantes."], tags:["Hiring","GTM","Systèmes"], phase:"Scale", team:"8-50", capital:"Seed/A", visual:{a:[133,246,220],b:[138,190,255],speed:2.75,zoom:2.7,swirl:0.32,flare:0.22} },
+      { map:["Exit","Narration à enjeu maximal"], panel:["Exit","Acquisition, IPO ou transition demandent encore une parole précise. Project X reste utile quand les enjeux culminent."], tags:["Exit","IPO","Legacy"], phase:"Exit", team:"50+", capital:"Liquidité", visual:{a:[255,232,176],b:[152,246,255],speed:3.4,zoom:3.35,swirl:0.4,flare:0.3} }
+    ]
+  };
+
+  const cameraPlan = [
+    { camX: 0.24, camY: -0.02, camTilt: 0.06, roadCurve: 0.18, horizon: 0.47, pan: 0.08, bank: 0.08, glow: 0.18 },
+    { camX: 0.06, camY: 0.2, camTilt: 0.14, roadCurve: 0.12, horizon: 0.44, pan: 0.14, bank: 0.14, glow: 0.27 },
+    { camX: -0.24, camY: 0.0, camTilt: -0.04, roadCurve: 0.0, horizon: 0.39, pan: 0.22, bank: -0.02, glow: 0.44 },
+    { camX: -0.04, camY: -0.2, camTilt: -0.14, roadCurve: -0.08, horizon: 0.34, pan: 0.28, bank: -0.13, glow: 0.6 },
+    { camX: 0.1, camY: -0.2, camTilt: -0.1, roadCurve: -0.12, horizon: 0.31, pan: 0.31, bank: -0.1, glow: 0.68 },
+    { camX: 0.24, camY: 0.0, camTilt: 0.0, roadCurve: -0.2, horizon: 0.24, pan: 0.38, bank: 0.0, glow: 0.82 }
+  ];
+
+  const cutTargets = [1, 3, 5];
+
+  // Landing stage videos — mapped to the 6 founder journey stages.
+  const defaultJourneyMedia = [
+    "/static/videos/journey/optimized/stage-0.mp4",   // 0 Foundation (calm, early)
+    "/static/videos/journey/optimized/stage-2.mp4",   // 1 Discovery (market study)
+    "/static/videos/journey/optimized/stage-5.mp4",   // 2 Build & Revenue (first client, warm)
+    "/static/videos/journey/optimized/stage-7.mp4",   // 3 Fundraising (pitch stage)
+    "/static/videos/journey/optimized/stage-8.mp4",   // 4 Scale (team, seed)
+    "/static/videos/journey/optimized/stage-10.mp4"   // 5 Exit (peak, handshake)
+  ];
+  const configuredJourneyMedia = Array.isArray(window.PROJECTX_JOURNEY_MEDIA) ? window.PROJECTX_JOURNEY_MEDIA : defaultJourneyMedia;
+  const journeyStageMedia = Array.from({ length: 6 }, (_, idx) => configuredJourneyMedia[idx] || null);
+  const journeyMediaState = Array.from({ length: 6 }, () => ({ ready: false, failed: false, lastTime: 0, stallFrames: 0 }));
+  const journeyTravelState = {
+    active: false,
+    fromIndex: 0,
+    toIndex: 0,
+    startedAt: 0,
+    durationMs: 2050,
+    lastStableIndex: 0,
+    queuedIndex: 0,
+    holdUntil: 0
+  };
+  const JOURNEY_BOUNDARY_HYSTERESIS = 0.08;
+  const JOURNEY_REVERSE_WINDOW = 0.9;
+
+  function stepTowardIndex(from, to) {
+    if (to > from) return from + 1;
+    if (to < from) return from - 1;
+    return from;
+  }
+
+  function getJourneyTravelProgress(now) {
+    const elapsed = Math.max(0, now - journeyTravelState.startedAt);
+    return clamp01(elapsed / Math.max(1, journeyTravelState.durationMs));
+  }
+
+  function startJourneyTravel(fromIndex, toIndex, now, progress = 0) {
+    journeyTravelState.active = true;
+    journeyTravelState.fromIndex = fromIndex;
+    journeyTravelState.toIndex = toIndex;
+    journeyTravelState.startedAt = now - (clamp01(progress) * journeyTravelState.durationMs);
+  }
+  const journeyMediaVideos = journeyStageMedia.map((src) => {
+    if (!src) return null;
+    const video = document.createElement("video");
+    video.crossOrigin = "anonymous";
+    video.autoplay = true;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.addEventListener("canplay", () => {
+      video._ready = true;
+    });
+    video.addEventListener("loadeddata", () => {
+      video._ready = true;
+    });
+    video.addEventListener("error", () => {
+      video._failed = true;
+    });
+    video.src = src;
+    video.load();
+    return video;
+  });
+
+  function clamp01(value) {
+    return Math.max(0, Math.min(1, value));
+  }
+
+  function smoothPulse(x) {
+    return Math.sin(clamp01(x) * Math.PI);
+  }
+
+  function smoothstep(edge0, edge1, value) {
+    const t = clamp01((value - edge0) / Math.max(edge1 - edge0, 0.0001));
+    return t * t * (3 - 2 * t);
+  }
+
+  function smootherstep(edge0, edge1, value) {
+    const t = clamp01((value - edge0) / Math.max(edge1 - edge0, 0.0001));
+    return t * t * t * (t * ((t * 6) - 15) + 10);
+  }
+
+  function getCutEffect(state) {
+    return { impact: 0, direction: 1, target: -1 };
+  }
+
+  function applyCinematicTransform(camera, cut) {
+    if (!journeyContext) return;
+    const driftX = camera.camX * width * 0.018;
+    const driftY = camera.camY * height * 0.014;
+    const zoom = 1 + Math.abs(camera.pan) * 0.018;
+    const tilt = camera.camTilt * 0.045;
+    journeyContext.translate((width / 2) + driftX, (height / 2) + driftY);
+    journeyContext.rotate(tilt);
+    journeyContext.scale(zoom, zoom);
+    journeyContext.translate(-(width / 2), -(height / 2));
+  }
+
+  function drawCutOverlay(cut, state) {
+    if (!journeyContext || cut.impact <= 0.01) return;
+  }
+
+  function keepJourneyMediaPlaying(state, forcedActiveIndices = null) {
+    const active = new Set(Array.isArray(forcedActiveIndices) && forcedActiveIndices.length ? forcedActiveIndices : [state.index, state.nextIndex]);
+    journeyMediaVideos.forEach((video, idx) => {
+      if (!video) return;
+      journeyMediaState[idx].ready = !!video._ready || video.readyState >= 2;
+      journeyMediaState[idx].failed = !!video._failed;
+      if (active.has(idx)) {
+        if (journeyMediaState[idx].ready) {
+          const delta = Math.abs(video.currentTime - journeyMediaState[idx].lastTime);
+          journeyMediaState[idx].stallFrames = delta < 0.001 ? journeyMediaState[idx].stallFrames + 1 : 0;
+          journeyMediaState[idx].lastTime = video.currentTime;
+          if (journeyMediaState[idx].stallFrames > 24) {
+            video.play().catch(() => {});
+            if (video.currentTime > 0) {
+              video.currentTime = Math.max(0, video.currentTime - 0.02);
+            }
+            journeyMediaState[idx].stallFrames = 0;
+          }
+        }
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      } else if (!video.paused) {
+        video.pause();
+      }
+    });
+  }
+
+  function drawVideoCover(video, options = {}) {
+    if (!journeyContext || !video || video.readyState < 2) return false;
+    const alpha = options.alpha ?? 1;
+    const zoom = options.zoom ?? 1;
+    const panX = options.panX ?? 0;
+    const panY = options.panY ?? 0;
+    const rotate = options.rotate ?? 0;
+    const filter = options.filter ?? "none";
+    const videoRatio = video.videoWidth / Math.max(video.videoHeight, 1);
+    const canvasRatio = width / Math.max(height, 1);
+    let sx = 0;
+    let sy = 0;
+    let sw = video.videoWidth;
+    let sh = video.videoHeight;
+    if (videoRatio > canvasRatio) {
+      sw = Math.floor(video.videoHeight * canvasRatio);
+      sx = Math.floor((video.videoWidth - sw) * 0.5);
+    } else {
+      sh = Math.floor(video.videoWidth / canvasRatio);
+      sy = Math.floor((video.videoHeight - sh) * 0.5);
+    }
+    journeyContext.save();
+    journeyContext.globalAlpha = alpha;
+    journeyContext.filter = filter;
+    journeyContext.translate((width * 0.5) + panX, (height * 0.5) + panY);
+    journeyContext.rotate(rotate);
+    journeyContext.scale(zoom, zoom);
+    journeyContext.translate(-(width * 0.5), -(height * 0.5));
+    try {
+      journeyContext.drawImage(video, sx, sy, sw, sh, 0, 0, width, height);
+    } catch (error) {
+      return false;
+    }
+    journeyContext.restore();
+    return true;
+  }
+
+  function drawMediaSlate(state, failed = false) {
+    if (!journeyContext) return;
+    const bg = journeyContext.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, "rgba(26,34,40,0.96)");
+    bg.addColorStop(1, "rgba(18,24,29,0.98)");
+    journeyContext.fillStyle = bg;
+    journeyContext.fillRect(0, 0, width, height);
+
+    journeyContext.fillStyle = "rgba(255,255,255,0.92)";
+    journeyContext.font = "600 20px Space Grotesk";
+    journeyContext.textAlign = "center";
+    journeyContext.textBaseline = "middle";
+    journeyContext.fillText(failed ? "Video unavailable" : "Loading stage video...", width * 0.5, height * 0.5);
+
+    if (!failed) {
+      journeyContext.fillStyle = "rgba(255,255,255,0.16)";
+      journeyContext.fillRect(width * 0.34, height * 0.56, width * 0.32, 8);
+      const pulse = (Math.sin(time * 0.008) + 1) * 0.5;
+      journeyContext.fillStyle = "rgba(255,176,120,0.78)";
+      journeyContext.fillRect(width * 0.34, height * 0.56, width * (0.12 + pulse * 0.2), 8);
+    }
+
+    journeyContext.textAlign = "left";
+    journeyContext.textBaseline = "alphabetic";
+  }
+
+  function getShotAnchor(stage, variant = 0) {
+    const seed = (stage * 1.73) + (variant * 2.11);
+    return {
+      x: Math.sin(seed) * 0.32,
+      y: Math.cos(seed * 0.93) * 0.22,
+      zoom: 1.03 + ((Math.sin(seed * 1.21) + 1) * 0.03),
+      roll: Math.sin(seed * 0.67) * 0.012
+    };
+  }
+
+  function drawTravelAB(currentVideo, nextVideo, travel, fromAnchor, toAnchor, driftX, driftY) {
+    if (!journeyContext) return;
+    const t = clamp01(travel);
+    const p = smootherstep(0, 1, t);
+    const fromX = fromAnchor.x * width * 0.24;
+    const fromY = fromAnchor.y * height * 0.18;
+    const toX = toAnchor.x * width * 0.24;
+    const toY = toAnchor.y * height * 0.18;
+
+    const deltaX = toX - fromX;
+    const deltaY = toY - fromY;
+    const len = Math.max(Math.hypot(deltaX, deltaY), 1);
+    const dirX = deltaX / len;
+    const dirY = deltaY / len;
+    const motion = smootherstep(0, 0.82, p);
+    const blend = smootherstep(0.36, 0.82, p);
+    const settle = smootherstep(0.8, 1, p);
+
+    // Shot A: keep motion readable, fade out smoothly after mid-travel.
+    drawVideoCover(currentVideo, {
+      alpha: 1 - blend,
+      zoom: fromAnchor.zoom + (0.06 * motion),
+      panX: fromX + driftX + (deltaX * motion),
+      panY: fromY + driftY + (deltaY * motion),
+      rotate: fromAnchor.roll + ((toAnchor.roll - fromAnchor.roll) * motion),
+      filter: `blur(${Math.max(0, 0.8 * blend)}px) saturate(${1.04 + blend * 0.02}) contrast(${1.03 - blend * 0.015})`
+    });
+
+    // Shot B: enters early and settles exactly on stable framing at end.
+    drawVideoCover(nextVideo, {
+      alpha: blend,
+      zoom: toAnchor.zoom + (0.08 * (1 - settle)),
+      panX: toX + driftX - (dirX * width * 0.11 * (1 - settle)),
+      panY: toY + driftY - (dirY * height * 0.08 * (1 - settle)),
+      rotate: toAnchor.roll - (dirX * 0.008 * (1 - settle)),
+      filter: `blur(${Math.max(0, 3.2 * (1 - settle))}px) saturate(${1.05 - settle * 0.01}) contrast(${1.03 + settle * 0.01})`
+    });
+  }
+
+  function drawStageMediaBackdrop(state, camera) {
+    const requestedVideo = journeyMediaVideos[state.index];
+
+    if (journeyTravelState.lastStableIndex < 0 || journeyTravelState.lastStableIndex >= journeyMediaVideos.length) {
+      journeyTravelState.lastStableIndex = state.index;
+      journeyTravelState.queuedIndex = state.index;
+    }
+
+    const isAwayFromBoundary = state.t > JOURNEY_BOUNDARY_HYSTERESIS && state.t < (1 - JOURNEY_BOUNDARY_HYSTERESIS);
+    if (isAwayFromBoundary || !journeyTravelState.active) {
+      journeyTravelState.queuedIndex = state.index;
+    }
+
+    if (journeyTravelState.active) {
+      const p = getJourneyTravelProgress(time);
+      const canReverse = p < JOURNEY_REVERSE_WINDOW;
+      const shouldReverse = canReverse && journeyTravelState.queuedIndex === journeyTravelState.fromIndex;
+      if (shouldReverse) {
+        const prevFrom = journeyTravelState.fromIndex;
+        const prevTo = journeyTravelState.toIndex;
+        startJourneyTravel(prevTo, prevFrom, time, 1 - p);
+      }
+    }
+
+    if (!journeyTravelState.active && time >= journeyTravelState.holdUntil) {
+      const from = journeyTravelState.lastStableIndex;
+      const target = journeyTravelState.queuedIndex;
+      const nextStep = stepTowardIndex(from, target);
+      if (nextStep !== from) {
+        startJourneyTravel(from, nextStep, time, 0);
+      }
+    }
+
+    const activeIndices = journeyTravelState.active
+      ? [journeyTravelState.fromIndex, journeyTravelState.toIndex, journeyTravelState.lastStableIndex]
+      : [journeyTravelState.lastStableIndex, state.index, state.nextIndex];
+    keepJourneyMediaPlaying(state, activeIndices);
+
+    if (!journeyTravelState.active) {
+      const stableIndex = journeyTravelState.lastStableIndex;
+      const stableVideo = journeyMediaVideos[stableIndex];
+      const hasStableMedia = !!journeyStageMedia[stableIndex];
+      if (!stableVideo) {
+        if (!requestedVideo) return false;
+        const requestedAnchor = getShotAnchor(state.index, 0);
+        const requestedDriftX = (camera.camX * 26) + (Math.sin((time * 0.00022) + state.index) * 10);
+        const requestedDriftY = (camera.camY * 16) + (Math.cos((time * 0.0002) + (state.index * 0.7)) * 6);
+        return drawVideoCover(requestedVideo, {
+          alpha: 1,
+          zoom: requestedAnchor.zoom,
+          panX: (requestedAnchor.x * width * 0.24) + requestedDriftX,
+          panY: (requestedAnchor.y * height * 0.18) + requestedDriftY,
+          rotate: requestedAnchor.roll,
+          filter: "saturate(1.05) contrast(1.04)"
+        });
+      }
+
+      if (journeyMediaState[stableIndex].failed) {
+        drawMediaSlate(state, true);
+        return true;
+      }
+
+      const stableAnchor = getShotAnchor(stableIndex, 0);
+      const stableDriftX = (camera.camX * 26) + (Math.sin((time * 0.00022) + stableIndex) * 10);
+      const stableDriftY = (camera.camY * 16) + (Math.cos((time * 0.0002) + (stableIndex * 0.7)) * 6);
+      if (!drawVideoCover(stableVideo, {
+        alpha: 1,
+        zoom: stableAnchor.zoom,
+        panX: (stableAnchor.x * width * 0.24) + stableDriftX,
+        panY: (stableAnchor.y * height * 0.18) + stableDriftY,
+        rotate: stableAnchor.roll,
+        filter: "saturate(1.05) contrast(1.04)"
+      })) {
+        if (hasStableMedia) {
+          drawMediaSlate(state, false);
+          return true;
+        }
+        return false;
+      }
+      return true;
+    }
+
+    const fromIndex = journeyTravelState.fromIndex;
+    const toIndex = journeyTravelState.toIndex;
+    const fromVideo = journeyMediaVideos[fromIndex];
+    const toVideo = journeyMediaVideos[toIndex];
+    const hasToMedia = !!journeyStageMedia[toIndex];
+    const transitionProgress = getJourneyTravelProgress(time);
+
+    const fromAnchor = getShotAnchor(fromIndex, 0);
+    const toAnchor = getShotAnchor(toIndex, 0);
+    const fromDriftX = (camera.camX * 26) + (Math.sin((time * 0.00022) + fromIndex) * 10);
+    const fromDriftY = (camera.camY * 16) + (Math.cos((time * 0.0002) + (fromIndex * 0.7)) * 6);
+    const toDriftX = (camera.camX * 26) + (Math.sin((time * 0.00022) + toIndex) * 10);
+    const toDriftY = (camera.camY * 16) + (Math.cos((time * 0.0002) + (toIndex * 0.7)) * 6);
+    const driftX = lerp(fromDriftX, toDriftX, transitionProgress);
+    const driftY = lerp(fromDriftY, toDriftY, transitionProgress);
+
+    if (fromVideo && toVideo && fromVideo.readyState >= 2 && toVideo.readyState >= 2) {
+      drawTravelAB(fromVideo, toVideo, transitionProgress, fromAnchor, toAnchor, driftX, driftY);
+    } else if (toVideo && toVideo.readyState >= 2) {
+      drawVideoCover(toVideo, {
+        alpha: 1,
+        zoom: toAnchor.zoom,
+        panX: (toAnchor.x * width * 0.24) + toDriftX,
+        panY: (toAnchor.y * height * 0.18) + toDriftY,
+        rotate: toAnchor.roll,
+        filter: "saturate(1.05) contrast(1.04)"
+      });
+    } else if (fromVideo && fromVideo.readyState >= 2) {
+      drawVideoCover(fromVideo, {
+        alpha: 1,
+        zoom: fromAnchor.zoom,
+        panX: (fromAnchor.x * width * 0.24) + fromDriftX,
+        panY: (fromAnchor.y * height * 0.18) + fromDriftY,
+        rotate: fromAnchor.roll,
+        filter: "saturate(1.05) contrast(1.04)"
+      });
+    } else {
+      if (hasToMedia) {
+        drawMediaSlate(state, false);
+        return true;
+      }
+      return false;
+    }
+
+    if (transitionProgress >= 0.999) {
+      journeyTravelState.active = false;
+      journeyTravelState.lastStableIndex = toIndex;
+      journeyTravelState.queuedIndex = toIndex;
+      journeyTravelState.holdUntil = time + 160;
+    }
+
+    return true;
+  }
+
+  let sceneStates = [];
+
+  function safeQuery(root, selector) {
+    return root ? root.querySelector(selector) : null;
+  }
+
+  function applyLanguage(lang) {
+    currentLanguage = lang;
+    const t = text[lang];
+    document.documentElement.lang = lang;
+    langButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.lang === lang));
+
+    const brandSub = safeQuery(document, ".brand-copy span");
+    if (brandSub) {
+      brandSub.textContent = t.brandSubtitle;
+    }
+    navLinks.forEach((link, idx) => {
+      if (t.nav[idx]) {
+        link.textContent = t.nav[idx];
+      }
+    });
+
+    const topButtons = Array.from(document.querySelectorAll(".topbar .button-row .btn"));
+    if (topButtons[0]) {
+      topButtons[0].textContent = t.topButtons[0];
+    }
+
+    const heroEyebrow = safeQuery(document, ".hero-copy .eyebrow");
+    const heroTitle = safeQuery(document, ".hero-copy h1");
+    const heroBody = safeQuery(document, ".hero-copy p");
+    const heroButtons = Array.from(document.querySelectorAll(".hero-actions .btn"));
+    if (heroEyebrow) heroEyebrow.textContent = t.hero.eyebrow;
+    if (heroTitle) heroTitle.innerHTML = t.hero.title;
+    if (heroBody) heroBody.textContent = t.hero.body;
+    if (heroButtons[0]) heroButtons[0].textContent = t.topButtons[2];
+    if (heroButtons[1]) heroButtons[1].textContent = t.topButtons[3];
+
+    const sceneMapTitle = document.querySelector(".scene-map-title");
+    const sceneKicker = document.querySelector(".scene-kicker");
+    const sceneHudLabels = Array.from(document.querySelectorAll(".scene-chip span"));
+    if (sceneMapTitle) sceneMapTitle.textContent = t.journeyMeta.mapTitle;
+    if (sceneKicker) sceneKicker.textContent = t.journeyMeta.kicker;
+    sceneHudLabels.forEach((label, idx) => {
+      if (t.journeyMeta.hud[idx]) label.textContent = t.journeyMeta.hud[idx];
+    });
+
+    Array.from(document.querySelectorAll(".hero-stat")).forEach((card, idx) => {
+      const s = t.hero.stats[idx];
+      if (!s) return;
+      const strong = card.querySelector("strong");
+      const span = card.querySelector("span");
+      if (strong) strong.textContent = s[0];
+      if (span) span.textContent = s[1];
+    });
+
+    const glass = Array.from(document.querySelectorAll(".hero-side .glass-card"));
+    if (glass[0]) {
+      const mini = glass[0].querySelector(".mini-label");
+      if (mini) mini.textContent = t.hero.pulseTitles[0];
+      Array.from(glass[0].querySelectorAll(".pulse-item")).forEach((item, idx) => {
+        const c = t.hero.pulseItems[idx];
+        if (!c) return;
+        const strong = item.querySelector("strong");
+        const span = item.querySelector("span");
+        if (strong) strong.textContent = c[0];
+        if (span) span.textContent = c[1];
+      });
+    }
+    if (glass[1]) {
+      const mini = glass[1].querySelector(".mini-label");
+      if (mini) mini.textContent = t.hero.pulseTitles[1];
+      Array.from(glass[1].querySelectorAll(".stack-line")).forEach((row, idx) => {
+        const c = t.hero.stackLines[idx];
+        if (!c) return;
+        const spans = row.querySelectorAll("span");
+        if (spans[0]) spans[0].textContent = c[0];
+        if (spans[1]) spans[1].textContent = c[1];
+      });
+    }
+    if (glass[2]) {
+      const mini = glass[2].querySelector(".mini-label");
+      const quote = glass[2].querySelector(".quote");
+      if (mini) mini.textContent = t.hero.pulseTitles[2];
+      if (quote) quote.textContent = t.hero.thesis;
+    }
+
+    const sectionsBlocks = {
+      commercial: document.getElementById("commercial"),
+      signal: document.getElementById("signal"),
+      loop: document.getElementById("loop"),
+      craft: document.getElementById("craft"),
+      stack: document.getElementById("stack"),
+      use: document.getElementById("use-cases")
+    };
+
+    function setSectionText(sectionEl, values) {
+      if (!sectionEl || !values) return;
+      const kicker = sectionEl.querySelector(".section-kicker");
+      const title = sectionEl.querySelector(".section-title");
+      const copy = sectionEl.querySelector(".section-copy");
+      if (kicker) kicker.textContent = values[0];
+      if (title) title.textContent = values[1];
+      if (copy) copy.textContent = values[2];
+    }
+
+    setSectionText(sectionsBlocks.signal, t.sections.signal);
+    setSectionText(sectionsBlocks.loop, t.sections.loop);
+    setSectionText(sectionsBlocks.craft, t.sections.craft);
+    setSectionText(sectionsBlocks.stack, t.sections.stack);
+    setSectionText(sectionsBlocks.use, t.sections.use);
+
+    const commercialKicker = document.getElementById("commercial-kicker");
+    const commercialTitle = document.getElementById("commercial-title");
+    const commercialCopy = document.getElementById("commercial-copy");
+    if (commercialKicker) commercialKicker.textContent = t.sections.commercial[0];
+    if (commercialTitle) commercialTitle.textContent = t.sections.commercial[1];
+    if (commercialCopy) commercialCopy.textContent = t.sections.commercial[2];
+
+    const features = Array.from(document.querySelectorAll("#signal .feature-card"));
+    features.forEach((card, idx) => {
+      const c = t.cards.features[idx];
+      if (!c) return;
+      const h3 = card.querySelector("h3");
+      const p = card.querySelector("p");
+      if (h3) h3.textContent = c[0];
+      if (p) p.textContent = c[1];
+    });
+
+    const loopCards = Array.from(document.querySelectorAll("#loop .journey-card"));
+    loopCards.forEach((card, idx) => {
+      const c = t.cards.loop[idx];
+      if (!c) return;
+      const h3 = card.querySelector("h3");
+      const p = card.querySelector("p");
+      if (h3) h3.textContent = c[0];
+      if (p) p.textContent = c[1];
+    });
+
+    const workCards = Array.from(document.querySelectorAll("#craft .work-card"));
+    workCards.forEach((card, idx) => {
+      const c = t.cards.work[idx];
+      if (!c) return;
+      const h3 = card.querySelector("h3");
+      const p = card.querySelector("p");
+      if (h3) h3.textContent = c[0];
+      if (p) p.textContent = c[1];
+    });
+
+    const metricSection = document.querySelector(".section .metrics-grid")?.closest("section");
+    if (metricSection) {
+      const cards = metricSection.querySelectorAll(".metric-card");
+      if (cards[0]) {
+        setSectionText(cards[0], t.sections.metrics);
+        Array.from(cards[0].querySelectorAll(".metric-chip")).forEach((chip, idx) => {
+          const c = t.cards.metrics[idx];
+          if (!c) return;
+          const strong = chip.querySelector("strong");
+          const span = chip.querySelector("span");
+          if (strong) strong.textContent = c[0];
+          if (span) span.textContent = c[1];
+        });
+      }
+      if (cards[1]) {
+        setSectionText(cards[1], t.sections.position);
+      }
+    }
+
+    const honestCard = document.querySelector("#stack .metric-card");
+    if (honestCard) {
+      setSectionText(honestCard, t.sections.honest);
+      Array.from(honestCard.querySelectorAll(".stack-line")).forEach((row, idx) => {
+        const c = t.cards.stackRows[idx];
+        if (!c) return;
+        const spans = row.querySelectorAll("span");
+        if (spans[0]) spans[0].textContent = c[0];
+        if (spans[1]) spans[1].textContent = c[1];
+      });
+    }
+
+    const caseCards = Array.from(document.querySelectorAll("#use-cases .case-card"));
+    caseCards.forEach((card, idx) => {
+      const c = t.cards.cases[idx];
+      if (!c) return;
+      const h3 = card.querySelector("h3");
+      const p = card.querySelector("p");
+      if (h3) h3.textContent = c[0];
+      if (p) p.textContent = c[1];
+    });
+
+    const cta = document.querySelector(".cta-panel");
+    if (cta) {
+      const kicker = cta.querySelector(".section-kicker");
+      const title = cta.querySelector("h2");
+      const desc = cta.querySelector("p");
+      const buttons = cta.querySelectorAll(".btn");
+      if (kicker) kicker.textContent = t.sections.cta[0];
+      if (title) title.textContent = t.sections.cta[1];
+      if (desc) desc.textContent = t.sections.cta[2];
+      if (buttons[0]) buttons[0].textContent = t.topButtons[2];
+      if (buttons[1]) buttons[1].textContent = lang === "fr" ? "Retour haut" : "Back to top";
+    }
+
+    const footerItems = document.querySelectorAll(".footer-inner > div");
+    if (footerItems[0]) footerItems[0].textContent = t.footer[0];
+    if (footerItems[1]) footerItems[1].textContent = t.footer[1];
+
+    renderCommercial(lang);
+    renderJourney(lang);
+    updateScrollUI();
+  }
+
+  function renderCommercial(lang) {
+    const t = text[lang].commercial;
+    const ladderTitle = document.getElementById("ladder-title");
+    const readinessTitle = document.getElementById("readiness-title");
+    const loopTitle = document.getElementById("loop-title");
+    const loopCopy = document.getElementById("loop-copy");
+    const loopNodes = ["loop-node-1", "loop-node-2", "loop-node-3", "loop-node-4"].map((id) => document.getElementById(id));
+    const loopCenterTitle = document.getElementById("loop-center-title");
+    const loopCenterCopy = document.getElementById("loop-center-copy");
+
+    if (ladderTitle) ladderTitle.textContent = t.ladderTitle;
+    if (readinessTitle) readinessTitle.textContent = t.readinessTitle;
+    if (loopTitle) loopTitle.textContent = t.loopTitle;
+    if (loopCopy) loopCopy.textContent = t.loopCopy;
+    loopNodes.forEach((node, idx) => {
+      if (!node) return;
+      node.innerHTML = `<strong>0${idx + 1}</strong>${t.loopNodes[idx]}`;
+    });
+    if (loopCenterTitle) loopCenterTitle.textContent = t.loopCenter[0];
+    if (loopCenterCopy) loopCenterCopy.textContent = t.loopCenter[1];
+
+    if (commercialLadder) {
+      commercialLadder.innerHTML = t.ladder.map(([id, label, value]) => {
+        return `<div class="ladder-step"><strong>${id}</strong><span>${label}</span><div class="ladder-bar"><div class="ladder-fill" style="width:${value}%"></div></div></div>`;
+      }).join("");
+    }
+    if (readinessGrid) {
+      readinessGrid.innerHTML = t.readiness.map(([label, value]) => {
+        return `<div class="readiness-item"><div class="readiness-head"><span>${label}</span><span>${value}%</span></div><div class="readiness-track"><div class="readiness-value" style="width:${value}%"></div></div></div>`;
+      }).join("");
+    }
+  }
+
+  function renderJourney(lang) {
+    const stages = journeyStages[lang];
+    sceneStates = stages.map((stage, idx) => ({
+      title: stage.map[0],
+      description: stage.map[1],
+      phase: stage.phase,
+      team: stage.team,
+      capital: stage.capital,
+      colorA: stage.visual.a,
+      colorB: stage.visual.b,
+      speed: stage.visual.speed,
+      zoom: stage.visual.zoom,
+      swirl: stage.visual.swirl,
+      flare: stage.visual.flare,
+      camX: cameraPlan[idx].camX,
+      camY: cameraPlan[idx].camY,
+      camTilt: cameraPlan[idx].camTilt,
+      roadCurve: cameraPlan[idx].roadCurve,
+      horizon: cameraPlan[idx].horizon,
+      pan: cameraPlan[idx].pan,
+      bank: cameraPlan[idx].bank,
+      glow: cameraPlan[idx].glow
+    }));
+
+    if (sceneMapTrack) {
+      sceneMapTrack.innerHTML = `<div class="scene-map-progress" id="scene-map-progress"></div>${stages.map((stage, idx) => `<div class="scene-map-item ${idx===0?"active":""}" data-map-index="${idx}"><span class="scene-map-dot"></span><div class="scene-map-label">${stage.map[0]}</div><div class="scene-map-sub">${stage.map[1]}</div></div>`).join("")}`;
+    }
+    if (sceneStepsHost) {
+      sceneStepsHost.innerHTML = stages.map((stage, idx) => `<article class="scene-step ${idx===0?"active":""}" data-scene-index="${idx}"><div class="scene-panel"><div class="scene-index">${text[lang].journeyMeta.stepLabel} ${String(idx+1).padStart(2,"0")}</div><h3>${stage.panel[0]}</h3><p>${stage.panel[1]}</p><div class="scene-stage-tags">${stage.tags.map((tag) => `<span>${tag}</span>`).join("")}</div></div></article>`).join("");
+    }
+
+    sceneMapItems = Array.from(document.querySelectorAll(".scene-map-item"));
+    journeySteps = Array.from(document.querySelectorAll(".scene-step"));
+    sceneMapProgress = document.getElementById("scene-map-progress");
+
+    if (sceneTitle) sceneTitle.textContent = stages[0].map[0];
+    if (sceneDescription) sceneDescription.textContent = stages[0].map[1];
+    if (scenePhase) scenePhase.textContent = stages[0].phase;
+    if (sceneDepth) sceneDepth.textContent = stages[0].team;
+    if (sceneFocus) sceneFocus.textContent = stages[0].capital;
+
+    journeyTravelState.active = false;
+    journeyTravelState.fromIndex = 0;
+    journeyTravelState.toIndex = 0;
+    journeyTravelState.startedAt = 0;
+    journeyTravelState.lastStableIndex = 0;
+    journeyTravelState.queuedIndex = 0;
+    journeyTravelState.holdUntil = 0;
+  }
+
+  const reveals = Array.from(document.querySelectorAll(".reveal"));
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.18 });
+    reveals.forEach((node) => revealObserver.observe(node));
+  } else {
+    reveals.forEach((node) => node.classList.add("in"));
+  }
+
+  function updateScrollUI() {
+    const scrollTop = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(document.body.scrollHeight - window.innerHeight, 1);
+    const progress = Math.max(0, Math.min(1, scrollTop / maxScroll));
+    if (scrollProgress) scrollProgress.style.transform = `scaleX(${progress})`;
+
+    let activeId = "";
+    sections.forEach((section) => {
+      const top = section.offsetTop - (window.innerHeight * 0.32);
+      if (scrollTop >= top) activeId = section.id;
+    });
+    navLinks.forEach((link) => {
+      const hash = (link.getAttribute("href") || "").replace("#", "");
+      link.classList.toggle("active", hash === activeId);
+    });
+
+    if (!reduceMotion) {
+      parallaxNodes.forEach((node) => {
+        const speed = Number(node.dataset.speed || 0.14);
+        const rect = node.getBoundingClientRect();
+        const centerOffset = rect.top + (rect.height / 2) - (window.innerHeight / 2);
+        const translate = Math.max(-24, Math.min(24, -centerOffset * speed * 0.08));
+        node.style.setProperty("--parallaxY", `${translate.toFixed(2)}px`);
+      });
+
+      if (journeySection && journeySteps.length) {
+        const rect = journeySection.getBoundingClientRect();
+        const travel = Math.max(journeySection.offsetHeight - window.innerHeight, 1);
+        const distance = Math.min(Math.max(-rect.top, 0), travel);
+        const progressWithin = distance / travel;
+        const activeIndex = Math.min(journeySteps.length - 1, Math.floor(progressWithin * journeySteps.length));
+        journeySteps.forEach((step, idx) => step.classList.toggle("active", idx === activeIndex));
+        sceneMapItems.forEach((item, idx) => {
+          item.classList.toggle("active", idx === activeIndex);
+          item.classList.toggle("passed", idx < activeIndex);
+        });
+        if (sceneMapProgress && sceneMapProgress.parentElement) {
+          sceneMapProgress.parentElement.style.setProperty("--sceneProgress", String(progressWithin));
+        }
+      }
+    }
+  }
+
+  if (!reduceMotion) {
+    updateScrollUI();
+    window.addEventListener("scroll", updateScrollUI, { passive: true });
+    window.addEventListener("resize", updateScrollUI);
+  }
+
+  if (!reduceMotion) {
+    magneticButtons.forEach((button) => {
+      const strength = 14;
+      button.addEventListener("pointermove", (event) => {
+        const rect = button.getBoundingClientRect();
+        const relX = ((event.clientX - rect.left) / rect.width) - 0.5;
+        const relY = ((event.clientY - rect.top) / rect.height) - 0.5;
+        button.style.transform = `translate3d(${(relX * strength).toFixed(1)}px,${(relY * strength).toFixed(1)}px,0)`;
+      });
+      button.addEventListener("pointerleave", () => {
+        button.style.transform = "translate3d(0,0,0)";
+      });
+    });
+
+    tiltCards.forEach((card) => {
+      const maxTilt = 7;
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        const tiltX = (0.5 - y) * maxTilt;
+        const tiltY = (x - 0.5) * maxTilt;
+        card.style.transform = `perspective(800px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+      });
+    });
+  }
+
+  const heroCanvas = document.getElementById("orb-canvas");
+  const heroContext = heroCanvas ? heroCanvas.getContext("2d") : null;
+  const journeyCanvas = document.getElementById("journey-canvas");
+  const journeyContext = journeyCanvas ? journeyCanvas.getContext("2d") : null;
+  if (!heroContext) return;
+
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let time = 0;
+  let animationFrame = 0;
+
+  const pointer = { x: 0.62, y: 0.42 };
+  const stars = Array.from({ length: 120 }, () => ({
+    x: Math.random(), y: Math.random(), size: Math.random() * 1.6 + 0.3, alpha: Math.random() * 0.5 + 0.1
+  }));
+
+  const orbPoints = Array.from({ length: 180 }, () => {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos((Math.random() * 2) - 1);
+    const radius = 0.8 + Math.random() * 0.48;
+    return {
+      x: radius * Math.sin(phi) * Math.cos(theta),
+      y: radius * Math.cos(phi),
+      z: radius * Math.sin(phi) * Math.sin(theta),
+      size: 1 + Math.random() * 2.3,
+      phase: Math.random() * Math.PI * 2
+    };
+  });
+
+  const tunnelStars = Array.from({ length: 0 }, () => ({
+    angle: Math.random() * Math.PI * 2,
+    radius: 0.2 + Math.pow(Math.random(), 0.75) * 1.1,
+    depth: Math.random(),
+    size: 0.6 + Math.random() * 2.4,
+    drift: (Math.random() - 0.5) * 0.012
+  }));
+
+  function resize() {
+    const rect = heroCanvas.getBoundingClientRect();
+    width = Math.max(1, Math.floor(rect.width));
+    height = Math.max(1, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    heroCanvas.width = Math.floor(width * dpr);
+    heroCanvas.height = Math.floor(height * dpr);
+    heroContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (journeyCanvas && journeyContext) {
+      journeyCanvas.width = Math.floor(width * dpr);
+      journeyCanvas.height = Math.floor(height * dpr);
+      journeyContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function rotate(point, ax, ay) {
+    const cosY = Math.cos(ay);
+    const sinY = Math.sin(ay);
+    const dx = (point.x * cosY) - (point.z * sinY);
+    const dz = (point.x * sinY) + (point.z * cosY);
+    const cosX = Math.cos(ax);
+    const sinX = Math.sin(ax);
+    const dy = (point.y * cosX) - (dz * sinX);
+    const dz2 = (point.y * sinX) + (dz * cosX);
+    return { x: dx, y: dy, z: dz2 };
+  }
+
+  function drawHero() {
+    heroContext.clearRect(0, 0, width, height);
+    const g = heroContext.createLinearGradient(0, 0, 0, height);
+    g.addColorStop(0, "rgba(255,252,246,0.95)");
+    g.addColorStop(0.6, "rgba(246,239,226,0.8)");
+    g.addColorStop(1, "rgba(236,226,207,0.65)");
+    heroContext.fillStyle = g;
+    heroContext.fillRect(0, 0, width, height);
+
+    const mapPanX = (time * 0.02) % 120;
+    const mapPanY = (time * 0.014) % 120;
+    heroContext.strokeStyle = "rgba(33,56,63,0.08)";
+    heroContext.lineWidth = 1;
+    for (let x = -120; x < width + 120; x += 38) {
+      heroContext.beginPath();
+      heroContext.moveTo(x + mapPanX, 0);
+      heroContext.lineTo(x + mapPanX, height);
+      heroContext.stroke();
+    }
+    for (let y = -120; y < height + 120; y += 34) {
+      heroContext.beginPath();
+      heroContext.moveTo(0, y + mapPanY);
+      heroContext.lineTo(width, y + mapPanY);
+      heroContext.stroke();
+    }
+
+    const cx = width * 0.66;
+    const cy = height * 0.5;
+    const rx = Math.min(width, height) * 0.26;
+    const ry = Math.min(width, height) * 0.18;
+    const loops = 3;
+
+    for (let loop = 0; loop < loops; loop += 1) {
+      const scale = 1 - (loop * 0.16);
+      heroContext.strokeStyle = loop % 2 === 0 ? "rgba(15,123,133,0.26)" : "rgba(221,90,47,0.2)";
+      heroContext.lineWidth = 3 - (loop * 0.6);
+      heroContext.beginPath();
+      heroContext.ellipse(cx, cy, rx * scale, ry * scale, 0.12 + (loop * 0.1), 0, Math.PI * 2);
+      heroContext.stroke();
+    }
+
+    heroContext.setLineDash([8, 10]);
+    heroContext.strokeStyle = "rgba(221,90,47,0.54)";
+    heroContext.lineWidth = 2;
+    heroContext.beginPath();
+    heroContext.ellipse(cx, cy, rx * 0.94, ry * 0.94, 0.14, 0, Math.PI * 2);
+    heroContext.stroke();
+    heroContext.setLineDash([]);
+
+    const nodes = 9;
+    for (let i = 0; i < nodes; i += 1) {
+      const a = (i / nodes) * Math.PI * 2;
+      const nx = cx + Math.cos(a + 0.12) * rx;
+      const ny = cy + Math.sin(a + 0.12) * ry;
+      const pulse = 3.8 + (Math.sin(time * 0.003 + i) * 1.2);
+      heroContext.fillStyle = i % 3 === 0 ? "rgba(221,90,47,0.86)" : "rgba(15,123,133,0.8)";
+      heroContext.beginPath();
+      heroContext.arc(nx, ny, pulse, 0, Math.PI * 2);
+      heroContext.fill();
+    }
+
+    const travelAngle = (time * 0.0014) % (Math.PI * 2);
+    const vx = cx + Math.cos(travelAngle) * rx;
+    const vy = cy + Math.sin(travelAngle) * ry;
+
+    const glow = heroContext.createRadialGradient(vx, vy, 0, vx, vy, 60);
+    glow.addColorStop(0, "rgba(221,90,47,0.44)");
+    glow.addColorStop(1, "rgba(221,90,47,0)");
+    heroContext.fillStyle = glow;
+    heroContext.beginPath();
+    heroContext.arc(vx, vy, 60, 0, Math.PI * 2);
+    heroContext.fill();
+
+    heroContext.fillStyle = "rgba(255,255,255,0.92)";
+    heroContext.strokeStyle = "rgba(186,173,152,0.74)";
+    heroContext.lineWidth = 1.2;
+    heroContext.beginPath();
+    heroContext.roundRect(vx - 18, vy - 13, 36, 26, 8);
+    heroContext.fill();
+    heroContext.stroke();
+    heroContext.fillStyle = "rgba(21,51,58,0.94)";
+    heroContext.font = "700 11px Space Grotesk";
+    heroContext.textAlign = "center";
+    heroContext.textBaseline = "middle";
+    heroContext.fillText("PX", vx, vy + 0.5);
+
+    for (let i = 0; i < 24; i += 1) {
+      const ratio = i / 22;
+      const trailAngle = travelAngle - (ratio * 0.26);
+      const sx = cx + Math.cos(trailAngle) * rx;
+      const sy = cy + Math.sin(trailAngle) * ry;
+      heroContext.strokeStyle = `rgba(15,123,133,${0.22 - ratio * 0.18})`;
+      heroContext.lineWidth = Math.max(0.6, 2.4 - ratio * 1.8);
+      heroContext.beginPath();
+      heroContext.moveTo(sx, sy);
+      heroContext.lineTo(sx - (Math.cos(trailAngle) * (8 + ratio * 12)), sy - (Math.sin(trailAngle) * (8 + ratio * 12)));
+      heroContext.stroke();
+    }
+
+    stars.forEach((s, idx) => {
+      s.y = (s.y + 0.00028 + (idx % 3) * 0.00004) % 1;
+      heroContext.fillStyle = idx % 2 === 0 ? `rgba(15,123,133,${s.alpha * 0.25})` : `rgba(221,90,47,${s.alpha * 0.16})`;
+      heroContext.beginPath();
+      heroContext.arc(s.x * width, s.y * height, s.size * 0.82, 0, Math.PI * 2);
+      heroContext.fill();
+    });
+  }
+
+  function lerp(a, b, t) {
+    return a + ((b - a) * t);
+  }
+
+  function rgb(color) {
+    return `rgb(${color[0]},${color[1]},${color[2]})`;
+  }
+
+  function rgba(color, alpha) {
+    return `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+  }
+
+  function getJourneyProgress() {
+    if (!journeySection) return 0;
+    const rect = journeySection.getBoundingClientRect();
+    const travel = Math.max(journeySection.offsetHeight - window.innerHeight, 1);
+    const distance = Math.min(Math.max(-rect.top, 0), travel);
+    return distance / travel;
+  }
+
+  function getJourneyState(progress) {
+    const bounded = Math.max(0, Math.min(0.9999, progress));
+    const scaled = bounded * sceneStates.length;
+    const index = Math.min(sceneStates.length - 1, Math.floor(scaled));
+    const nextIndex = Math.min(sceneStates.length - 1, index + 1);
+    const t = scaled - index;
+    return { index, nextIndex, t, current: sceneStates[index], next: sceneStates[nextIndex] };
+  }
+
+  function mixSceneValue(state, key) {
+    return lerp(state.current[key], state.next[key], state.t);
+  }
+
+  function drawHill(baseY, amp, color, seed, shift = 0, stretch = 1) {
+    if (!journeyContext) return;
+    journeyContext.beginPath();
+    journeyContext.moveTo(0, height);
+    for (let x = 0; x <= width; x += 24) {
+      const wave = Math.sin((x * 0.0055 * stretch) + seed + shift + (time * 0.00008)) * amp;
+      const wave2 = Math.cos((x * 0.0032 * stretch) + (seed * 1.7) + (shift * 0.6)) * amp * 0.4;
+      journeyContext.lineTo(x, baseY + wave + wave2);
+    }
+    journeyContext.lineTo(width, height);
+    journeyContext.closePath();
+    journeyContext.fillStyle = color;
+    journeyContext.fill();
+  }
+
+  function drawCloudRibbon(y, heightScale, color, drift, blur) {
+    if (!journeyContext) return;
+    const grad = journeyContext.createLinearGradient(0, y, width, y + (heightScale * 120));
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.5, "rgba(255,255,255,0)");
+    grad.addColorStop(1, color);
+    journeyContext.save();
+    journeyContext.globalAlpha = 0.8;
+    journeyContext.filter = `blur(${blur}px)`;
+    journeyContext.fillStyle = grad;
+    journeyContext.beginPath();
+    journeyContext.moveTo(-80, y + 30);
+    for (let x = -80; x <= width + 80; x += 32) {
+      const wave = Math.sin((x * 0.006) + drift + (time * 0.00005)) * (14 + heightScale * 18);
+      const wave2 = Math.cos((x * 0.003) + drift * 1.7) * (10 + heightScale * 12);
+      journeyContext.lineTo(x, y + wave + wave2);
+    }
+    for (let x = width + 80; x >= -80; x -= 32) {
+      const wave = Math.sin((x * 0.004) + drift + 1.1) * (16 + heightScale * 22);
+      journeyContext.lineTo(x, y + 60 + (heightScale * 40) + wave);
+    }
+    journeyContext.closePath();
+    journeyContext.fill();
+    journeyContext.restore();
+  }
+
+  function drawRoad(horizonY, t, camera) {
+    if (!journeyContext) return;
+    const cx = width * (0.5 + camera.camX * 0.16);
+    const cy = horizonY + (height * (0.29 + camera.camY * 0.08));
+    const rx = width * (0.34 + t * 0.06);
+    const ry = height * (0.2 + t * 0.06);
+    const spin = (time * 0.00022) + (camera.pan * 0.8);
+
+    for (let lane = 0; lane < 3; lane += 1) {
+      const laneScale = 1 - lane * 0.14;
+      journeyContext.strokeStyle = lane === 0 ? "rgba(74,90,95,0.74)" : "rgba(112,125,130,0.42)";
+      journeyContext.lineWidth = lane === 0 ? 28 : 2.2;
+      journeyContext.beginPath();
+      journeyContext.ellipse(cx, cy, rx * laneScale, ry * laneScale, 0.16 + camera.roadCurve * 0.35, 0, Math.PI * 2);
+      journeyContext.stroke();
+    }
+
+    journeyContext.setLineDash([14, 10]);
+    journeyContext.strokeStyle = "rgba(255,248,228,0.78)";
+    journeyContext.lineWidth = 2.2;
+    journeyContext.beginPath();
+    journeyContext.ellipse(cx, cy, rx * 0.86, ry * 0.86, 0.16 + camera.roadCurve * 0.35, 0, Math.PI * 2);
+    journeyContext.stroke();
+    journeyContext.setLineDash([]);
+
+    const markerAngle = spin * 5.6;
+    const mx = cx + Math.cos(markerAngle) * rx * 0.86;
+    const my = cy + Math.sin(markerAngle) * ry * 0.86;
+    const glow = journeyContext.createRadialGradient(mx, my, 0, mx, my, 34);
+    glow.addColorStop(0, "rgba(221,90,47,0.42)");
+    glow.addColorStop(1, "rgba(221,90,47,0)");
+    journeyContext.fillStyle = glow;
+    journeyContext.beginPath();
+    journeyContext.arc(mx, my, 34, 0, Math.PI * 2);
+    journeyContext.fill();
+
+    journeyContext.fillStyle = "rgba(255,255,255,0.9)";
+    journeyContext.strokeStyle = "rgba(15,123,133,0.56)";
+    journeyContext.lineWidth = 1.2;
+    journeyContext.beginPath();
+    journeyContext.arc(mx, my, 8, 0, Math.PI * 2);
+    journeyContext.fill();
+    journeyContext.stroke();
+
+    for (let i = 0; i < 18; i += 1) {
+      const ratio = i / 18;
+      const a = markerAngle - (ratio * 0.25);
+      const tx = cx + Math.cos(a) * rx * 0.86;
+      const ty = cy + Math.sin(a) * ry * 0.86;
+      journeyContext.strokeStyle = `rgba(15,123,133,${0.24 - ratio * 0.2})`;
+      journeyContext.lineWidth = Math.max(0.6, 2.2 - ratio * 1.6);
+      journeyContext.beginPath();
+      journeyContext.moveTo(tx, ty);
+      journeyContext.lineTo(tx - Math.cos(a) * (8 + ratio * 12), ty - Math.sin(a) * (8 + ratio * 12));
+      journeyContext.stroke();
+    }
+  }
+
+  function drawBuilding(x, baseY, w, h, color, light, lean = 0) {
+    if (!journeyContext) return;
+    journeyContext.save();
+    journeyContext.translate(x + (w / 2), baseY - h);
+    journeyContext.transform(1, 0, lean, 1, 0, 0);
+    journeyContext.fillStyle = color;
+    journeyContext.fillRect(-(w / 2), 0, w, h);
+    const cols = Math.max(2, Math.floor(w / 12));
+    const rows = Math.max(2, Math.floor(h / 20));
+    for (let c = 0; c < cols; c += 1) {
+      for (let r = 0; r < rows; r += 1) {
+        if ((c + r) % 3 === 0) continue;
+        journeyContext.fillStyle = light;
+        journeyContext.fillRect((-(w / 2)) + 3 + c * ((w - 6) / cols), 6 + r * ((h - 12) / rows), Math.max(2, w / 14), Math.max(3, h / 20));
+      }
+    }
+    journeyContext.restore();
+  }
+
+  function drawCardFrame(x, y, w, h, title, alpha = 1) {
+    if (!journeyContext) return;
+    journeyContext.save();
+    journeyContext.globalAlpha = alpha;
+    journeyContext.fillStyle = "rgba(255,255,255,0.78)";
+    journeyContext.strokeStyle = "rgba(186,173,152,0.86)";
+    journeyContext.lineWidth = 1;
+    journeyContext.beginPath();
+    journeyContext.roundRect(x, y, w, h, 12);
+    journeyContext.fill();
+    journeyContext.stroke();
+    journeyContext.fillStyle = "rgba(33,56,63,0.88)";
+    journeyContext.font = "600 11px Space Grotesk";
+    journeyContext.fillText(title, x + 10, y + 16);
+    for (let i = 0; i < 4; i += 1) {
+      const yy = y + 24 + i * 10;
+      journeyContext.strokeStyle = "rgba(61,84,91,0.24)";
+      journeyContext.beginPath();
+      journeyContext.moveTo(x + 10, yy);
+      journeyContext.lineTo(x + w - 10, yy + Math.sin(i + time * 0.003) * 2);
+      journeyContext.stroke();
+    }
+    journeyContext.restore();
+  }
+
+  function drawPerson(x, y, scale, color = "rgba(28,54,61,0.9)") {
+    if (!journeyContext) return;
+    journeyContext.save();
+    journeyContext.translate(x, y);
+    journeyContext.fillStyle = color;
+    // Head
+    journeyContext.beginPath();
+    journeyContext.arc(0, -22 * scale, 7 * scale, 0, Math.PI * 2);
+    journeyContext.fill();
+    // Torso
+    journeyContext.beginPath();
+    journeyContext.moveTo(-8 * scale, -14 * scale);
+    journeyContext.lineTo(8 * scale, -14 * scale);
+    journeyContext.lineTo(6 * scale, 8 * scale);
+    journeyContext.lineTo(-6 * scale, 8 * scale);
+    journeyContext.closePath();
+    journeyContext.fill();
+    // Left leg
+    journeyContext.beginPath();
+    journeyContext.moveTo(-5 * scale, 8 * scale);
+    journeyContext.lineTo(-8 * scale, 30 * scale);
+    journeyContext.lineTo(-2 * scale, 30 * scale);
+    journeyContext.lineTo(0, 8 * scale);
+    journeyContext.closePath();
+    journeyContext.fill();
+    // Right leg
+    journeyContext.beginPath();
+    journeyContext.moveTo(5 * scale, 8 * scale);
+    journeyContext.lineTo(8 * scale, 30 * scale);
+    journeyContext.lineTo(2 * scale, 30 * scale);
+    journeyContext.lineTo(0, 8 * scale);
+    journeyContext.closePath();
+    journeyContext.fill();
+    // Left arm
+    journeyContext.beginPath();
+    journeyContext.moveTo(-8 * scale, -14 * scale);
+    journeyContext.lineTo(-18 * scale, 4 * scale);
+    journeyContext.lineTo(-14 * scale, 5 * scale);
+    journeyContext.lineTo(-5 * scale, -12 * scale);
+    journeyContext.closePath();
+    journeyContext.fill();
+    // Right arm
+    journeyContext.beginPath();
+    journeyContext.moveTo(8 * scale, -14 * scale);
+    journeyContext.lineTo(18 * scale, 4 * scale);
+    journeyContext.lineTo(14 * scale, 5 * scale);
+    journeyContext.lineTo(5 * scale, -12 * scale);
+    journeyContext.closePath();
+    journeyContext.fill();
+    journeyContext.restore();
+  }
+
+  function drawDesk(x, y, w, h) {
+    if (!journeyContext) return;
+    journeyContext.fillStyle = "rgba(182,162,133,0.72)";
+    journeyContext.fillRect(x, y, w, h);
+    journeyContext.fillStyle = "rgba(133,115,93,0.72)";
+    journeyContext.fillRect(x + 10, y + h, 8, 20);
+    journeyContext.fillRect(x + w - 18, y + h, 8, 20);
+  }
+
+  function drawLaptop(x, y, w, h, glow = "rgba(15,123,133,0.32)") {
+    if (!journeyContext) return;
+    journeyContext.fillStyle = "rgba(240,236,227,0.9)";
+    journeyContext.fillRect(x, y, w, h);
+    journeyContext.fillStyle = glow;
+    journeyContext.fillRect(x + 5, y + 4, w - 10, h - 8);
+    journeyContext.fillStyle = "rgba(112,95,74,0.62)";
+    journeyContext.fillRect(x - 6, y + h, w + 12, 4);
+  }
+
+  function drawLamp(x, y, on = true) {
+    if (!journeyContext) return;
+    journeyContext.strokeStyle = "rgba(62,87,93,0.8)";
+    journeyContext.lineWidth = 2;
+    journeyContext.beginPath();
+    journeyContext.moveTo(x, y);
+    journeyContext.lineTo(x, y - 24);
+    journeyContext.lineTo(x + 12, y - 36);
+    journeyContext.stroke();
+    journeyContext.fillStyle = "rgba(245,238,222,0.88)";
+    journeyContext.fillRect(x + 7, y - 44, 18, 10);
+    if (on) {
+      const cone = journeyContext.createRadialGradient(x + 16, y - 34, 0, x + 16, y - 34, 54);
+      cone.addColorStop(0, "rgba(255,226,168,0.34)");
+      cone.addColorStop(1, "rgba(255,226,168,0)");
+      journeyContext.fillStyle = cone;
+      journeyContext.beginPath();
+      journeyContext.arc(x + 16, y - 30, 54, 0, Math.PI * 2);
+      journeyContext.fill();
+    }
+  }
+
+  function drawWindowMoon(x, y, w, h) {
+    if (!journeyContext) return;
+    journeyContext.fillStyle = "rgba(40,60,82,0.72)";
+    journeyContext.fillRect(x, y, w, h);
+    journeyContext.strokeStyle = "rgba(206,214,224,0.52)";
+    journeyContext.strokeRect(x, y, w, h);
+    journeyContext.beginPath();
+    journeyContext.moveTo(x + w / 2, y);
+    journeyContext.lineTo(x + w / 2, y + h);
+    journeyContext.moveTo(x, y + h / 2);
+    journeyContext.lineTo(x + w, y + h / 2);
+    journeyContext.stroke();
+    journeyContext.fillStyle = "rgba(255,247,215,0.82)";
+    journeyContext.beginPath();
+    journeyContext.arc(x + w - 18, y + 16, 8, 0, Math.PI * 2);
+    journeyContext.fill();
+  }
+
+  function drawBed(x, y, w, h) {
+    if (!journeyContext) return;
+    journeyContext.fillStyle = "rgba(196,180,160,0.62)";
+    journeyContext.fillRect(x, y, w, h);
+    journeyContext.fillStyle = "rgba(225,214,197,0.86)";
+    journeyContext.fillRect(x + 6, y + 6, w - 12, h - 12);
+    journeyContext.fillStyle = "rgba(245,241,231,0.94)";
+    journeyContext.fillRect(x + 12, y + 8, 28, 12);
+  }
+
+  function drawAudience(x, y, count) {
+    if (!journeyContext) return;
+    for (let i = 0; i < count; i += 1) {
+      const px = x + i * 16;
+      journeyContext.fillStyle = "rgba(47,67,74,0.8)";
+      journeyContext.beginPath();
+      journeyContext.arc(px, y, 4, 0, Math.PI * 2);
+      journeyContext.fill();
+      journeyContext.fillRect(px - 3, y + 4, 6, 10);
+    }
+  }
+
+  function drawRoundedPanel(x, y, w, h, radius, fill, stroke = null, alpha = 1) {
+    if (!journeyContext) return;
+    journeyContext.save();
+    journeyContext.globalAlpha = alpha;
+    journeyContext.fillStyle = fill;
+    journeyContext.beginPath();
+    journeyContext.roundRect(x, y, w, h, radius);
+    journeyContext.fill();
+    if (stroke) {
+      journeyContext.strokeStyle = stroke;
+      journeyContext.lineWidth = 1;
+      journeyContext.stroke();
+    }
+    journeyContext.restore();
+  }
+
+  function drawInteriorShell(x, y, w, h, wallTop, wallBottom, floorColor) {
+    if (!journeyContext) return;
+    const wall = journeyContext.createLinearGradient(x, y, x, y + h * 0.7);
+    wall.addColorStop(0, wallTop);
+    wall.addColorStop(1, wallBottom);
+    journeyContext.fillStyle = wall;
+    journeyContext.fillRect(x, y, w, h * 0.72);
+
+    const floor = journeyContext.createLinearGradient(x, y + h * 0.72, x, y + h);
+    floor.addColorStop(0, floorColor);
+    floor.addColorStop(1, "rgba(104,83,60,0.85)");
+    journeyContext.fillStyle = floor;
+    journeyContext.beginPath();
+    journeyContext.moveTo(x, y + h * 0.72);
+    journeyContext.lineTo(x + w, y + h * 0.72);
+    journeyContext.lineTo(x + w, y + h);
+    journeyContext.lineTo(x, y + h);
+    journeyContext.closePath();
+    journeyContext.fill();
+  }
+
+  function drawWindowPanel(x, y, w, h, skyTop, skyBottom, glow = 0.22) {
+    if (!journeyContext) return;
+    const pane = journeyContext.createLinearGradient(x, y, x, y + h);
+    pane.addColorStop(0, skyTop);
+    pane.addColorStop(1, skyBottom);
+    drawRoundedPanel(x, y, w, h, 18, pane, "rgba(255,255,255,0.28)");
+    journeyContext.strokeStyle = "rgba(255,255,255,0.18)";
+    journeyContext.beginPath();
+    journeyContext.moveTo(x + w / 2, y + 8);
+    journeyContext.lineTo(x + w / 2, y + h - 8);
+    journeyContext.moveTo(x + 8, y + h / 2);
+    journeyContext.lineTo(x + w - 8, y + h / 2);
+    journeyContext.stroke();
+
+    const bloom = journeyContext.createRadialGradient(x + w * 0.55, y + h * 0.35, 0, x + w * 0.55, y + h * 0.35, Math.max(w, h));
+    bloom.addColorStop(0, `rgba(255,226,171,${glow})`);
+    bloom.addColorStop(1, "rgba(255,226,171,0)");
+    journeyContext.fillStyle = bloom;
+    journeyContext.beginPath();
+    journeyContext.arc(x + w * 0.55, y + h * 0.35, Math.max(w, h), 0, Math.PI * 2);
+    journeyContext.fill();
+  }
+
+  function drawBookshelf(x, y, w, h, color = "rgba(124,95,66,0.94)") {
+    if (!journeyContext) return;
+    drawRoundedPanel(x, y, w, h, 10, color, "rgba(62,40,25,0.3)");
+    journeyContext.strokeStyle = "rgba(245,239,228,0.18)";
+    for (let i = 1; i < 4; i += 1) {
+      const yy = y + (h / 4) * i;
+      journeyContext.beginPath();
+      journeyContext.moveTo(x + 8, yy);
+      journeyContext.lineTo(x + w - 8, yy);
+      journeyContext.stroke();
+    }
+    for (let i = 0; i < 18; i += 1) {
+      const bw = 8 + (i % 3) * 3;
+      const bx = x + 10 + (i % 6) * ((w - 28) / 6);
+      const by = y + 10 + Math.floor(i / 6) * ((h - 20) / 3);
+      journeyContext.fillStyle = i % 2 ? "rgba(221,90,47,0.72)" : "rgba(15,123,133,0.62)";
+      journeyContext.fillRect(bx, by, bw, 24);
+    }
+  }
+
+  function drawWhiteboard(x, y, w, h, title, accent = "rgba(221,90,47,0.8)") {
+    if (!journeyContext) return;
+    drawRoundedPanel(x, y, w, h, 12, "rgba(251,248,242,0.94)", "rgba(177,159,136,0.62)");
+    journeyContext.fillStyle = "rgba(33,56,63,0.92)";
+    journeyContext.font = "600 12px Space Grotesk";
+    journeyContext.fillText(title, x + 14, y + 20);
+    journeyContext.strokeStyle = "rgba(61,84,91,0.26)";
+    for (let i = 0; i < 5; i += 1) {
+      journeyContext.beginPath();
+      journeyContext.moveTo(x + 14, y + 34 + i * 14);
+      journeyContext.lineTo(x + w - 14, y + 34 + i * 14);
+      journeyContext.stroke();
+    }
+    journeyContext.fillStyle = accent;
+    journeyContext.beginPath();
+    journeyContext.arc(x + w - 30, y + 22, 7, 0, Math.PI * 2);
+    journeyContext.fill();
+  }
+
+  function drawPendantLight(x, y, radius, glowColor = "rgba(255,220,168,0.24)") {
+    if (!journeyContext) return;
+    journeyContext.strokeStyle = "rgba(90,90,90,0.6)";
+    journeyContext.beginPath();
+    journeyContext.moveTo(x, 0);
+    journeyContext.lineTo(x, y - radius);
+    journeyContext.stroke();
+    journeyContext.fillStyle = "rgba(245,236,220,0.96)";
+    journeyContext.beginPath();
+    journeyContext.arc(x, y, radius, Math.PI, Math.PI * 2);
+    journeyContext.fill();
+    const glow = journeyContext.createRadialGradient(x, y + 8, 0, x, y + 8, radius * 5);
+    glow.addColorStop(0, glowColor);
+    glow.addColorStop(1, "rgba(255,220,168,0)");
+    journeyContext.fillStyle = glow;
+    journeyContext.beginPath();
+    journeyContext.arc(x, y + 10, radius * 5, 0, Math.PI * 2);
+    journeyContext.fill();
+  }
+
+  function drawScreenWall(x, y, count, active = 0) {
+    if (!journeyContext) return;
+    for (let i = 0; i < count; i += 1) {
+      const w = 94;
+      const h = 62;
+      const px = x + i * 108;
+      const glow = i === active ? "rgba(221,90,47,0.28)" : "rgba(15,123,133,0.2)";
+      drawRoundedPanel(px, y, w, h, 10, "rgba(20,32,38,0.92)", "rgba(255,255,255,0.1)");
+      journeyContext.fillStyle = glow;
+      journeyContext.fillRect(px + 8, y + 8, w - 16, h - 16);
+      journeyContext.strokeStyle = "rgba(255,255,255,0.16)";
+      journeyContext.beginPath();
+      journeyContext.moveTo(px + 14, y + h - 18);
+      journeyContext.lineTo(px + w - 14, y + 22);
+      journeyContext.stroke();
+    }
+  }
+
+  function drawMeetingTable(x, y, w, h) {
+    if (!journeyContext) return;
+    const top = journeyContext.createLinearGradient(x, y, x + w, y + h);
+    top.addColorStop(0, "rgba(166,137,109,0.94)");
+    top.addColorStop(1, "rgba(118,90,64,0.94)");
+    drawRoundedPanel(x, y, w, h, 28, top, "rgba(92,62,38,0.22)");
+  }
+
+  function drawRooftopRail(x, y, w) {
+    if (!journeyContext) return;
+    journeyContext.strokeStyle = "rgba(236,239,241,0.5)";
+    journeyContext.lineWidth = 2;
+    journeyContext.beginPath();
+    journeyContext.moveTo(x, y);
+    journeyContext.lineTo(x + w, y);
+    journeyContext.moveTo(x + 20, y);
+    journeyContext.lineTo(x + 20, y + 30);
+    journeyContext.moveTo(x + w - 20, y);
+    journeyContext.lineTo(x + w - 20, y + 30);
+    journeyContext.stroke();
+  }
+
+  function drawSkylineBand(x, y, w, color, light) {
+    if (!journeyContext) return;
+    for (let i = 0; i < 12; i += 1) {
+      const bx = x + i * (w / 12);
+      const bw = 22 + (i % 3) * 10;
+      const bh = 44 + (i % 4) * 24;
+      drawBuilding(bx, y, bw, bh, color, light, Math.sin(i * 0.2) * 0.02);
+    }
+  }
+
+  function drawTransitionClip(mode, progress, camera) {
+    if (!journeyContext) return;
+    const t = clamp01(progress);
+    const cx = width * (0.5 + camera.camX * 0.15);
+    const cy = height * (0.5 + camera.camY * 0.08);
+    journeyContext.beginPath();
+    if (mode === "wipe-left") {
+      journeyContext.rect(0, 0, width * t, height);
+    } else if (mode === "wipe-up") {
+      journeyContext.rect(0, height * (1 - t), width, height * t);
+    } else if (mode === "iris") {
+      const radius = Math.max(width, height) * (0.1 + t * 0.9);
+      journeyContext.arc(cx, cy, radius, 0, Math.PI * 2);
+    } else if (mode === "diagonal") {
+      const edge = width * t;
+      journeyContext.moveTo(0, 0);
+      journeyContext.lineTo(edge + width * 0.22, 0);
+      journeyContext.lineTo(edge - width * 0.12, height);
+      journeyContext.lineTo(0, height);
+      journeyContext.closePath();
+    } else {
+      const cone = width * (0.18 + t * 0.9);
+      journeyContext.moveTo(cx, 0);
+      journeyContext.lineTo(cx + cone, height);
+      journeyContext.lineTo(cx - cone, height);
+      journeyContext.closePath();
+    }
+    journeyContext.clip();
+  }
+
+  function drawTransitionAtmosphere(mode, progress, camera) {
+    if (!journeyContext || progress <= 0.01) return;
+    const t = clamp01(progress);
+    journeyContext.save();
+    if (mode === "iris") {
+      const cx = width * (0.5 + camera.camX * 0.15);
+      const cy = height * (0.5 + camera.camY * 0.08);
+      const halo = journeyContext.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.42);
+      halo.addColorStop(0, `rgba(255,245,224,${0.06 + t * 0.14})`);
+      halo.addColorStop(1, "rgba(255,245,224,0)");
+      journeyContext.fillStyle = halo;
+      journeyContext.fillRect(0, 0, width, height);
+    } else {
+      const sweep = journeyContext.createLinearGradient(0, 0, width, height);
+      sweep.addColorStop(0.3, "rgba(255,255,255,0)");
+      sweep.addColorStop(0.5, `rgba(255,246,230,${0.04 + t * 0.12})`);
+      sweep.addColorStop(0.7, "rgba(255,255,255,0)");
+      journeyContext.fillStyle = sweep;
+      journeyContext.fillRect(0, 0, width, height);
+    }
+    journeyContext.restore();
+  }
+
+  function drawSpectacularTransition(progress, camera) {
+    if (!journeyContext || progress <= 0.01) return;
+    const t = clamp01(progress);
+    journeyContext.save();
+
+    const leakX = width * (-0.25 + t * 1.5 + camera.camX * 0.08);
+    const leak = journeyContext.createLinearGradient(leakX - width * 0.22, 0, leakX + width * 0.22, height);
+    leak.addColorStop(0, "rgba(255,255,255,0)");
+    leak.addColorStop(0.45, `rgba(255,203,138,${0.08 + t * 0.2})`);
+    leak.addColorStop(0.55, `rgba(255,242,214,${0.08 + t * 0.18})`);
+    leak.addColorStop(1, "rgba(255,255,255,0)");
+    journeyContext.fillStyle = leak;
+    journeyContext.fillRect(0, 0, width, height);
+
+    const flash = journeyContext.createRadialGradient(
+      width * (0.52 + camera.camX * 0.06),
+      height * (0.44 + camera.camY * 0.04),
+      0,
+      width * (0.52 + camera.camX * 0.06),
+      height * (0.44 + camera.camY * 0.04),
+      Math.min(width, height) * 0.56
+    );
+    flash.addColorStop(0, `rgba(255,248,232,${0.04 + t * 0.15})`);
+    flash.addColorStop(1, "rgba(255,248,232,0)");
+    journeyContext.fillStyle = flash;
+    journeyContext.fillRect(0, 0, width, height);
+
+    const edgeDark = journeyContext.createRadialGradient(
+      width * 0.5,
+      height * 0.55,
+      Math.min(width, height) * 0.2,
+      width * 0.5,
+      height * 0.55,
+      Math.min(width, height) * 0.85
+    );
+    edgeDark.addColorStop(0, "rgba(18,24,30,0)");
+    edgeDark.addColorStop(1, `rgba(18,24,30,${0.05 + t * 0.12})`);
+    journeyContext.fillStyle = edgeDark;
+    journeyContext.fillRect(0, 0, width, height);
+
+    journeyContext.restore();
+  }
+
+  const stageTransitionModes = ["wipe-left", "iris", "diagonal", "wipe-up", "spotlight", "wipe-left", "spotlight", "iris", "diagonal", "wipe-up", "iris"];
+
+  // Stage dominant background colors (fully opaque) – used to paint full canvas before drawing scene panel
+  const STAGE_BG = ["#F1E9DA","#D0C8C2","#161B26","#EBE7DF","#E3D4C0","#DDE0E5","#E6DDD4","#16171D","#E3E8ED","#D8DDE5","#141E34"];
+
+  function drawStagePlanVariant(stage, alpha, camera, horizonY) {
+    if (!journeyContext || alpha <= 0.01) return;
+    const sceneX = camera.camX * 18;
+    const sceneY = camera.camY * 14;
+    const sceneW = width;
+    const sceneH = height * 0.82;
+    const deskY = sceneY + sceneH * 0.64;
+    const centerX = sceneX + sceneW * 0.5;
+    journeyContext.save();
+    journeyContext.globalAlpha = alpha;
+    // Full-canvas solid fill – eliminates all animated landscape bleed-through
+    journeyContext.fillStyle = STAGE_BG[Math.min(stage, STAGE_BG.length - 1)];
+    journeyContext.fillRect(0, 0, width, height);
+
+    if (stage === 0) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(241,233,218,0.98)", "rgba(230,220,202,0.98)", "rgba(171,141,106,0.9)");
+      drawWindowPanel(sceneX + sceneW * 0.66, sceneY + 32, sceneW * 0.22, sceneH * 0.28, "rgba(197,226,243,0.92)", "rgba(233,242,247,0.96)");
+      drawBookshelf(sceneX + 26, sceneY + 36, sceneW * 0.14, sceneH * 0.42);
+      drawWhiteboard(sceneX + sceneW * 0.38, sceneY + 42, sceneW * 0.18, sceneH * 0.18, "Early thesis", "rgba(15,123,133,0.82)");
+      drawDesk(sceneX + sceneW * 0.18, deskY, sceneW * 0.48, 18);
+      drawLaptop(sceneX + sceneW * 0.42, deskY - 26, 68, 34, "rgba(15,123,133,0.24)");
+      drawLamp(sceneX + sceneW * 0.6, deskY + 2, true);
+      drawPerson(sceneX + sceneW * 0.28, deskY + 8, 1.2);
+    } else if (stage === 1) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(232,224,219,0.98)", "rgba(216,205,197,0.98)", "rgba(130,108,94,0.94)");
+      drawWindowPanel(sceneX + sceneW * 0.72, sceneY + 44, sceneW * 0.14, sceneH * 0.22, "rgba(68,88,111,0.95)", "rgba(24,35,48,0.96)", 0.06);
+      drawBed(sceneX + sceneW * 0.14, sceneY + sceneH * 0.54, sceneW * 0.3, 84);
+      drawRoundedPanel(sceneX + sceneW * 0.48, sceneY + sceneH * 0.48, sceneW * 0.12, 80, 12, "rgba(188,166,144,0.82)");
+      drawLamp(sceneX + sceneW * 0.54, sceneY + sceneH * 0.64, true);
+      drawPerson(sceneX + sceneW * 0.28, sceneY + sceneH * 0.74, 1.05, "rgba(56,75,84,0.92)");
+      const bubble = journeyContext.createRadialGradient(sceneX + sceneW * 0.6, sceneY + sceneH * 0.28, 0, sceneX + sceneW * 0.6, sceneY + sceneH * 0.28, 60);
+      bubble.addColorStop(0, "rgba(221,90,47,0.32)");
+      bubble.addColorStop(1, "rgba(221,90,47,0)");
+      journeyContext.fillStyle = bubble;
+      journeyContext.beginPath();
+      journeyContext.arc(sceneX + sceneW * 0.6, sceneY + sceneH * 0.28, 60, 0, Math.PI * 2);
+      journeyContext.fill();
+    } else if (stage === 2) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(34,40,57,0.98)", "rgba(22,27,38,0.98)", "rgba(69,52,42,0.96)");
+      drawWindowPanel(sceneX + sceneW * 0.08, sceneY + 34, sceneW * 0.24, sceneH * 0.32, "rgba(59,82,117,0.94)", "rgba(13,18,29,0.98)", 0.08);
+      drawWindowMoon(sceneX + sceneW * 0.08, sceneY + 34, sceneW * 0.24, sceneH * 0.32);
+      drawDesk(sceneX + sceneW * 0.28, deskY, sceneW * 0.4, 18);
+      drawLaptop(sceneX + sceneW * 0.46, deskY - 30, 82, 40, "rgba(15,123,133,0.48)");
+      drawLamp(sceneX + sceneW * 0.61, deskY + 2, true);
+      drawPerson(sceneX + sceneW * 0.37, deskY + 10, 1.08, "rgba(231,234,240,0.9)");
+      drawWhiteboard(sceneX + sceneW * 0.72, sceneY + sceneH * 0.18, sceneW * 0.16, sceneH * 0.2, "Interview notes", "rgba(221,90,47,0.72)");
+    } else if (stage === 3) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(242,239,231,0.98)", "rgba(232,227,215,0.98)", "rgba(176,149,120,0.92)");
+      drawWhiteboard(sceneX + 40, sceneY + 38, sceneW * 0.28, sceneH * 0.28, "Segments", "rgba(15,123,133,0.8)");
+      drawWhiteboard(sceneX + sceneW * 0.38, sceneY + 56, sceneW * 0.24, sceneH * 0.24, "Buyer profile", "rgba(221,90,47,0.8)");
+      drawRoundedPanel(sceneX + sceneW * 0.7, sceneY + 44, sceneW * 0.14, sceneH * 0.26, 14, "rgba(248,227,172,0.9)");
+      journeyContext.fillStyle = "rgba(33,56,63,0.92)";
+      for (let i = 0; i < 10; i += 1) {
+        journeyContext.fillRect(sceneX + sceneW * 0.72, sceneY + 58 + i * 10, sceneW * 0.1, 2);
+      }
+      drawPerson(sceneX + sceneW * 0.3, sceneY + sceneH * 0.74, 1.14);
+    } else if (stage === 4) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(236,226,212,0.98)", "rgba(224,211,194,0.98)", "rgba(155,114,72,0.94)");
+      drawWindowPanel(sceneX + sceneW * 0.66, sceneY + 46, sceneW * 0.18, sceneH * 0.24, "rgba(223,236,228,0.96)", "rgba(200,224,209,0.96)");
+      drawPendantLight(sceneX + sceneW * 0.26, sceneY + 46, 18);
+      drawPendantLight(sceneX + sceneW * 0.5, sceneY + 46, 18);
+      drawMeetingTable(sceneX + sceneW * 0.26, sceneY + sceneH * 0.64, sceneW * 0.34, 60);
+      drawPerson(sceneX + sceneW * 0.35, sceneY + sceneH * 0.73, 1.02, "rgba(221,90,47,0.92)");
+      drawPerson(sceneX + sceneW * 0.52, sceneY + sceneH * 0.73, 1.02, "rgba(15,123,133,0.92)");
+    } else if (stage === 5) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(236,238,240,0.98)", "rgba(220,224,229,0.98)", "rgba(135,120,103,0.92)");
+      drawScreenWall(sceneX + sceneW * 0.42, sceneY + 46, 3, 1);
+      drawDesk(sceneX + sceneW * 0.14, deskY, sceneW * 0.58, 18);
+      drawLaptop(sceneX + sceneW * 0.28, deskY - 28, 72, 34, "rgba(15,123,133,0.36)");
+      drawLaptop(sceneX + sceneW * 0.44, deskY - 28, 72, 34, "rgba(221,90,47,0.28)");
+      drawWhiteboard(sceneX + sceneW * 0.74, sceneY + sceneH * 0.34, sceneW * 0.14, sceneH * 0.22, "Sprint", "rgba(221,90,47,0.8)");
+      drawPerson(sceneX + sceneW * 0.18, deskY + 10, 1.0);
+    } else if (stage === 6) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(240,235,229,0.98)", "rgba(228,220,212,0.98)", "rgba(150,118,88,0.94)");
+      drawWindowPanel(sceneX + sceneW * 0.66, sceneY + 36, sceneW * 0.18, sceneH * 0.26, "rgba(198,220,232,0.96)", "rgba(229,238,243,0.98)");
+      drawMeetingTable(sceneX + sceneW * 0.22, sceneY + sceneH * 0.62, sceneW * 0.38, 56);
+      drawPerson(sceneX + sceneW * 0.34, sceneY + sceneH * 0.72, 1.0, "rgba(221,90,47,0.92)");
+      drawPerson(sceneX + sceneW * 0.5, sceneY + sceneH * 0.72, 1.0, "rgba(15,123,133,0.92)");
+      journeyContext.strokeStyle = "rgba(61,84,91,0.48)";
+      journeyContext.lineWidth = 3;
+      journeyContext.beginPath();
+      journeyContext.moveTo(sceneX + sceneW * 0.41, sceneY + sceneH * 0.69);
+      journeyContext.lineTo(sceneX + sceneW * 0.43, sceneY + sceneH * 0.69);
+      journeyContext.stroke();
+      drawWhiteboard(sceneX + sceneW * 0.72, sceneY + sceneH * 0.28, sceneW * 0.12, sceneH * 0.18, "Deal", "rgba(221,90,47,0.82)");
+    } else if (stage === 7) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(34,35,43,0.98)", "rgba(22,23,29,0.98)", "rgba(72,43,34,0.98)");
+      drawRoundedPanel(sceneX + sceneW * 0.22, sceneY + 36, sceneW * 0.46, sceneH * 0.18, 12, "rgba(242,244,246,0.96)");
+      journeyContext.fillStyle = "rgba(33,56,63,0.88)";
+      journeyContext.font = "600 18px Space Grotesk";
+      journeyContext.fillText("Fundraising story", sceneX + sceneW * 0.28, sceneY + 82);
+      const spotlight = journeyContext.createLinearGradient(centerX, sceneY + 12, centerX, sceneY + sceneH);
+      spotlight.addColorStop(0, "rgba(221,90,47,0)");
+      spotlight.addColorStop(1, "rgba(221,90,47,0.22)");
+      journeyContext.fillStyle = spotlight;
+      journeyContext.beginPath();
+      journeyContext.moveTo(centerX, sceneY + 18);
+      journeyContext.lineTo(centerX + sceneW * 0.14, sceneY + sceneH);
+      journeyContext.lineTo(centerX - sceneW * 0.14, sceneY + sceneH);
+      journeyContext.closePath();
+      journeyContext.fill();
+      drawPerson(centerX, sceneY + sceneH * 0.72, 1.14, "rgba(221,90,47,0.94)");
+      drawAudience(sceneX + sceneW * 0.22, sceneY + sceneH * 0.84, 10);
+    } else if (stage === 8) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(238,240,243,0.98)", "rgba(225,230,236,0.98)", "rgba(146,134,122,0.92)");
+      drawWindowPanel(sceneX + sceneW * 0.68, sceneY + 34, sceneW * 0.16, sceneH * 0.24, "rgba(204,224,235,0.96)", "rgba(235,242,246,0.98)");
+      for (let d = 0; d < 4; d += 1) {
+        drawDesk(sceneX + sceneW * (0.1 + d * 0.18), sceneY + sceneH * 0.56 + (d % 2) * 18, sceneW * 0.13, 14);
+      }
+      drawPerson(sceneX + sceneW * 0.14, sceneY + sceneH * 0.68, 0.82);
+      drawPerson(sceneX + sceneW * 0.28, sceneY + sceneH * 0.74, 0.82, "rgba(221,90,47,0.92)");
+      drawPerson(sceneX + sceneW * 0.46, sceneY + sceneH * 0.68, 0.82);
+      drawPerson(sceneX + sceneW * 0.6, sceneY + sceneH * 0.74, 0.82, "rgba(15,123,133,0.92)");
+    } else if (stage === 9) {
+      drawInteriorShell(sceneX, sceneY, sceneW, sceneH, "rgba(229,231,235,0.98)", "rgba(214,219,226,0.98)", "rgba(126,118,108,0.94)");
+      drawScreenWall(sceneX + sceneW * 0.14, sceneY + 40, 4, 2);
+      drawWhiteboard(sceneX + sceneW * 0.18, sceneY + sceneH * 0.42, sceneW * 0.18, sceneH * 0.2, "Markets", "rgba(221,90,47,0.82)");
+      drawWhiteboard(sceneX + sceneW * 0.42, sceneY + sceneH * 0.38, sceneW * 0.22, sceneH * 0.24, "Org map", "rgba(15,123,133,0.82)");
+      drawWhiteboard(sceneX + sceneW * 0.7, sceneY + sceneH * 0.42, sceneW * 0.12, sceneH * 0.18, "KPIs", "rgba(221,90,47,0.82)");
+      for (let i = 0; i < 5; i += 1) {
+        journeyContext.strokeStyle = "rgba(61,84,91,0.26)";
+        journeyContext.beginPath();
+        journeyContext.moveTo(sceneX + sceneW * 0.52, sceneY + sceneH * 0.55);
+        journeyContext.lineTo(sceneX + sceneW * (0.14 + i * 0.15), sceneY + sceneH * 0.76);
+        journeyContext.stroke();
+      }
+    } else {
+      const sky = journeyContext.createLinearGradient(sceneX, sceneY, sceneX, sceneY + sceneH);
+      sky.addColorStop(0, "rgba(69,98,150,0.96)");
+      sky.addColorStop(0.5, "rgba(245,161,106,0.86)");
+      sky.addColorStop(1, "rgba(34,42,66,0.98)");
+      drawRoundedPanel(sceneX, sceneY, sceneW, sceneH, 24, sky);
+      drawSkylineBand(sceneX + 30, sceneY + sceneH * 0.76, sceneW - 60, "rgba(49,57,78,0.84)", "rgba(255,219,163,0.26)");
+      drawRooftopRail(sceneX + sceneW * 0.12, sceneY + sceneH * 0.68, sceneW * 0.54);
+      drawPerson(sceneX + sceneW * 0.34, sceneY + sceneH * 0.66, 1.1, "rgba(221,90,47,0.94)");
+      drawPerson(sceneX + sceneW * 0.42, sceneY + sceneH * 0.66, 1.1, "rgba(15,123,133,0.94)");
+      const burst = journeyContext.createRadialGradient(sceneX + sceneW * 0.54, sceneY + sceneH * 0.24, 0, sceneX + sceneW * 0.54, sceneY + sceneH * 0.24, 120);
+      burst.addColorStop(0, "rgba(255,204,132,0.42)");
+      burst.addColorStop(1, "rgba(255,204,132,0)");
+      journeyContext.fillStyle = burst;
+      journeyContext.beginPath();
+      journeyContext.arc(sceneX + sceneW * 0.54, sceneY + sceneH * 0.24, 120, 0, Math.PI * 2);
+      journeyContext.fill();
+    }
+
+    journeyContext.restore();
+  }
+
+  function drawStagePlanBackdrop(state, camera, horizonY) {
+    if (drawStageMediaBackdrop(state, camera)) {
+      return;
+    }
+    if (journeyStageMedia[state.index]) {
+      drawMediaSlate(state, !!journeyMediaState[state.index].failed);
+      return;
+    }
+    const reveal = smoothstep(0.08, 0.94, state.t);
+    if (reveal >= 0.99 && state.nextIndex !== state.index) {
+      // Transition complete – draw only next scene, no ghosting
+      drawStagePlanVariant(state.nextIndex, 1, camera, horizonY);
+      return;
+    }
+    drawStagePlanVariant(state.index, 1, camera, horizonY);
+    if (state.nextIndex !== state.index && reveal > 0.01) {
+      const transitionMode = stageTransitionModes[state.nextIndex % stageTransitionModes.length];
+      journeyContext.save();
+      drawTransitionClip(transitionMode, reveal, camera);
+      drawStagePlanVariant(state.nextIndex, 1, camera, horizonY);
+      journeyContext.restore();
+      drawTransitionAtmosphere(transitionMode, reveal, camera);
+    }
+  }
+
+  function drawCoachBeacon(x, y, scale, glowColor) {
+    if (!journeyContext) return;
+    journeyContext.save();
+    journeyContext.translate(x, y);
+    journeyContext.fillStyle = glowColor;
+    journeyContext.globalAlpha = 0.12;
+    journeyContext.beginPath();
+    journeyContext.arc(0, 0, 80 * scale, 0, Math.PI * 2);
+    journeyContext.fill();
+    journeyContext.globalAlpha = 1;
+    journeyContext.fillStyle = "rgba(255,255,255,0.86)";
+    journeyContext.strokeStyle = "rgba(15,123,133,0.36)";
+    journeyContext.lineWidth = 2;
+    journeyContext.beginPath();
+    journeyContext.roundRect(-24 * scale, -18 * scale, 48 * scale, 36 * scale, 12 * scale);
+    journeyContext.fill();
+    journeyContext.stroke();
+    journeyContext.fillStyle = "rgba(22,54,61,0.92)";
+    journeyContext.font = `${Math.max(10, 15 * scale)}px Space Grotesk`;
+    journeyContext.textAlign = "center";
+    journeyContext.textBaseline = "middle";
+    journeyContext.fillText("PX", 0, 1 * scale);
+    journeyContext.restore();
+  }
+
+  function drawStageLandmark(state, camera, horizonY) {
+    if (!journeyContext) return;
+    const laneCenter = width * (0.5 + (camera.camX * 0.22));
+    const stage = state.index;
+    if (stage <= 1) {
+      drawCoachBeacon(laneCenter - 180, horizonY + 64, 0.82, "rgba(221,90,47,0.9)");
+    } else if (stage <= 3) {
+      drawCoachBeacon(laneCenter + 210, horizonY + 72, 0.88, "rgba(15,123,133,0.92)");
+      drawCoachBeacon(laneCenter - 220, horizonY + 94, 0.72, "rgba(221,90,47,0.82)");
+    } else if (stage <= 5) {
+      drawCoachBeacon(laneCenter + 170, horizonY + 112, 0.98, "rgba(15,123,133,0.9)");
+      drawCoachBeacon(laneCenter - 140, horizonY + 136, 0.86, "rgba(221,90,47,0.86)");
+    } else if (stage <= 8) {
+      drawCoachBeacon(laneCenter - 240, horizonY + 98, 1.1, "rgba(221,90,47,0.9)");
+      drawCoachBeacon(laneCenter + 250, horizonY + 118, 1.06, "rgba(15,123,133,0.9)");
+      drawCoachBeacon(laneCenter + 24, horizonY + 56, 0.78, "rgba(15,123,133,0.82)");
+    } else {
+      drawCoachBeacon(laneCenter - 280, horizonY + 76, 1.18, "rgba(221,90,47,0.92)");
+      drawCoachBeacon(laneCenter + 285, horizonY + 72, 1.18, "rgba(15,123,133,0.92)");
+      drawCoachBeacon(laneCenter, horizonY + 34, 0.92, "rgba(255,197,124,0.92)");
+    }
+  }
+
+  function drawFounderLandscape(state, mix, camera) {
+    if (!journeyContext) return;
+    const horizonY = height * camera.horizon;
+    if (journeyStageMedia[state.index]) {
+      drawStagePlanBackdrop(state, camera, horizonY);
+      return;
+    }
+    const topA = state.current.colorA.map((v, i) => Math.round(lerp(v, state.next.colorA[i], state.t)));
+    const topB = state.current.colorB.map((v, i) => Math.round(lerp(v, state.next.colorB[i], state.t)));
+
+    const sky = journeyContext.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, rgba(topB, 0.28 + (camera.glow * 0.08)));
+    sky.addColorStop(0.34, rgba(topA, 0.12 + (camera.glow * 0.04)));
+    sky.addColorStop(1, "rgba(255,255,255,0)");
+    journeyContext.fillStyle = sky;
+    journeyContext.fillRect(0, 0, width, height);
+
+    drawCloudRibbon(horizonY - 170 + (camera.camY * 100), 0.8, rgba(topB, 0.1), 0.7 + camera.pan, 42);
+    drawCloudRibbon(horizonY - 110 + (camera.camY * 120), 1.1, rgba(topA, 0.08), 1.4 - camera.bank, 52);
+
+    const sunX = width * (0.5 + (camera.camX * 0.44));
+    const sunY = horizonY - (height * (0.18 + (camera.camY * 0.16)));
+    const sun = journeyContext.createRadialGradient(sunX, sunY, 0, sunX, sunY, 220 + (camera.glow * 40));
+    sun.addColorStop(0, rgba(topB, 0.68));
+    sun.addColorStop(0.22, rgba(topA, 0.28));
+    sun.addColorStop(1, "rgba(255,255,255,0)");
+    journeyContext.fillStyle = sun;
+    journeyContext.beginPath();
+    journeyContext.arc(sunX, sunY, 180 + (camera.glow * 30), 0, Math.PI * 2);
+    journeyContext.fill();
+
+    drawStagePlanBackdrop(state, camera, horizonY);
+
+    const floorHaze = journeyContext.createLinearGradient(0, height * 0.62, 0, height);
+    floorHaze.addColorStop(0, "rgba(255,255,255,0)");
+    floorHaze.addColorStop(1, "rgba(112,92,72,0.14)");
+    journeyContext.fillStyle = floorHaze;
+    journeyContext.fillRect(0, height * 0.62, width, height * 0.38);
+  }
+
+  function drawJourney() {
+    if (!journeyContext || !journeyCanvas || !sceneStates.length) return;
+    const progress = getJourneyProgress();
+    const state = getJourneyState(progress);
+    const mix = (state.index + state.t) / Math.max(1, sceneStates.length - 1);
+    const camera = {
+      camX: mixSceneValue(state, "camX"),
+      camY: mixSceneValue(state, "camY"),
+      camTilt: mixSceneValue(state, "camTilt"),
+      roadCurve: mixSceneValue(state, "roadCurve"),
+      horizon: mixSceneValue(state, "horizon"),
+      pan: mixSceneValue(state, "pan"),
+      bank: mixSceneValue(state, "bank"),
+      glow: mixSceneValue(state, "glow")
+    };
+    const cut = getCutEffect(state);
+
+    if (sceneTitle) sceneTitle.textContent = state.current.title;
+    if (sceneDescription) sceneDescription.textContent = state.current.description;
+    if (scenePhase) scenePhase.textContent = state.current.phase;
+    if (sceneDepth) sceneDepth.textContent = state.current.team;
+    if (sceneFocus) sceneFocus.textContent = state.current.capital;
+
+    journeyContext.clearRect(0, 0, width, height);
+    journeyContext.save();
+    applyCinematicTransform(camera, cut);
+
+    const bg = journeyContext.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, "rgba(251,248,242,0.98)");
+    bg.addColorStop(0.42, "rgba(245,239,229,1)");
+    bg.addColorStop(1, "rgba(233,224,207,1)");
+    journeyContext.fillStyle = bg;
+    journeyContext.fillRect(0, 0, width, height);
+
+    drawFounderLandscape(state, mix, camera);
+
+    const atmosphere = journeyContext.createRadialGradient(
+      width * (0.5 + camera.camX * 0.06),
+      height * (0.5 + camera.camY * 0.05),
+      Math.min(width, height) * 0.08,
+      width * 0.5,
+      height * 0.54,
+      Math.min(width, height) * 0.68
+    );
+    atmosphere.addColorStop(0, "rgba(255,255,255,0)");
+    atmosphere.addColorStop(1, "rgba(24,34,38,0.09)");
+    journeyContext.fillStyle = atmosphere;
+    journeyContext.fillRect(0, 0, width, height);
+
+    journeyContext.restore();
+    drawCutOverlay(cut, state);
+  }
+
+  function render(timestamp) {
+    time = timestamp;
+    drawHero();
+    drawJourney();
+    animationFrame = requestAnimationFrame(render);
+  }
+
+  function onPointerMove(event) {
+    pointer.x += ((event.clientX / Math.max(window.innerWidth, 1)) - pointer.x) * 0.08;
+    pointer.y += ((event.clientY / Math.max(window.innerHeight, 1)) - pointer.y) * 0.08;
+  }
+
+  function unlockJourneyMediaPlayback() {
+    journeyMediaVideos.forEach((video) => {
+      if (!video) return;
+      video.play().catch(() => {});
+    });
+  }
+
+  langButtons.forEach((btn) => {
+    btn.addEventListener("click", () => applyLanguage(btn.dataset.lang || "en"));
+  });
+
+  resize();
+  applyLanguage("en");
+  window.addEventListener("pointerdown", unlockJourneyMediaPlayback, { passive: true, once: true });
+  window.addEventListener("wheel", unlockJourneyMediaPlayback, { passive: true, once: true });
+  window.addEventListener("keydown", unlockJourneyMediaPlayback, { once: true });
+
+  if (!reduceMotion) {
+    animationFrame = requestAnimationFrame(render);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+  } else {
+    drawHero();
+    drawJourney();
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("beforeunload", () => cancelAnimationFrame(animationFrame));
+})();
+</script>
+</body>
+</html>

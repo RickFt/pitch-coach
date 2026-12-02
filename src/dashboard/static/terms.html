@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conditions Générales d'Utilisation — Project X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f7f4ef;--surface:#fff;--line:rgba(214,206,190,.9);--text:#132127;--muted:#52686f;--teal:#17353b;--amber:#dd5a2f;--max:800px}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",sans-serif;font-size:15px;line-height:1.7}
+body{display:flex;flex-direction:column}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(247,244,239,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{width:min(1240px,calc(100% - 40px));margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 0}
+.brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;font-family:"Syne",sans-serif;font-weight:800;font-size:13px;flex-shrink:0}
+.brand-name{font-family:"Syne",sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.topbar-right{margin-left:auto;display:flex;gap:10px}
+.btn-sm{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;font-family:"Space Grotesk",sans-serif;color:var(--muted);background:rgba(255,255,255,.7);text-decoration:none;transition:all .15s}
+.btn-sm:hover{color:var(--text);background:#fff;text-decoration:none}
+.page{flex:1;width:min(var(--max),calc(100% - 40px));margin:48px auto 64px}
+.page-header{margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.page-kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:12px;font-family:"Space Grotesk",sans-serif}
+.page-title{font-family:"Syne",sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;text-transform:uppercase;color:var(--teal);line-height:1.05;margin-bottom:12px}
+.page-date{font-size:12px;color:var(--muted);font-family:"Space Grotesk",sans-serif}
+.content{display:flex;flex-direction:column;gap:24px}
+h2{font-family:"Syne",sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;margin-top:8px}
+p{color:var(--muted);margin-bottom:8px}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+ul li{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}
+ul li::before{content:"—";color:var(--amber);flex-shrink:0;font-weight:700;margin-top:1px}
+.section-block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+.warn-box{background:rgba(221,90,47,.06);border:1px solid rgba(221,90,47,.2);border-radius:12px;padding:14px 18px;margin:8px 0}
+.warn-box p{color:var(--amber);font-weight:600;margin:0;font-size:13px}
+footer{padding:20px 0 28px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);font-family:"Space Grotesk",sans-serif}
+.footer-inner{width:min(1240px,calc(100% - 40px));margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:16px}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-links a{color:var(--muted);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <div class="brand-mark">PX</div>
+      <span class="brand-name">Project X</span>
+    </a>
+    <div class="topbar-right">
+      <a class="btn-sm" href="/">Accueil</a>
+      <a class="btn-sm" href="/login">Connexion</a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-kicker">Légal</div>
+    <h1 class="page-title">Conditions Générales<br>d'Utilisation</h1>
+    <p class="page-date">Version 1.0 — Entrée en vigueur : 28 avril 2026</p>
+  </div>
+
+  <div class="content">
+    <div class="section-block">
+      <div class="warn-box">
+        <p>Project X est actuellement en bêta fermée, accessible sur invitation uniquement. Ces CGU s'appliquent dès l'activation de votre compte.</p>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2>1. Objet</h2>
+      <p>Les présentes Conditions Générales d'Utilisation (CGU) régissent l'accès et l'utilisation du Service Project X, plateforme de coaching live adaptatif alimentée par intelligence artificielle.</p>
+      <p>En créant un compte ou en utilisant le Service, vous acceptez sans réserve les présentes CGU. Si vous n'acceptez pas ces conditions, vous ne devez pas utiliser le Service.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>2. Accès au Service</h2>
+      <ul>
+        <li>L'accès est conditionné à la possession d'un code d'invitation valide</li>
+        <li>Chaque code est à usage unique et personnel — le partage est interdit</li>
+        <li>Vous devez être âgé d'au moins 18 ans pour utiliser le Service</li>
+        <li>Un seul compte par personne physique est autorisé</li>
+        <li>L'équipe Project X se réserve le droit de refuser ou résilier tout accès sans préavis en cas de violation des présentes CGU</li>
+      </ul>
+    </div>
+
+    <div class="section-block">
+      <h2>3. Description du Service</h2>
+      <p>Project X propose :</p>
+      <ul>
+        <li>Des sessions de coaching live via analyse vidéo et vocale en temps réel</li>
+        <li>Des modules d'entraînement ciblés (fond, forme, gestuelle, élocution)</li>
+        <li>Une analyse de vidéos existantes (upload ou YouTube)</li>
+        <li>Un tableau de bord de suivi de progression</li>
+      </ul>
+      <p>Le Service est fourni "en l'état", dans le cadre d'une phase de développement actif. Des interruptions ou changements de fonctionnalités peuvent survenir sans préavis.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>4. Obligations de l'utilisateur</h2>
+      <p>En utilisant le Service, vous vous engagez à :</p>
+      <ul>
+        <li>Fournir des informations exactes lors de l'inscription</li>
+        <li>Maintenir la confidentialité de vos identifiants de connexion</li>
+        <li>Ne pas tenter de contourner les mesures de sécurité</li>
+        <li>Ne pas utiliser le Service à des fins illicites ou contraires aux bonnes mœurs</li>
+        <li>Ne pas automatiser l'accès au Service sans autorisation écrite</li>
+        <li>Ne pas reproduire, modifier ou distribuer le Service ou ses composants</li>
+        <li>Signaler toute vulnérabilité de sécurité découverte via <a href="mailto:contact@getrickup.com">contact@getrickup.com</a></li>
+      </ul>
+    </div>
+
+    <div class="section-block">
+      <h2>5. Propriété intellectuelle</h2>
+      <p>L'ensemble du Service (code, design, algorithmes, marque "Project X") est la propriété exclusive de ses créateurs. Toute reproduction totale ou partielle est interdite sans autorisation écrite.</p>
+      <p>Vos données de session (transcriptions, vidéos) restent votre propriété. Vous accordez au Service une licence limitée pour les traiter afin de vous fournir les analyses.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>6. Données personnelles</h2>
+      <p>Le traitement de vos données personnelles est régi par notre <a href="/privacy">Politique de confidentialité</a>, qui fait partie intégrante des présentes CGU.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>7. Limitation de responsabilité</h2>
+      <p>Dans les limites autorisées par la loi applicable :</p>
+      <ul>
+        <li>Le Service est fourni à titre expérimental — les performances de coaching ne sont pas garanties</li>
+        <li>Project X ne saurait être tenu responsable des décisions prises sur la base des analyses fournies</li>
+        <li>La responsabilité totale du Service est limitée au montant payé pour le Service au cours des 3 derniers mois</li>
+        <li>Project X ne garantit pas la disponibilité continue du Service pendant la phase bêta</li>
+      </ul>
+    </div>
+
+    <div class="section-block">
+      <h2>8. Résiliation</h2>
+      <p>Vous pouvez supprimer votre compte à tout moment depuis <a href="/dashboard">Paramètres → Supprimer mon compte</a>. Project X peut suspendre ou résilier votre accès en cas de violation des présentes CGU, avec notification par email dans la mesure du possible.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>9. Modifications des CGU</h2>
+      <p>Project X se réserve le droit de modifier les présentes CGU. En cas de modification substantielle, les utilisateurs seront informés par email au moins 14 jours avant l'entrée en vigueur des nouvelles conditions. La poursuite de l'utilisation du Service vaut acceptation des nouvelles CGU.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>10. Droit applicable</h2>
+      <p>Les présentes CGU sont régies par le droit français. Tout litige relatif à leur interprétation ou exécution sera soumis aux tribunaux compétents de Paris, France.</p>
+      <p>Pour toute question : <a href="mailto:contact@getrickup.com">contact@getrickup.com</a></p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 Project X · Tous droits réservés</span>
+    <div class="footer-links">
+      <a href="/privacy">Confidentialité</a>
+      <a href="/terms">CGU</a>
+      <a href="/legal">Mentions légales</a>
+      <a href="/cookies">Cookies</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

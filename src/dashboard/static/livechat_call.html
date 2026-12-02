@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project X — Appel IA en direct</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --surface: #fff;
+      --surface2: #f4efe7;
+      --surface3: #ebe4d7;
+      --text: #1f2a2e;
+      --muted: #455d63;
+      --border: #d6cebe;
+      --accent: #dd5a2f;
+      --accent-2: #0f7b85;
+      --good: #1b8f5f;
+      --bad: #ca3f3f;
+      --warn: #ca7f20;
+      --ink: #0d1b1e;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(40,34,23,.08);
+    }
+    html,body {
+      height: 100%;
+      color: var(--text);
+      font-family: 'Space Grotesk', Segoe UI, sans-serif;
+      font-size: 15px;
+      background:
+        radial-gradient(1200px 640px at -10% -10%,#fde8ce 0%,transparent 55%),
+        radial-gradient(900px 540px at 110% 0%,#d4eff5 0%,transparent 52%),
+        linear-gradient(180deg,#faf7f2 0%,#f4efe7 100%);
+      background-attachment: fixed;
+      margin: 0;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 24px 32px 10px 32px;
+      background: rgba(247,244,239,.86);
+      border-bottom: 1px solid rgba(214,206,190,.8);
+      font-family: 'Fraunces', serif;
+      font-size: 2rem;
+      color: var(--ink);
+      letter-spacing: .3px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+    .container {
+      max-width: 680px;
+      margin: 36px auto 0 auto;
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(40,34,23,.09);
+      padding: 36px 36px 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border: 1px solid var(--border);
+    }
+    .title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    #call-status {
+      font-size: .95em;
+      color: var(--accent-2);
+      font-weight: 700;
+      letter-spacing: .5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #call-status::before {
+      content: "";
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(15,123,133,.18);
+      flex-shrink: 0;
+    }
+    #chat {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1em 1.2em;
+      height: 280px;
+      overflow-y: auto;
+      background: var(--surface2);
+      box-shadow: inset 0 2px 8px rgba(40,34,23,.04);
+      scroll-behavior: smooth;
+    }
+    #controls {
+      margin-top: 1em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+    }
+    .msg {
+      margin: 0.5em 0;
+      padding: 0.3em 0.7em;
+      border-radius: 8px;
+      background: var(--surface3);
+      box-shadow: 0 1px 3px rgba(40,34,23,.03);
+      max-width: 90%;
+      word-break: break-word;
+    }
+    .user { color: var(--accent-2); font-weight: bold; }
+    .bot { color: var(--accent); }
+    #call-btn {
+      font-size: 1rem;
+      padding: 16px 40px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #0f7b85, #1a9da8);
+      color: #fff;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 28px rgba(15,123,133,.28);
+      transition: transform .2s, box-shadow .2s, background .2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #call-btn:hover:not([disabled]) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(15,123,133,.36); }
+    #call-btn.active { background: linear-gradient(135deg, #c0352a, #e05347); box-shadow: 0 8px 28px rgba(202,63,63,.3); }
+    #call-btn[disabled] { background: #bdbdbd; box-shadow: none; cursor: not-allowed; transform: none; }
+    #wave {
+      width: 100%;
+      height: 24px;
+      margin: 10px 0 0 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .bar {
+      width: 4px;
+      background: var(--accent-2);
+      border-radius: 2px;
+      transition: height 0.1s;
+    }
+    @media (max-width: 600px) {
+      .container { max-width: 98vw; padding: 10px 2vw; }
+      .page-header { font-size: 1.2rem; padding: 16px 8px 8px 8px; }
+    }
+  
+/* ── Project X Global DA ── */
+:root {
+  --bg: #f7f4ef;
+  --surface: #fff;
+  --surface2: #f4efe7;
+  --line: rgba(214,206,190,.9);
+  --text: #132127;
+  --muted: #52686f;
+  --teal: #17353b;
+  --amber: #dd5a2f;
+  --max: 1240px;
+}
+body {
+  background:
+    radial-gradient(1200px 640px at -10% -10%, #fde8ce 0%, transparent 55%),
+    radial-gradient(900px 540px at 110% 0%, #d4eff5 0%, transparent 52%),
+    linear-gradient(180deg, #faf7f2 0%, #f4efe7 100%);
+  background-attachment: fixed;
+}
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  opacity: .05;
+  background-image: linear-gradient(rgba(31,42,46,.26) 1px, transparent 1px), linear-gradient(90deg, rgba(31,42,46,.26) 1px, transparent 1px);
+  background-size: 88px 88px;
+}
+/* ── Topbar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  backdrop-filter: blur(14px);
+  background: rgba(247,244,239,.9);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 12px rgba(40,34,23,.04);
+}
+.topbar-inner, .footer-inner {
+  width: min(var(--max), calc(100% - 40px));
+  margin: 0 auto;
+}
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.brand-mark {
+  width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+  background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(244,239,231,.88));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 4px 12px rgba(40,34,23,.08);
+  font-family: "Syne", sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .08em;
+  color: var(--teal);
+}
+.brand-copy strong { display: block; font-family: "Syne", sans-serif; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+.brand-copy span { display: block; font-size: 12px; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.nav a { font-size: 13px; color: var(--muted); text-decoration: none; font-family: "Space Grotesk", sans-serif; transition: color .2s; }
+.nav a:hover { color: var(--text); }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.72);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.lang-toggle { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.68); border: 1px solid var(--line); }
+.lang-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.lang-btn.active { background: var(--teal); color: #fff; }
+.button-row { display: flex; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px;
+  border: 1px solid var(--line); font-size: 13px; font-weight: 600;
+  font-family: "Space Grotesk", sans-serif;
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-secondary { background: rgba(255,255,255,.7); color: var(--text); }
+.btn-cta {
+  background: linear-gradient(135deg, #dd5a2f, #ef7d47);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 8px 24px rgba(221,90,47,.2);
+}
+/* ── Footer ── */
+.footer { padding: 18px 0 30px; color: var(--muted); position: relative; z-index: 10; }
+.footer-inner {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-top: 16px; border-top: 1px solid var(--line);
+  font-size: 12px; font-family: "Space Grotesk", sans-serif;
+}
+
+.page-main { position: relative; z-index: 10; flex: 1; }
+</style>
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh;">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <div class="brand-mark">PX</div>
+      <div class="brand-copy">
+        <strong>Project X</strong>
+        <span>Live coaching multimodal, local-first</span>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/livechat_call">Live Call</a>
+      <a href="/admin" id="adminNavLink" style="display:none">Admin</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="button-row">
+        <span class="user-pill" id="liveUserPill">Connecte</span>
+        <button class="btn btn-secondary" type="button" id="liveLogoutBtn">Deconnexion</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <div class="page-header" style="display:flex;align-items:center;gap:12px;padding:16px 32px;background:rgba(247,244,239,.8);border-bottom:1px solid rgba(214,206,190,.8);font-family:'Syne',sans-serif;font-size:1rem;color:#0d1b1e;font-weight:800;letter-spacing:.04em;text-transform:uppercase;">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:20px;height:20px;flex-shrink:0"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+    Coaching IA en direct
+  </div>
+  <div class="container">
+    <div class="title">Appel vocal avec l'IA</div>
+    <div id="call-status">En attente d'appel...</div>
+    <div id="transcript-panel" style="display:none;border:1px solid var(--border);border-radius:12px;background:#fff;padding:10px 12px;margin-bottom:4px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:6px;">Transcription en direct</div>
+      <div id="last-transcript" style="font-size:14px;line-height:1.45;color:var(--text);white-space:pre-wrap;">-</div>
+    </div>
+    <div id="chat"></div>
+    <div id="wave"></div>
+    <div id="controls">
+      <button id="call-btn">📞 Décrocher</button>
+    </div>
+  </div>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script>
+    let context = [];
+    let mediaRecorder, isCalling = false, isPlaying = false;
+    let audioQueue = [], audioCtx, sourceNode;
+    const chat = document.getElementById('chat');
+    const callBtn = document.getElementById('call-btn');
+    const callStatus = document.getElementById('call-status');
+    const wave = document.getElementById('wave');
+    const transcriptPanel = document.getElementById('transcript-panel');
+    const lastTranscript = document.getElementById('last-transcript');
+    const liveUserPill = document.getElementById('liveUserPill');
+    const adminNavLink = document.getElementById('adminNavLink');
+    const liveLogoutBtn = document.getElementById('liveLogoutBtn');
+    const PROJECTX_TOKEN_KEY = 'px_token';
+
+    function getProjectXToken() {
+      return sessionStorage.getItem(PROJECTX_TOKEN_KEY) || '';
+    }
+
+    function redirectToLogin(clearToken = false) {
+      if (clearToken) {
+        sessionStorage.removeItem(PROJECTX_TOKEN_KEY);
+      }
+      const next = window.location.pathname + window.location.search + window.location.hash;
+      window.location.replace(`/login?next=${encodeURIComponent(next)}`);
+    }
+
+    const projectXToken = getProjectXToken();
+    if (!projectXToken) {
+      redirectToLogin();
+    }
+
+    async function hydrateConnectedHeader() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) {
+          redirectToLogin(true);
+          return;
+        }
+        const data = await res.json();
+        const user = data.user || {};
+        const displayName = user.name || user.email || 'Compte';
+        if (liveUserPill) liveUserPill.textContent = displayName;
+        if (adminNavLink && user.role === 'admin') adminNavLink.style.display = '';
+      } catch (e) {
+        redirectToLogin(true);
+      }
+    }
+
+    liveLogoutBtn?.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } finally {
+        redirectToLogin(true);
+      }
+    });
+
+    hydrateConnectedHeader();
+
+    const socket = io({ auth: { token: projectXToken } });
+
+    socket.on('connect_error', () => {
+      redirectToLogin(true);
+    });
+
+    // UI feedback: simple waveform
+    function drawWave(level) {
+      wave.innerHTML = '';
+      for (let i = 0; i < 32; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = (Math.random() * level * 24 + 4) + 'px';
+        wave.appendChild(bar);
+      }
+    }
+
+    function append(role, text) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.innerHTML = `<span class="${role}">${role === 'user' ? 'Vous' : 'Assistant'}:</span> ${text}`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // Playback audio chunks as soon as they arrive
+    function playAudioChunk(chunk) {
+      // Try decodeAudioData (PCM/Opus), fallback to <audio> for WAV
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Defensive: ensure chunk is an ArrayBuffer
+      let arrBuf = chunk instanceof ArrayBuffer ? chunk : chunk.buffer;
+      audioCtx.decodeAudioData(arrBuf.slice(0), (buffer) => {
+        const node = audioCtx.createBufferSource();
+        node.buffer = buffer;
+        node.connect(audioCtx.destination);
+        node.start();
+        node.onended = () => { isPlaying = false; };
+        isPlaying = true;
+      }, (err) => {
+        // Fallback: play as WAV using <audio>
+        try {
+          // If chunk is a typed array, get its buffer
+          let wavBuf = chunk instanceof ArrayBuffer ? chunk : chunk.buffer;
+          const blob = new Blob([wavBuf], { type: 'audio/wav' });
+          const url = URL.createObjectURL(blob);
+          // Create a new <audio> element for each playback
+          const audio = document.createElement('audio');
+          audio.src = url;
+          audio.autoplay = true;
+          audio.style.display = 'none';
+          document.body.appendChild(audio);
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            document.body.removeChild(audio);
+            isPlaying = false;
+          };
+          audio.onerror = (e) => {
+            console.error('Audio element error:', e);
+            URL.revokeObjectURL(url);
+            document.body.removeChild(audio);
+            isPlaying = false;
+          };
+          isPlaying = true;
+        } catch (e) {
+          console.error('Audio playback failed:', e);
+        }
+      });
+    }
+
+    // Handle incoming audio from IA
+    socket.on('audio_response', (data) => {
+      if (data.transcript) {
+        append('user', data.transcript);
+        context.push({role: 'user', content: data.transcript});
+        if (transcriptPanel && lastTranscript) {
+          transcriptPanel.style.display = '';
+          lastTranscript.textContent = data.transcript;
+        }
+      }
+      if (data.response_text) {
+        append('bot', data.response_text);
+        context.push({role: 'assistant', content: data.response_text});
+      }
+      if (data.audio) {
+        // Convert array to Uint8Array then to ArrayBuffer
+        const arr = new Uint8Array(data.audio);
+        playAudioChunk(arr);
+      }
+    });
+
+    // Start/stop call
+    callBtn.onclick = async () => {
+      if (isCalling) {
+        // Hang up
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        callBtn.textContent = '📞 Décrocher';
+        callBtn.classList.remove('active');
+        callStatus.textContent = 'En attente d\'appel...';
+        isCalling = false;
+        drawWave(0.1);
+        return;
+      }
+      // Start call
+      if (!navigator.mediaDevices) {
+        alert('Micro non supporté');
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) {
+          e.data.arrayBuffer().then(buffer => {
+            socket.emit('audio_stream', buffer);
+          });
+        }
+      };
+      mediaRecorder.onstart = () => {
+        callStatus.textContent = 'Appel en cours...';
+        callBtn.textContent = '🔴 Raccrocher';
+        callBtn.classList.add('active');
+        isCalling = true;
+        drawWave(0.7);
+      };
+      mediaRecorder.onstop = () => {
+        callStatus.textContent = 'En attente d\'appel...';
+        callBtn.textContent = '📞 Décrocher';
+        callBtn.classList.remove('active');
+        isCalling = false;
+        drawWave(0.1);
+      };
+      mediaRecorder.start(200); // 200ms chunk
+    };
+
+    // Fake idle wave at start
+    drawWave(0.1);
+  </script>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>Project X &middot; coaching live &middot; prototype avanc&eacute;</div>
+    <div>Priv&eacute; par conception &middot; Compr&eacute;hension temps r&eacute;el &middot; Coaching adaptatif</div>
+  </div>
+</footer>
+</body>
+</html>

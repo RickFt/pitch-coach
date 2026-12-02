@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project X — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f4ef;--surface:#fff;--line:rgba(214,206,190,.9);
+  --text:#132127;--muted:#52686f;--teal:#17353b;--amber:#dd5a2f;--max:1200px;
+  --good:#1b8f5f;--warn:#ca7f20;--bad:#ca3f3f;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"Space Grotesk",sans-serif;font-size:14px}
+body{display:flex;flex-direction:column;background:radial-gradient(900px 600px at -5% -5%,rgba(23,53,59,.07),transparent 50%),radial-gradient(800px 500px at 105% 0%,rgba(221,90,47,.06),transparent 45%),var(--bg)}
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(247,244,239,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{width:min(var(--max),calc(100% - 40px));margin:0 auto;display:flex;align-items:center;gap:20px;padding:14px 0}
+.brand-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;font-family:"Syne",sans-serif;font-weight:800;font-size:14px;letter-spacing:.06em;flex-shrink:0}
+.topbar h1{font-family:"Syne",sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.badge-admin{background:rgba(221,90,47,.12);color:var(--amber);border:1px solid rgba(221,90,47,.25);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s;font-family:inherit;background:var(--surface);color:var(--text);text-decoration:none}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.btn-danger{background:rgba(202,63,63,.08);border-color:rgba(202,63,63,.25);color:#ca3f3f}
+.btn-primary{background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border-color:transparent;box-shadow:0 4px 16px rgba(23,53,59,.2)}
+.btn-sm{padding:6px 14px;font-size:12px}
+/* Layout */
+.page{width:min(var(--max),calc(100% - 40px));margin:32px auto;flex:1;display:grid;gap:24px}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.card-head h2{font-family:"Syne",sans-serif;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.card-actions{display:flex;gap:8px;align-items:center}
+.card-body{padding:0}
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 28px;position:relative;overflow:hidden}
+.stat-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--stat-color,var(--teal));border-radius:4px 0 0 4px}
+.stat-card:nth-child(1){--stat-color:var(--teal)}
+.stat-card:nth-child(2){--stat-color:var(--warn)}
+.stat-card:nth-child(3){--stat-color:#2a6f93}
+.stat-card:nth-child(4){--stat-color:var(--good)}
+.stat-card .val{font-family:"Syne",sans-serif;font-size:36px;font-weight:800;color:var(--stat-color,var(--teal));margin-bottom:6px}
+.stat-card .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+/* Table */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:12px 20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);background:rgba(247,244,239,.5)}
+td{padding:13px 20px;border-bottom:1px solid rgba(214,206,190,.5);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(247,244,239,.6)}
+/* Status badges */
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-pending{background:rgba(202,127,32,.12);color:var(--warn)}
+.badge-invited{background:rgba(42,111,147,.1);color:#2a6f93}
+.badge-registered{background:rgba(27,143,95,.1);color:var(--good)}
+.badge-admin{background:rgba(221,90,47,.1);color:var(--amber)}
+.badge-user{background:rgba(82,104,111,.1);color:var(--muted)}
+/* Invite section */
+.invite-box{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.invite-input{flex:1;min-width:220px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:13px;background:var(--bg);color:var(--text);outline:none}
+.invite-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(23,53,59,.08)}
+/* Flash message */
+.flash{padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:4px;display:none}
+.flash.ok{background:rgba(27,143,95,.1);color:var(--good);border:1px solid rgba(27,143,95,.2)}
+.flash.err{background:rgba(202,63,63,.08);color:#ca3f3f;border:1px solid rgba(202,63,63,.2)}
+/* Codes table monospace */
+.mono{font-family:"Courier New",monospace;font-size:13px;letter-spacing:.04em;color:var(--teal);font-weight:700}
+/* Empty state */
+.empty{padding:40px;text-align:center;color:var(--muted)}
+/* Footer */
+footer{padding:28px 0 20px;border-top:1px solid var(--line);margin-top:auto;font-family:"Space Grotesk",sans-serif}
+.footer-inner-adm{width:min(var(--max),calc(100% - 40px));margin:0 auto}
+.footer-adm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:16px}
+.footer-adm-brand strong{display:block;font-family:"Syne",sans-serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);margin-bottom:3px}
+.footer-adm-brand p{font-size:11px;color:var(--muted)}
+.footer-adm-links{display:flex;gap:24px;flex-wrap:wrap}
+.footer-adm-links a{font-size:12px;color:var(--muted);text-decoration:none;transition:color .15s}
+.footer-adm-links a:hover{color:var(--text)}
+.footer-adm-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);gap:8px;flex-wrap:wrap}
+@media(max-width:860px){.stats-row{grid-template-columns:1fr 1fr}.topbar h1{display:none}}
+@media(max-width:480px){.stats-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mark">PX</div>
+    <h1>Admin Panel</h1>
+    <div class="topbar-right">
+      <span class="badge-admin badge" id="adminEmail">…</span>
+      <a class="btn btn-sm btn-danger" href="/" onclick="logout(event)">Déconnexion</a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="val" id="statTotal">—</div><div class="lbl">Waitlist total</div></div>
+    <div class="stat-card"><div class="val" id="statPending">—</div><div class="lbl">En attente</div></div>
+    <div class="stat-card"><div class="val" id="statInvited">—</div><div class="lbl">Invités</div></div>
+    <div class="stat-card"><div class="val" id="statRegistered">—</div><div class="lbl">Inscrits</div></div>
+  </div>
+
+  <!-- Institutions & Cohortes -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Institutions</h2>
+      <div class="card-actions">
+        <button class="btn btn-sm" onclick="loadInstitutions()">↻ Rafraîchir</button>
+        <button class="btn btn-sm btn-primary" onclick="toggleForm('institutionForm')">+ Nouvelle institution</button>
+      </div>
+    </div>
+    <div id="institutionForm" style="display:none;padding:16px 24px;border-bottom:1px solid var(--line)">
+      <div id="institutionFlash" class="flash"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Nom</label>
+          <input class="invite-input" id="instName" placeholder="ex: HEC Paris" style="width:180px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Slug</label>
+          <input class="invite-input" id="instSlug" placeholder="ex: hec-paris" style="width:140px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Email contact</label>
+          <input class="invite-input" id="instEmail" type="email" placeholder="contact@hec.fr" style="width:190px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Plan</label>
+          <select class="invite-input" id="instPlan" style="width:120px">
+            <option value="starter">Starter</option>
+            <option value="growth">Growth</option>
+            <option value="enterprise">Enterprise</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="createInstitution()">Créer</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>#</th><th>Nom</th><th>Slug</th><th>Contact</th><th>Plan</th><th>Créée le</th></tr></thead>
+        <tbody id="institutionsBody"><tr><td colspan="6" class="empty">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cohortes -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Cohortes</h2>
+      <div class="card-actions">
+        <button class="btn btn-sm" onclick="loadCohorts()">↻ Rafraîchir</button>
+        <button class="btn btn-sm btn-primary" onclick="toggleForm('cohortForm')">+ Nouvelle cohorte</button>
+      </div>
+    </div>
+    <div id="cohortForm" style="display:none;padding:16px 24px;border-bottom:1px solid var(--line)">
+      <div id="cohortFlash" class="flash"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Institution</label>
+          <select class="invite-input" id="cohortInstId" style="width:200px"><option value="">Chargement…</option></select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Nom cohorte</label>
+          <input class="invite-input" id="cohortName" placeholder="ex: Promo 2026" style="width:170px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Jury cible</label>
+          <select class="invite-input" id="cohortJury" style="width:150px">
+            <option value="investor">Investor</option>
+            <option value="yc">YC</option>
+            <option value="hec">HEC</option>
+            <option value="station_f">Station F</option>
+            <option value="vc_series_a">VC Series A</option>
+            <option value="angel">Angel</option>
+            <option value="corporate">Corporate</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Début</label>
+          <input class="invite-input" id="cohortStart" type="date" style="width:140px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Fin</label>
+          <input class="invite-input" id="cohortEnd" type="date" style="width:140px">
+        </div>
+        <button class="btn btn-primary" onclick="createCohort()">Créer</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>#</th><th>Cohorte</th><th>Institution</th><th>Jury</th><th>Code</th><th>Début</th><th>Fin</th></tr></thead>
+        <tbody id="cohortsBody"><tr><td colspan="7" class="empty">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Instructeurs -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Instructeurs</h2>
+    </div>
+    <div style="padding:16px 24px">
+      <div id="instrFlash" class="flash"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Email</label>
+          <input class="invite-input" id="instrEmail" type="email" placeholder="email@ecole.fr" style="width:220px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Nom complet</label>
+          <input class="invite-input" id="instrFullName" placeholder="Jean Dupont" style="width:200px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Institution</label>
+          <select class="invite-input" id="instrInstId" style="width:200px"><option value="">— Aucune —</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="createInstructor()">Créer instructeur</button>
+      </div>
+      <div id="instrResult" style="display:none;background:rgba(27,143,95,.08);border:1px solid rgba(27,143,95,.2);border-radius:10px;padding:14px 18px;font-size:13px"></div>
+    </div>
+  </div>
+
+  <!-- Comptes institutions -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Comptes institutions</h2>
+    </div>
+    <div style="padding:16px 24px">
+      <div id="instUserFlash" class="flash"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Email</label>
+          <input class="invite-input" id="instUserEmail" type="email" placeholder="manager@ecole.fr" style="width:220px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Nom complet</label>
+          <input class="invite-input" id="instUserFullName" placeholder="Responsable Programme" style="width:220px">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Institution</label>
+          <select class="invite-input" id="instUserInstId" style="width:220px"><option value="">— Selectionner —</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="createInstitutionUser()">Créer compte institution</button>
+      </div>
+      <div id="instUserResult" style="display:none;background:rgba(42,111,147,.08);border:1px solid rgba(42,111,147,.2);border-radius:10px;padding:14px 18px;font-size:13px"></div>
+    </div>
+  </div>
+
+  <!-- Assignation utilisateur → cohorte -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Assigner un utilisateur à une cohorte</h2>
+    </div>
+    <div style="padding:16px 24px">
+      <div id="assignFlash" class="flash"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Utilisateur</label>
+          <select class="invite-input" id="assignUserId" style="width:260px"><option value="">Chargement…</option></select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Cohorte</label>
+          <select class="invite-input" id="assignCohortId" style="width:220px"><option value="">Chargement…</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="assignUserToCohort()">Assigner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invite actions -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Inviter</h2>
+    </div>
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:12px">
+      <div id="inviteFlash" class="flash"></div>
+      <div class="invite-box">
+        <input class="invite-input" id="inviteEmail" type="email" placeholder="Email spécifique (optionnel)">
+        <button class="btn btn-primary" onclick="inviteOne()">Inviter cet email</button>
+      </div>
+      <div class="invite-box">
+        <input class="invite-input" id="inviteCount" type="number" min="1" max="50" value="5" style="max-width:100px">
+        <button class="btn btn-primary" onclick="inviteNext()">Inviter les prochains N en attente</button>
+        <span style="color:var(--muted);font-size:12px">Sans SMTP configuré, les codes s'affichent ici.</span>
+      </div>
+      <div id="inviteResults" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Résultats</div>
+        <table>
+          <thead><tr><th>Email</th><th>Code</th><th>Email envoyé</th></tr></thead>
+          <tbody id="inviteResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waitlist table -->
+  <div class="card">
+    <div class="card-head">
+      <h2>Waitlist</h2>
+      <div class="card-actions">
+        <button class="btn btn-sm" onclick="loadWaitlist()">↻ Rafraîchir</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Email</th>
+            <th>Statut</th>
+            <th>Code invité</th>
+            <th>Inscrit le</th>
+            <th>Invité le</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="waitlistBody">
+          <tr><td colspan="7" class="empty">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <!-- ML Research Benchmark -->
+  <div class="card">
+    <div class="card-head">
+      <h2>ML Research Benchmark</h2>
+      <div class="card-actions">
+        <div id="mlBenchBadge" class="badge">Chargement…</div>
+        <button class="btn btn-sm" onclick="loadResearchBenchmark(true)">↻ Rafraîchir</button>
+      </div>
+    </div>
+    <div style="padding:20px 24px">
+      <p id="mlBenchMeta" style="font-size:12px;color:var(--muted);margin-bottom:16px">Aucun benchmark chargé.</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px" id="mlKpiGrid">
+        <div class="stat-card" style="padding:16px 20px">
+          <div class="val" id="mlKpiVmae" style="font-size:18px">—</div>
+          <div class="lbl">Vertical MAE ↓</div>
+        </div>
+        <div class="stat-card" style="padding:16px 20px">
+          <div class="val" id="mlKpiVf1" style="font-size:18px">—</div>
+          <div class="lbl">Vertical F1 ↑</div>
+        </div>
+        <div class="stat-card" style="padding:16px 20px">
+          <div class="val" id="mlKpiVr" style="font-size:18px">—</div>
+          <div class="lbl">Pearson r ↑</div>
+        </div>
+        <div class="stat-card" style="padding:16px 20px">
+          <div class="val" id="mlKpiGain" style="font-size:18px">—</div>
+          <div class="lbl">Gain vs baseline</div>
+        </div>
+      </div>
+      <div id="mlBenchTable" class="card-body" style="overflow-x:auto;font-size:12px"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner-adm">
+    <div class="footer-adm-top">
+      <div class="footer-adm-brand">
+        <strong>Project X Admin</strong>
+        <p>Interface d'administration · Accès restreint</p>
+      </div>
+      <div class="footer-adm-links">
+        <a href="/dashboard">Dashboard utilisateur</a>
+        <a href="/privacy">Confidentialité</a>
+        <a href="/terms">CGU</a>
+        <a href="/legal">Mentions légales</a>
+      </div>
+    </div>
+    <div class="footer-adm-bottom">
+      <span>© 2026 Project X · Tous droits réservés</span>
+      <span>Version Admin · Ne pas partager l'accès</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const TOKEN = ''; // Le token admin n'est pas nécessaire ici — on utilise la session cookie
+
+async function checkAuth() {
+  const res = await fetch('/api/auth/me');
+  if (!res.ok) { window.location.href = '/login'; return; }
+  const { user } = await res.json();
+  if (user.role !== 'admin') { window.location.href = '/dashboard'; return; }
+  document.getElementById('adminEmail').textContent = user.email;
+}
+
+async function loadWaitlist() {
+  const res = await fetch('/api/admin/waitlist');
+  if (!res.ok) { console.error('Failed to load waitlist'); return; }
+  const { waitlist } = await res.json();
+  renderWaitlist(waitlist);
+  updateStats(waitlist);
+}
+
+function updateStats(list) {
+  document.getElementById('statTotal').textContent = list.length;
+  document.getElementById('statPending').textContent = list.filter(r => r.status === 'pending').length;
+  document.getElementById('statInvited').textContent = list.filter(r => r.status === 'invited').length;
+  document.getElementById('statRegistered').textContent = list.filter(r => r.status === 'registered').length;
+}
+
+function renderWaitlist(list) {
+  const tbody = document.getElementById('waitlistBody');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">Aucun inscrit pour l\'instant.</td></tr>'; return; }
+  tbody.innerHTML = list.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i + 1}</td>
+      <td><strong>${esc(r.email)}</strong></td>
+      <td><span class="badge badge-${r.status || 'pending'}">${r.status || 'pending'}</span></td>
+      <td class="mono">${r.invite_code || '—'}</td>
+      <td style="color:var(--muted)">${fmtDate(r.created_at)}</td>
+      <td style="color:var(--muted)">${r.invited_at ? fmtDate(r.invited_at) : '—'}</td>
+      <td>
+        ${r.status === 'pending' ? `<button class="btn btn-sm" onclick="inviteEmail('${esc(r.email)}')">Inviter</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function inviteOne() {
+  const email = document.getElementById('inviteEmail').value.trim();
+  if (!email) { showFlash('Saisis un email', false); return; }
+  await doInvite({ emails: [email] });
+}
+
+async function inviteNext() {
+  const count = parseInt(document.getElementById('inviteCount').value) || 1;
+  await doInvite({ count });
+}
+
+async function inviteEmail(email) {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.textContent = '…';
+  const res = await fetch('/api/admin/invite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ emails: [email] })
+  });
+  const data = await res.json();
+  if (!res.ok) { showFlash(data.error || 'Erreur', false); btn.disabled = false; btn.textContent = 'Inviter'; return; }
+  const result = (data.results || [])[0];
+  if (result && result.code) {
+    // Replace the button cell with the code directly in the row
+    const td = btn.closest('td');
+    td.innerHTML = `<span class="mono" style="background:rgba(23,53,59,.07);padding:5px 10px;border-radius:8px">${esc(result.code)}</span>`;
+    showFlash(result.email_sent ? `✅ Email envoyé à ${esc(email)}` : `Code généré (SMTP non configuré) : ${result.code}`, true);
+  }
+  await loadWaitlist();
+}
+
+async function doInvite(body) {
+  const res = await fetch('/api/admin/invite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) { showFlash(data.error || 'Erreur', false); return; }
+  showFlash(`${data.invited} invitation(s) envoyée(s)`, true);
+  // Show results table
+  const results = data.results || [];
+  if (results.length) {
+    document.getElementById('inviteResults').style.display = 'block';
+    document.getElementById('inviteResultsBody').innerHTML = results.map(r => `
+      <tr>
+        <td>${esc(r.email)}</td>
+        <td class="mono">${r.code || '—'}</td>
+        <td>${r.error ? `<span style="color:var(--bad)">${esc(r.error)}</span>` : (r.email_sent ? '✅ Envoyé' : '⚠️ Non envoyé (SMTP?)')}</td>
+      </tr>
+    `).join('');
+  }
+  await loadWaitlist();
+}
+
+function showFlash(msg, ok) {
+  const el = document.getElementById('inviteFlash');
+  el.textContent = msg;
+  el.className = 'flash ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 4000);
+}
+
+async function logout(e) {
+  e.preventDefault();
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(s) { if (!s) return '—'; try { return new Date(s).toLocaleDateString('fr-FR', {day:'2-digit',month:'short',year:'numeric'}); } catch { return s; } }
+
+// ── Institution / Cohort / Assign ─────────────────────────────────────────
+let _institutions = [];
+let _cohorts = [];
+let _users = [];
+
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+  if (id === 'cohortForm') populateCohortInstSelect();
+}
+
+async function loadInstitutions() {
+  const res = await fetch('/api/admin/institutions');
+  if (!res.ok) return;
+  const { institutions } = await res.json();
+  _institutions = institutions || [];
+  const tbody = document.getElementById('institutionsBody');
+  if (!_institutions.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune institution.</td></tr>'; return; }
+  tbody.innerHTML = _institutions.map((r, i) => `<tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td><strong>${esc(r.name)}</strong></td>
+    <td class="mono">${esc(r.slug)}</td>
+    <td style="color:var(--muted)">${esc(r.contact_email || '—')}</td>
+    <td><span class="badge">${esc(r.plan || '—')}</span></td>
+    <td style="color:var(--muted)">${fmtDate(r.created_at)}</td>
+  </tr>`).join('');
+  populateCohortInstSelect();
+  populateInstrInstSelect();
+}
+
+async function createInstitution() {
+  const name = document.getElementById('instName').value.trim();
+  const slug = document.getElementById('instSlug').value.trim();
+  const contact_email = document.getElementById('instEmail').value.trim();
+  const plan = document.getElementById('instPlan').value;
+  if (!name || !slug) { showFlashEl('institutionFlash', 'Nom et slug requis', false); return; }
+  const res = await fetch('/api/admin/institutions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, slug, contact_email, plan })
+  });
+  const data = await res.json();
+  if (!res.ok) { showFlashEl('institutionFlash', data.error || 'Erreur', false); return; }
+  showFlashEl('institutionFlash', `Institution "${name}" créée`, true);
+  ['instName','instSlug','instEmail'].forEach(id => { document.getElementById(id).value = ''; });
+  await loadInstitutions();
+}
+
+async function loadCohorts() {
+  const res = await fetch('/api/admin/cohorts');
+  if (!res.ok) return;
+  const { cohorts } = await res.json();
+  _cohorts = cohorts || [];
+  const tbody = document.getElementById('cohortsBody');
+  if (!_cohorts.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune cohorte.</td></tr>'; return; }
+  tbody.innerHTML = _cohorts.map((r, i) => `<tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td><strong>${esc(r.name)}</strong></td>
+    <td style="color:var(--muted)">${esc(r.institution_name || '—')}</td>
+    <td><span class="badge">${esc(r.jury_target || '—')}</span></td>
+    <td style="font-family:monospace;font-size:12px">${r.cohort_code ? `<strong style="color:var(--teal)">${esc(r.cohort_code)}</strong>` : `<button class="btn btn-sm" onclick="generateCohortCode('${esc(r.id)}', this)">Générer</button>`}</td>
+    <td style="color:var(--muted)">${r.start_date ? fmtDate(r.start_date) : '—'}</td>
+    <td style="color:var(--muted)">${r.end_date ? fmtDate(r.end_date) : '—'}</td>
+  </tr>`).join('');
+  populateAssignCohortSelect();
+}
+
+async function createCohort() {
+  const institution_id = document.getElementById('cohortInstId').value;
+  const name = document.getElementById('cohortName').value.trim();
+  const jury_target = document.getElementById('cohortJury').value;
+  const start_date = document.getElementById('cohortStart').value || null;
+  const end_date = document.getElementById('cohortEnd').value || null;
+  if (!institution_id || !name) { showFlashEl('cohortFlash', 'Institution et nom requis', false); return; }
+  const res = await fetch('/api/admin/cohorts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ institution_id, name, jury_target, start_date, end_date })
+  });
+  const data = await res.json();
+  if (!res.ok) { showFlashEl('cohortFlash', data.error || 'Erreur', false); return; }
+  showFlashEl('cohortFlash', `Cohorte "${name}" créée`, true);
+  document.getElementById('cohortName').value = '';
+  await loadCohorts();
+}
+
+async function loadUsers() {
+  const res = await fetch('/api/admin/users');
+  if (!res.ok) return;
+  const { users } = await res.json();
+  _users = users || [];
+  populateAssignUserSelect();
+}
+
+function populateCohortInstSelect() {
+  const sel = document.getElementById('cohortInstId');
+  if (!_institutions.length) { sel.innerHTML = '<option value="">Aucune institution</option>'; return; }
+  sel.innerHTML = _institutions.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
+}
+
+function populateAssignCohortSelect() {
+  const sel = document.getElementById('assignCohortId');
+  if (!_cohorts.length) { sel.innerHTML = '<option value="">Aucune cohorte</option>'; return; }
+  sel.innerHTML = '<option value="">— Aucune —</option>' + _cohorts.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.institution_name || '?')})</option>`).join('');
+}
+
+function populateAssignUserSelect() {
+  const sel = document.getElementById('assignUserId');
+  if (!_users.length) { sel.innerHTML = '<option value="">Aucun utilisateur</option>'; return; }
+  sel.innerHTML = _users.map(u => `<option value="${esc(u.id)}">${esc(u.email)}${u.cohort_id ? ' ✓' : ''}</option>`).join('');
+}
+
+async function assignUserToCohort() {
+  const user_id = document.getElementById('assignUserId').value;
+  const cohort_id = document.getElementById('assignCohortId').value || null;
+  if (!user_id) { showFlashEl('assignFlash', 'Sélectionne un utilisateur', false); return; }
+  const res = await fetch(`/api/admin/users/${encodeURIComponent(user_id)}/assign-cohort`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cohort_id })
+  });
+  const data = await res.json();
+  if (!res.ok) { showFlashEl('assignFlash', data.error || 'Erreur', false); return; }
+  showFlashEl('assignFlash', cohort_id ? 'Utilisateur assigné à la cohorte' : 'Assignation retirée', true);
+  await loadUsers();
+}
+
+function showFlashEl(id, msg, ok) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'flash ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+async function createInstructor() {
+  const email = document.getElementById('instrEmail').value.trim().toLowerCase();
+  const full_name = document.getElementById('instrFullName').value.trim();
+  const institution_id = document.getElementById('instrInstId').value || null;
+  if (!email) { showFlashEl('instrFlash', 'Email requis', false); return; }
+  const res = await fetch('/api/admin/instructors', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, full_name, institution_id })
+  });
+  const data = await res.json();
+  if (!res.ok) { showFlashEl('instrFlash', data.error || 'Erreur', false); return; }
+  showFlashEl('instrFlash', 'Instructeur créé !', true);
+  document.getElementById('instrEmail').value = '';
+  document.getElementById('instrFullName').value = '';
+  const resultEl = document.getElementById('instrResult');
+  resultEl.style.display = '';
+  resultEl.innerHTML = `<strong>✓ Compte instructeur créé</strong><br>
+    Email : <code>${esc(email)}</code><br>
+    Mot de passe temporaire : <code style="background:rgba(0,0,0,.06);padding:2px 6px;border-radius:4px">${esc(data.tmp_password)}</code><br>
+    <span style="font-size:11px;color:var(--muted)">Communiquez ce mot de passe à l'instructeur — il pourra le changer dans ses paramètres.</span>`;
+}
+
+async function generateCohortCode(cohortId, btn) {
+  btn.disabled = true;
+  btn.textContent = '…';
+  const res = await fetch(`/api/admin/cohorts/${encodeURIComponent(cohortId)}/generate-code`, { method: 'PATCH' });
+  const data = await res.json();
+  if (!res.ok) { btn.textContent = 'Erreur'; btn.disabled = false; return; }
+  const td = btn.closest('td');
+  if (td) td.innerHTML = `<strong style="color:var(--teal);font-family:monospace">${esc(data.cohort_code)}</strong>`;
+  // Update local cache
+  const c = _cohorts.find(c => c.id === cohortId);
+  if (c) c.cohort_code = data.cohort_code;
+}
+
+function populateInstrInstSelect() {
+  const sel = document.getElementById('instrInstId');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Aucune —</option>' + _institutions.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
+
+  const instSel = document.getElementById('instUserInstId');
+  if (instSel) {
+    instSel.innerHTML = '<option value="">— Selectionner —</option>' + _institutions.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');
+  }
+}
+
+async function createInstitutionUser() {
+  const email = document.getElementById('instUserEmail').value.trim().toLowerCase();
+  const full_name = document.getElementById('instUserFullName').value.trim();
+  const institution_id = document.getElementById('instUserInstId').value;
+  if (!email || !institution_id) {
+    showFlashEl('instUserFlash', 'Email et institution requis', false);
+    return;
+  }
+  const res = await fetch('/api/admin/institution-users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, full_name, institution_id })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    showFlashEl('instUserFlash', data.error || 'Erreur', false);
+    return;
+  }
+
+  showFlashEl('instUserFlash', 'Compte institution créé !', true);
+  document.getElementById('instUserEmail').value = '';
+  document.getElementById('instUserFullName').value = '';
+  const resultEl = document.getElementById('instUserResult');
+  resultEl.style.display = '';
+  resultEl.innerHTML = `<strong>✓ Compte institution créé</strong><br>
+    Email : <code>${esc(email)}</code><br>
+    Mot de passe temporaire : <code style="background:rgba(0,0,0,.06);padding:2px 6px;border-radius:4px">${esc(data.tmp_password)}</code><br>
+    <span style="font-size:11px;color:var(--muted)">Le responsable institution peut se connecter sur /login et changer son mot de passe.</span>`;
+}
+
+// Init
+checkAuth().then(() => {
+  loadWaitlist();
+  loadInstitutions();
+  loadCohorts();
+  loadUsers();
+  loadResearchBenchmark();
+});
+
+// ── ML Research Benchmark ──────────────────────────────────────────────────
+let _mlBenchLoaded = false;
+async function loadResearchBenchmark(force=false) {
+  if(_mlBenchLoaded && !force) return;
+  _mlBenchLoaded = true;
+  const badge = document.getElementById('mlBenchBadge');
+  const meta = document.getElementById('mlBenchMeta');
+  const table = document.getElementById('mlBenchTable');
+  const kVmae = document.getElementById('mlKpiVmae');
+  const kVf1 = document.getElementById('mlKpiVf1');
+  const kVr = document.getElementById('mlKpiVr');
+  const kGain = document.getElementById('mlKpiGain');
+  try {
+    const res = await fetch('/api/research/benchmark');
+    const data = await res.json();
+    if(!res.ok || data.error) throw new Error(data.hint || data.error || 'benchmark indisponible');
+    const agg = data.aggregate || {};
+    const seeds = Array.isArray(data.seeds) ? data.seeds : [];
+    const source = data._source || 'results/research_benchmark/leaderboard.json';
+    const g = (k) => agg[k] || {};
+    const fmt = (v, d=3) => (v==null || Number.isNaN(v)) ? '—' : Number(v).toFixed(d);
+    const vmae = g('vertical_mae');
+    const vf1 = g('vertical_f1_macro');
+    const vr = g('vertical_pearson');
+    const gain = g('vertical_mae_improvement');
+    if(kVmae) kVmae.textContent = `${fmt(vmae.mean)} [${fmt(vmae.ci95_low)}, ${fmt(vmae.ci95_high)}]`;
+    if(kVf1) kVf1.textContent = `${fmt(vf1.mean)} [${fmt(vf1.ci95_low)}, ${fmt(vf1.ci95_high)}]`;
+    if(kVr) kVr.textContent = `${fmt(vr.mean)} [${fmt(vr.ci95_low)}, ${fmt(vr.ci95_high)}]`;
+    if(kGain) kGain.textContent = `${fmt(gain.mean)} (CI95 ${fmt(gain.ci95_low)}..${fmt(gain.ci95_high)})`;
+    const wow = (vf1.mean ?? 0) >= 0.75 && (vr.mean ?? 0) >= 0.45 && (gain.mean ?? 0) > 0;
+    if(badge) {
+      badge.className = 'badge ' + (wow ? 'badge-registered' : 'badge-pending');
+      badge.textContent = wow ? 'Niveau senior crédible' : 'En progression';
+    }
+    if(meta) meta.textContent = `Seeds: ${seeds.join(', ') || '—'} · Source: ${source}`;
+    const preferred = ['vertical_mae','vertical_f1_macro','vertical_pearson','vertical_mae_improvement','general_mae','general_f1_macro','general_pearson'];
+    const rows = preferred.filter(k => agg[k]).map(k => ({k, v: agg[k]}));
+    if(table && rows.length) {
+      table.innerHTML = `<table>
+        <thead><tr><th>Metric</th><th>Mean</th><th>Std</th><th>CI95 low</th><th>CI95 high</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td><strong>${esc(r.k)}</strong></td>
+          <td>${fmt(r.v.mean)}</td>
+          <td>${fmt(r.v.std)}</td>
+          <td>${fmt(r.v.ci95_low)}</td>
+          <td>${fmt(r.v.ci95_high)}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    } else if(table) {
+      table.innerHTML = '<p class="empty">Aucune métrique disponible.</p>';
+    }
+  } catch(e) {
+    if(badge) { badge.className = 'badge badge-pending'; badge.textContent = 'Benchmark absent'; }
+    if(meta) meta.textContent = 'Lance `python -m src.scripts.run_research_benchmark` pour alimenter ce panneau. — ' + esc(String(e.message || e));
+    if(table) table.innerHTML = '';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentions légales — Project X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f7f4ef;--surface:#fff;--line:rgba(214,206,190,.9);--text:#132127;--muted:#52686f;--teal:#17353b;--amber:#dd5a2f;--max:800px}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",sans-serif;font-size:15px;line-height:1.7}
+body{display:flex;flex-direction:column}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(247,244,239,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{width:min(1240px,calc(100% - 40px));margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 0}
+.brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;font-family:"Syne",sans-serif;font-weight:800;font-size:13px;flex-shrink:0}
+.brand-name{font-family:"Syne",sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.topbar-right{margin-left:auto;display:flex;gap:10px}
+.btn-sm{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;font-family:"Space Grotesk",sans-serif;color:var(--muted);background:rgba(255,255,255,.7);text-decoration:none;transition:all .15s}
+.btn-sm:hover{color:var(--text);background:#fff;text-decoration:none}
+.page{flex:1;width:min(var(--max),calc(100% - 40px));margin:48px auto 64px}
+.page-header{margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.page-kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:12px;font-family:"Space Grotesk",sans-serif}
+.page-title{font-family:"Syne",sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;text-transform:uppercase;color:var(--teal);line-height:1.05;margin-bottom:12px}
+.page-date{font-size:12px;color:var(--muted);font-family:"Space Grotesk",sans-serif}
+.content{display:flex;flex-direction:column;gap:24px}
+h2{font-family:"Syne",sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;margin-top:8px}
+p{color:var(--muted);margin-bottom:8px}
+.section-block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+.info-row{display:flex;flex-direction:column;gap:6px}
+.info-item{display:flex;gap:12px;font-size:14px}
+.info-label{font-weight:600;color:var(--text);min-width:160px;flex-shrink:0}
+.info-val{color:var(--muted)}
+footer{padding:20px 0 28px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);font-family:"Space Grotesk",sans-serif}
+.footer-inner{width:min(1240px,calc(100% - 40px));margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:16px}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-links a{color:var(--muted);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <div class="brand-mark">PX</div>
+      <span class="brand-name">Project X</span>
+    </a>
+    <div class="topbar-right">
+      <a class="btn-sm" href="/">Accueil</a>
+      <a class="btn-sm" href="/login">Connexion</a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-kicker">Légal</div>
+    <h1 class="page-title">Mentions<br>légales</h1>
+    <p class="page-date">Dernière mise à jour : 28 avril 2026</p>
+  </div>
+
+  <div class="content">
+    <div class="section-block">
+      <h2>Éditeur du site</h2>
+      <div class="info-row">
+        <div class="info-item"><span class="info-label">Nom du projet</span><span class="info-val">Project X</span></div>
+        <div class="info-item"><span class="info-label">Nature</span><span class="info-val">Prototype expérimental — bêta fermée</span></div>
+        <div class="info-item"><span class="info-label">Contact éditeur</span><span class="info-val"><a href="mailto:contact@getrickup.com">contact@getrickup.com</a></span></div>
+        <div class="info-item"><span class="info-label">Statut</span><span class="info-val">Développement indépendant — non commercialisé à date</span></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2>Hébergement</h2>
+      <div class="info-row">
+        <div class="info-item"><span class="info-label">Infrastructure</span><span class="info-val">Render.com (US) — serveur d'application</span></div>
+        <div class="info-item"><span class="info-label">Base de données</span><span class="info-val">Supabase (EU West) — données chiffrées en transit et au repos</span></div>
+        <div class="info-item"><span class="info-label">CDN / Fonts</span><span class="info-val">Google Fonts — chargement externe pour les polices de caractères</span></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2>Propriété intellectuelle</h2>
+      <p>L'ensemble des contenus présents sur le Service Project X (textes, visuels, code, design, marque "Project X") sont la propriété exclusive de leurs auteurs et sont protégés par le droit de la propriété intellectuelle français et international.</p>
+      <p>Toute reproduction, représentation, modification, publication ou adaptation de tout ou partie de ces éléments, quel que soit le moyen ou le procédé utilisé, est interdite sans l'autorisation préalable et écrite de l'éditeur.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>Données personnelles & RGPD</h2>
+      <p>Le traitement des données à caractère personnel effectué dans le cadre du Service est décrit dans notre <a href="/privacy">Politique de confidentialité</a>.</p>
+      <p>Conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679), vous disposez d'un droit d'accès, de rectification, d'effacement et de portabilité de vos données. Pour exercer ces droits : <a href="mailto:contact@getrickup.com">contact@getrickup.com</a></p>
+    </div>
+
+    <div class="section-block">
+      <h2>Cookies</h2>
+      <p>Project X utilise uniquement des cookies fonctionnels strictement nécessaires (gestion de session). Aucun cookie publicitaire ou tracker tiers n'est déposé. Voir la <a href="/cookies">Politique cookies</a> pour le détail.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>Limitation de responsabilité</h2>
+      <p>Project X est un prototype en développement actif. L'éditeur ne peut être tenu responsable des dommages directs ou indirects résultant de l'utilisation du Service ou de l'impossibilité d'y accéder, de la perte de données, ou d'une interruption de service.</p>
+      <p>Les analyses et recommandations fournies par l'IA ont une valeur indicative et ne sauraient se substituer à un accompagnement professionnel.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>Droit applicable & Juridiction</h2>
+      <p>Les présentes mentions légales sont régies par le droit français. En cas de litige, les tribunaux français seront seuls compétents.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 Project X · Tous droits réservés</span>
+    <div class="footer-links">
+      <a href="/privacy">Confidentialité</a>
+      <a href="/terms">CGU</a>
+      <a href="/legal">Mentions légales</a>
+      <a href="/cookies">Cookies</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

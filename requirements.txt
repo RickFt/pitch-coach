@@ -1,0 +1,44 @@
+# ─── Cloud APIs (required for MVP) ───────────────────────────────────────────
+openai>=1.30.0
+python-dotenv>=1.0.0
+
+# ─── Web server ───────────────────────────────────────────────────────────────
+flask>=3.0.0
+flask-socketio>=5.3.0
+python-socketio>=5.8.0
+gunicorn>=22.0.0
+gevent>=24.0.0
+gevent-websocket>=0.10.1
+
+# ─── Data / ML ────────────────────────────────────────────────────────────────
+numpy>=1.26.0
+scikit-learn>=1.5.0
+sentence-transformers>=3.0.1
+
+# ─── Audio / video processing (local nonverbal analysis) ─────────────────────
+opencv-python-headless>=4.10.0
+mediapipe>=0.10.0
+
+# ─── Cloud storage (optional S3) ──────────────────────────────────────────────
+boto3>=1.35.0
+
+# ─── Utilities ────────────────────────────────────────────────────────────────
+pyyaml>=6.0.1
+tqdm>=4.66.0
+yt-dlp>=2025.1.26
+
+# ─── Heavy local-inference packages (NOT required for cloud MVP) ──────────────
+# Uncomment only if running the model training pipeline locally:
+# torch>=2.3.0
+# torchvision>=0.18.0
+# torchaudio>=2.3.0
+faster-whisper>=1.2.1
+# openai-whisper>=20240930
+
+# Cloud Database
+supabase>=2.3.0
+python-dotenv>=1.0.0
+
+# Security
+bcrypt>=4.1.0
+flask-limiter>=3.5.0

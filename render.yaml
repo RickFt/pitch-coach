@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: project-x-dashboard
+    env: docker
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: project-x-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: WHISPER_BACKEND
+        value: openai
+      - key: SOCKETIO_ASYNC_MODE
+        value: gevent
+      - key: FLASK_SECRET_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PROJECTX_API_TOKEN
+        sync: false

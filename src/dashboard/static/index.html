@@ -1,0 +1,3488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project X — Pipeline Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+*,:before,:after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f4ef;
+  --surface:#ffffff;
+  --surface2:#f4efe7;
+  --surface3:#ebe4d7;
+  --text:#1f2a2e;
+  --muted:#455d63;
+  --border:#d6cebe;
+  --accent:#dd5a2f;
+  --accent-2:#0f7b85;
+  --good:#1b8f5f;
+  --bad:#ca3f3f;
+  --warn:#ca7f20;
+  --ink:#0d1b1e;
+  --green:var(--good);
+  --red:var(--bad);
+  --yellow:var(--warn);
+  --orange:#bd6f1f;
+  --blue:#2a6f93;
+  --accent2:var(--accent-2);
+  --radius:14px;
+  --shadow:0 10px 30px rgba(40,34,23,.08);
+}
+html,body{
+  height:100%;
+  color:var(--text);
+  font-family:"Space Grotesk",Segoe UI,sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  background:
+    radial-gradient(1200px 640px at -10% -10%,#fde8ce 0%,transparent 55%),
+    radial-gradient(900px 540px at 110% 0%,#d4eff5 0%,transparent 52%),
+    linear-gradient(180deg,#faf7f2 0%,#f4efe7 100%);
+  background-attachment:fixed;
+}
+a{color:var(--accent-2);text-decoration:none}
+#app{display:grid;grid-template-rows:78px 1fr;height:100vh}
+header{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:0 20px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(247,244,239,.86);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(214,206,190,.8);
+}
+.logo{
+  font-family:"Fraunces",serif;
+  font-size:28px;
+  line-height:1;
+  font-weight:700;
+  letter-spacing:.3px;
+  color:var(--ink)
+}
+.subtitle{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+header nav{margin-left:auto;display:flex;gap:6px;overflow:auto;padding:2px}
+header nav button{
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.3px;
+  transition:all .18s ease;
+  font-family:inherit;
+}
+header nav button:hover{background:var(--surface2);color:var(--text)}
+header nav button.active{background:var(--ink);color:#fff}
+.hchips{display:flex;gap:8px;margin-left:8px;flex-wrap:wrap}
+.hchip{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid}
+.hchip.blue{border-color:#8cbfc6;color:#16636d;background:#edf8fa}
+.hchip.green{border-color:#9fd4ba;color:var(--good);background:#eef9f3}
+.hchip.orange{border-color:#e6bf86;color:var(--warn);background:#fff7e8}
+main{overflow:hidden;display:grid;position:relative}
+.view{display:none;height:100%;overflow-y:auto;padding:22px;animation:riseIn .42s ease}
+.view.active{display:block}
+.toolbar,.logs-toolbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+  flex-wrap:wrap;
+  background:rgba(255,255,255,.65);
+  border:1px solid var(--border);
+  padding:10px;
+  border-radius:12px;
+}
+.toolbar input,.toolbar select,.logs-toolbar input,.logs-toolbar select{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:var(--text);
+  padding:8px 12px;
+  font-size:13px;
+  min-height:38px;
+  font-family:inherit;
+  transition:border-color .18s,box-shadow .18s;
+}
+.toolbar input:focus,.toolbar select:focus,.logs-toolbar input:focus,.logs-toolbar select:focus{outline:none;border-color:#a5c8ce;box-shadow:0 0 0 3px rgba(15,123,133,.14)}
+.toolbar input,.logs-toolbar input{flex:1;min-width:220px}
+.count-badge{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px}
+.pager-btn{
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:8px 14px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:12px;
+  font-family:inherit;
+  font-weight:700;
+}
+.pager-btn:disabled{opacity:.42;cursor:not-allowed}
+.pager-info{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.card{
+  background:linear-gradient(180deg,#fff 0%,#fcf9f3 100%);
+  border:1px solid var(--border);
+  border-left:4px solid #d1c8b7;
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.card:hover{transform:translateY(-4px);border-color:#b8ad9b;box-shadow:0 18px 40px rgba(40,34,23,.14)}
+.card.gate-go{border-left-color:var(--good)!important}
+.card.gate-nogo{border-left-color:var(--bad)!important}
+.card-main{padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-title{font-family:"Fraunces",serif;font-size:19px;line-height:1.25;font-weight:600;color:var(--ink)}
+.card-channel{font-size:12px;color:var(--muted);margin-top:2px}
+.scores-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.score-bubble{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px solid;background:rgba(255,255,255,.65);font-size:18px;font-weight:800}
+.score-bubble .slabel{font-size:9px;font-weight:700;opacity:.7;letter-spacing:.5px;text-transform:uppercase}
+.score-pill{border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;background:var(--surface2);display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--border)}
+.score-pill .sv{font-size:16px;font-weight:800;line-height:1}
+.score-pill .sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.badge-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-left:auto}
+.card-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.25px;text-transform:uppercase}
+.badge-ok{background:#eaf7f0;color:var(--good)}
+.badge-err{background:#fdeeee;color:var(--bad)}
+.badge-coqui{background:#fff0ea;color:var(--accent)}
+.badge-piper{background:#e9f8f9;color:var(--accent-2)}
+.badge-video{background:#e9f3fa;color:#2a6f93}
+.badge-video-anim{background:#ecf8ef;color:var(--good)}
+.badge-fallback{background:#fff5e7;color:var(--warn)}
+.badge-vertical{background:#fff2eb;color:#b55b3a}
+.badge-run{background:#f0ece5;color:#4a4540;border:1px solid #ddd4c4}
+.badge-go{background:#eaf7f0;color:var(--good);border:1px solid #b9e0c9}
+.badge-nogo{background:#fdeeee;color:var(--bad);border:1px solid #f4c2c2}
+.score-bars,.yc-mini{display:flex;flex-direction:column;gap:6px}
+.score-row,.yc-row{display:flex;align-items:center;gap:8px;font-size:11px}
+.score-row .lbl{width:72px;color:var(--muted);text-align:right;flex-shrink:0}
+.yc-row .lbl{width:80px;color:var(--muted);text-align:right;flex-shrink:0;font-size:10px}
+.bar-track{flex:1;height:7px;background:#e3dbcd;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width .6s ease}
+.score-row .val{width:28px;color:var(--text);font-weight:700}
+.feedback-preview{border-top:1px dashed #d8d0c1;padding:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.fp-item{font-size:12px;line-height:1.5;color:var(--muted);padding-left:14px;position:relative;display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fp-item:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:#ccbfa8}
+.fp-item.crit:before{background:var(--bad)}
+.timeline-line{display:flex;border-radius:6px;overflow:hidden;height:8px;background:#dfd5c5}
+.timeline-seg{height:100%}
+.card-footer{border-top:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px}
+.audio-btn{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .18s}
+.audio-btn.play{background:var(--accent-2);color:#fff}
+.audio-btn.play:hover{filter:brightness(.92)}
+.audio-btn.stop{background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.audio-progress{flex:1;height:5px;background:#d7cdbc;border-radius:4px;overflow:hidden;cursor:pointer}
+.audio-progress-fill{height:100%;background:var(--accent-2);border-radius:4px;width:0;transition:width .25s linear}
+.audio-time,.audio-label{font-size:11px;color:var(--muted)}
+.audio-time{min-width:34px;text-align:right}
+#overlay{display:none;position:fixed;inset:0;background:rgba(28,22,16,.42);z-index:200;backdrop-filter:blur(6px)}
+#overlay.open{display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px}
+#modal{background:var(--surface);border:1px solid #d9d0c0;border-radius:18px;width:100%;max-width:1020px;position:relative;margin:auto;box-shadow:0 26px 60px rgba(34,27,18,.2)}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--surface2);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:10;font-family:inherit}
+.modal-close:hover{color:var(--text);background:var(--surface3)}
+.modal-hero{padding:22px 22px 0}
+.modal-title{font-family:"Fraunces",serif;font-size:28px;font-weight:600;padding-right:40px;margin-bottom:8px;line-height:1.2}
+.modal-meta{font-size:12px;color:var(--muted);margin-bottom:14px}
+.modal-meta a{color:var(--accent-2)}
+.modal-score-row{display:flex;gap:14px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.modal-score-big{font-size:52px;font-weight:800;line-height:1}
+.modal-score-sub{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.modal-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 22px;overflow-x:auto}
+.modal-tabs button{background:none;border:none;color:var(--muted);padding:11px 16px;cursor:pointer;font-size:13px;font-weight:700;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .18s;font-family:inherit}
+.modal-tabs button.active{color:var(--ink);border-bottom-color:var(--accent)}
+.modal-body{padding:22px;display:none}
+.modal-body.active{display:block;animation:fadeIn .25s ease}
+.charts-grid,.videos-grid,.stats-charts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chart-box,.schart,.yc-avg-wrap,.kpi,.pres-card,.pres-checks,.pres-table-wrap,.coach-panel{
+  background:linear-gradient(180deg,#fff 0%,#fcf9f3 100%);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.chart-box,.schart,.yc-avg-wrap,.pres-checks,.pres-table-wrap,.coach-panel{padding:16px}
+.chart-box h4,.schart h3,.yc-avg-wrap h3,.pres-title,.video-box h4,.feedback-block h4,.coach-panel h3,.table-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.55px}
+.chart-box h4,.schart h3,.yc-avg-wrap h3{margin-bottom:14px}
+.chart-box canvas,.schart canvas{max-height:240px}
+.yc-scorecard{display:flex;flex-direction:column;gap:8px}
+.yc-dim{display:flex;align-items:center;gap:10px}
+.yc-dim-label{width:160px;font-size:12px;color:var(--muted);text-align:right;flex-shrink:0}
+.yc-dim-bar{flex:1;height:8px;background:#e3dbcd;border-radius:999px;overflow:hidden}
+.yc-dim-fill{height:100%;border-radius:999px;transition:width .6s ease}
+.yc-dim-val{width:34px;font-size:13px;font-weight:700}
+.yc-dim-ev{font-size:11px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yc-sub-hero{display:flex;align-items:center;gap:16px;padding:14px 18px;background:linear-gradient(120deg,#f6f0e5 0%,#edf6f7 100%);border:1px solid var(--border);border-radius:10px;margin-bottom:20px}
+.yc-sub-hero .yv{font-size:40px;font-weight:800;line-height:1}
+.yc-sub-hero .yi{font-size:12px;color:var(--muted);line-height:1.6}
+.timeline-wrap{margin:14px 0}
+.timeline-bar-lg{display:flex;border-radius:7px;overflow:hidden;height:30px;background:#ddd3c2}
+.timeline-seg-lg{height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;text-transform:uppercase;overflow:hidden;cursor:default;transition:opacity .16s;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.timeline-seg-lg:hover{opacity:.82}
+.timeline-times{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.timeline-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tleg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.tleg-dot{width:11px;height:11px;border-radius:2px;flex-shrink:0}
+.feedback-block{margin-bottom:18px}
+.feedback-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.feedback-list li{padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.6;border-left:3px solid}
+.feedback-list.critical li{background:#fdeeee;border-color:var(--bad)}
+.feedback-list.advice li{background:#eaf7f0;border-color:var(--good)}
+.feedback-list.highlights li{background:#e9f8f9;border-color:var(--accent-2)}
+.feedback-list.nexts li{background:#fff4e7;border-color:var(--warn)}
+.modal-audio-player{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;margin-bottom:20px}
+.modal-audio-player audio{flex:1;height:34px}
+.player-label{font-size:12px;color:var(--muted);flex-shrink:0;font-weight:700}
+.video-box video,.video-box audio{width:100%;border-radius:10px;background:#000}
+table.quality,#logs-table,.pres-table,#training-logs-table{width:100%;border-collapse:collapse}
+table.quality th,#logs-table th,.pres-table th{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;padding:8px 0;border-bottom:1px solid var(--border);text-align:left}
+table.quality td,#logs-table td,.pres-table td{padding:8px 0;border-bottom:1px solid #e9e1d2;font-size:13px}
+table.quality td:last-child{text-align:right;font-weight:700}
+.transcript-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;max-height:340px;overflow:auto;font-size:12px;line-height:1.8;color:var(--muted);white-space:pre-wrap}
+.stats-kpis,.pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.kpi{padding:18px}
+.kpi .kv{font-size:34px;font-weight:800;line-height:1.1}
+.kpi .kl{font-size:12px;color:var(--muted);margin-top:4px}
+#logs-table th{padding:10px 14px;background:#f4eee2;position:sticky;top:0;z-index:2}
+#logs-table td{padding:10px 14px}
+#logs-table tr:hover td{background:#f8f3ea}
+.log-ok{color:var(--good);font-weight:700}
+.log-err{color:var(--bad);font-weight:700}
+.log-skip{color:var(--warn);font-weight:700}
+.spinner{width:30px;height:30px;border:3px solid #e4dac8;border-top-color:var(--accent);border-radius:50%;animation:spin .85s linear infinite;margin:60px auto}
+.pres-value{font-size:28px;font-weight:800;line-height:1.1}
+.pres-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.pres-checks ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pres-checks li{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border)}
+.pres-checks .ok{color:var(--good)}
+.pres-checks .ko{color:var(--bad)}
+.pres-story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:18px}
+.pres-story-card{background:linear-gradient(160deg,#fff 0%,#f7f2e8 100%);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.pres-story-card h4{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.55px;margin-bottom:8px}
+.pres-story-card p{font-size:13px;color:var(--text);line-height:1.55}
+.pres-story-metric{font-size:24px;font-weight:800;line-height:1;color:var(--ink);margin:8px 0 2px}
+.pres-story-note{font-size:11px;color:var(--muted)}
+.pres-faq{display:grid;gap:10px}
+.analyze-wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.analyze-hero{font-family:"Fraunces",serif;font-size:32px;font-weight:700;color:var(--ink);line-height:1.2}
+.analyze-sub{font-size:14px;color:var(--muted);margin-top:4px}
+.analyze-tabs{display:flex;gap:6px}
+.analyze-tab{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s}
+.analyze-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.analyze-input-panel{display:none}
+.analyze-input-panel.active{display:flex;flex-direction:column;gap:12px}
+.drop-zone{border:2px dashed var(--border);border-radius:14px;padding:40px 20px;text-align:center;cursor:pointer;transition:all .22s;background:var(--surface)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent-2);background:#edf8fa}
+.drop-zone-icon{font-size:36px;margin-bottom:10px}
+.drop-zone-label{font-size:14px;font-weight:600;color:var(--text)}
+.drop-zone-hint{font-size:12px;color:var(--muted);margin-top:4px}
+.drop-zone-file{display:none}
+.drop-zone-filename{font-size:12px;color:var(--accent-2);font-weight:700;margin-top:8px}
+.analyze-url-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--text);font-family:inherit;transition:border-color .18s}
+.analyze-url-input:focus{outline:none;border-color:#a5c8ce;box-shadow:0 0 0 3px rgba(15,123,133,.14)}
+.analyze-textarea{width:100%;min-height:160px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--text);font-family:inherit;resize:vertical;transition:border-color .18s}
+.analyze-textarea:focus{outline:none;border-color:#a5c8ce;box-shadow:0 0 0 3px rgba(15,123,133,.14)}
+.analyze-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:13px 28px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;transition:filter .18s}
+.analyze-btn:hover:not(:disabled){filter:brightness(.92)}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed}
+.analyze-result{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;animation:riseIn .4s ease}
+.analyze-score-row{display:flex;align-items:center;gap:20px;margin-bottom:18px;flex-wrap:wrap}
+.analyze-score-big{font-size:64px;font-weight:800;line-height:1}
+.analyze-score-label{font-size:12px;color:var(--muted)}
+.analyze-dims{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.analyze-feedback-section{margin-bottom:14px}
+.analyze-feedback-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.55px;margin-bottom:8px}
+.analyze-transcript-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap;max-height:220px;overflow:auto;margin-top:12px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.faq-q{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px;text-transform:uppercase;letter-spacing:.45px}
+.faq-a{font-size:13px;color:var(--text);line-height:1.55}
+.faq-a b{color:var(--accent-2)}
+.coach-wrap{display:grid;grid-template-columns:340px 1fr;gap:14px}
+.coach-controls{display:flex;flex-direction:column;gap:10px}
+.coach-panel.session-sticky{position:sticky;top:10px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}
+.coach-controls select,.coach-controls button{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-family:inherit}
+.coach-controls button{cursor:pointer;font-weight:700;transition:transform .18s ease}
+.coach-controls button:not(:disabled):hover{transform:translateY(-1px)}
+.coach-controls button:disabled{opacity:.45;cursor:not-allowed}
+.coach-row{display:flex;gap:8px}
+.coach-log{display:flex;flex-direction:column;gap:10px;max-height:64vh;overflow:auto}
+.coach-bubble{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;line-height:1.55}
+.coach-bubble.user{border-left:4px solid var(--accent-2)}
+.coach-bubble.coach{border-left:4px solid var(--good)}
+.coach-kv{font-size:12px;color:var(--muted);margin-top:6px}
+.coach-next{margin-top:8px;color:var(--accent);font-weight:700}
+.coach-signal-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.coach-signal-chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.coach-signal-chip.warn{border-color:var(--orange);color:var(--orange)}
+.coach-live-badge{font-size:11px;font-weight:700;padding:5px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.coach-live-badge.live{border-color:#97cab0;color:var(--good);background:#eaf7f0}
+.tracking-panel{margin-top:8px;padding:10px;border:1px dashed var(--border);border-radius:10px;background:var(--surface)}
+.tracking-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.45px;margin-bottom:8px;font-weight:700}
+.tracking-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.tracking-row .lbl{width:64px;font-size:11px;color:var(--muted)}
+.tracking-row .bar{flex:1;height:8px;border-radius:999px;background:#e3dbcd;overflow:hidden}
+.tracking-row .fill{height:100%;border-radius:999px;background:var(--accent-2)}
+.tracking-row .val{width:42px;text-align:right;font-size:11px;color:var(--text);font-weight:700}
+.coach-feedback-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.coach-feedback-tab{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.coach-feedback-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.coach-feedback-panel{display:none}
+.coach-feedback-panel.active{display:block}
+.coach-feedback-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.coach-feedback-kpi{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px}
+.coach-feedback-kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.coach-feedback-kpi .val{font-size:18px;font-weight:800;color:var(--ink)}
+.coach-media-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tracking-history{max-height:120px;overflow:auto;border-top:1px solid var(--border);padding-top:6px;margin-top:6px;font-size:11px;color:var(--muted)}
+.pitch-progress-wrap{margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.pitch-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-bottom:6px}
+.pitch-progress-track{height:10px;background:#e3dbcd;border-radius:999px;overflow:hidden}
+.pitch-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .35s ease}
+.coach-avatar-wrap{margin-top:10px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#000}
+.coach-avatar-video{width:100%;display:block;max-height:190px;object-fit:cover;background:#000}
+.coach-avatar-kv{font-size:11px;color:var(--muted);padding:6px 8px;background:var(--surface2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sec-problem{background:#ca3f3f}.sec-ask{background:#ca7f20}.sec-intro{background:#3a6977}
+.sec-team{background:#2a6f93}.sec-solution{background:#1b8f5f}.sec-market{background:#6f4f68}
+.sec-closing{background:#ad4f63}.sec-traction{background:#0f7b85}.sec-other{background:#748286}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#f1ebdf}
+::-webkit-scrollbar-thumb{background:#c4b8a4;border-radius:99px}
+@media (max-width:980px){
+  .charts-grid,.videos-grid,.stats-charts,.coach-wrap,.coach-media-list{grid-template-columns:1fr}
+  .modal-title{font-size:24px}
+  .hchips{display:none}
+  .grid{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  #app{grid-template-rows:66px 1fr}
+  header{padding:0 12px;gap:10px}
+  .logo{font-size:22px}
+  .subtitle{display:none}
+  .view{padding:12px}
+  .toolbar,.logs-toolbar{padding:8px}
+  .card-title{font-size:17px}
+  .score-row .lbl,.yc-row .lbl,.yc-dim-label{width:88px;text-align:left}
+  .yc-dim{align-items:flex-start;flex-wrap:wrap}
+  .yc-dim-ev{max-width:100%}
+  .pres-checks ul{grid-template-columns:1fr}
+}
+
+/* -- Project X Global DA -- */
+:root {
+  --bg: #f7f4ef;
+  --surface: #fff;
+  --surface2: #f4efe7;
+  --line: rgba(214,206,190,.9);
+  --text: #132127;
+  --muted: #52686f;
+  --teal: #17353b;
+  --amber: #dd5a2f;
+  --max: 1240px;
+}
+body {
+  background:
+    radial-gradient(1200px 640px at -10% -10%, #fde8ce 0%, transparent 55%),
+    radial-gradient(900px 540px at 110% 0%, #d4eff5 0%, transparent 52%),
+    linear-gradient(180deg, #faf7f2 0%, #f4efe7 100%);
+  background-attachment: fixed;
+}
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  opacity: .05;
+  background-image: linear-gradient(rgba(31,42,46,.26) 1px, transparent 1px), linear-gradient(90deg, rgba(31,42,46,.26) 1px, transparent 1px);
+  background-size: 88px 88px;
+}
+/* -- Topbar -- */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  backdrop-filter: blur(14px);
+  background: rgba(247,244,239,.9);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 12px rgba(40,34,23,.04);
+}
+.topbar-inner, .footer-inner {
+  width: min(var(--max), calc(100% - 40px));
+  margin: 0 auto;
+}
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.brand-mark {
+  width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+  background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(244,239,231,.88));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), 0 4px 12px rgba(40,34,23,.08);
+  font-family: "Syne", sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .08em;
+  color: var(--teal);
+}
+.brand-copy strong { display: block; font-family: "Syne", sans-serif; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+.brand-copy span { display: block; font-size: 12px; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.nav a { font-size: 13px; color: var(--muted); text-decoration: none; font-family: "Space Grotesk", sans-serif; transition: color .2s; }
+.nav a:hover { color: var(--text); }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.lang-toggle { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.68); border: 1px solid var(--line); }
+.lang-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.lang-btn.active { background: var(--teal); color: #fff; }
+.button-row { display: flex; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px;
+  border: 1px solid var(--line); font-size: 13px; font-weight: 600;
+  font-family: "Space Grotesk", sans-serif;
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-secondary { background: rgba(255,255,255,.7); color: var(--text); }
+.btn-cta {
+  background: linear-gradient(135deg, #dd5a2f, #ef7d47);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 8px 24px rgba(221,90,47,.2);
+}
+/* -- Footer -- */
+.footer { padding: 18px 0 30px; color: var(--muted); position: relative; z-index: 10; }
+.footer-inner {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-top: 16px; border-top: 1px solid var(--line);
+  font-size: 12px; font-family: "Space Grotesk", sans-serif;
+}
+
+/* -- Pipeline grid uses full viewport minus topbar -- */
+#app { display: grid; grid-template-rows: auto 78px 1fr; height: 100vh; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <div class="brand-mark">PX</div>
+      <div class="brand-copy">
+        <strong>Project X</strong>
+        <span>Live coaching multimodal, local-first</span>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="/#voyage">Voyage</a>
+      <a href="/#commercial">Product</a>
+      <a href="/#signal">Signal</a>
+      <a href="/#loop">Boucle live</a>
+      <a href="/#stack">Stack</a>
+    </nav>
+    <div class="topbar-actions">
+      <div class="lang-toggle">
+        <button class="lang-btn active" type="button">EN</button>
+        <button class="lang-btn" type="button">FR</button>
+      </div>
+      <div class="button-row">
+        <a class="btn btn-secondary" href="/#stack">Architecture</a>
+        <a class="btn btn-cta" href="/dashboard">Open demo</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="app">
+<header>
+  <div><div class="logo">Project X</div><div class="subtitle">AI Pitch Coach • Research & Venture Intelligence</div></div>
+  <div class="hchips" id="header-chips"></div>
+  <nav>
+    <button data-view="presentation">Présentation</button>
+    <button class="active" data-view="samples">Samples</button>
+    <button data-view="coach">Coach Q&A</button>
+    <button data-view="training">Training</button>
+    <button data-view="logs">Logs</button>
+    <button data-view="stats">Stats</button>
+    <button data-view="analyze" style="background:var(--accent);color:#fff;border-radius:999px">? Analyser</button>
+  </nav>
+</header>
+<main>
+  <div class="view" id="view-presentation">
+    <div class="pres-grid" id="presentation-kpis"><div class="spinner"></div></div>
+    <div class="pres-checks" id="presentation-checks"><div class="spinner"></div></div>
+    <div class="pres-story-grid" id="presentation-proof"><div class="spinner"></div></div>
+    <div class="pres-checks" id="presentation-faq"><div class="spinner"></div></div>
+    <div class="pres-table-wrap">
+      <h3 style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Preuves qualité (SyncNet)</h3>
+      <table class="pres-table">
+        <thead><tr><th>Rapport</th><th>Run source</th><th>Confiance</th><th>Offset</th><th>Min dist</th></tr></thead>
+        <tbody id="presentation-quality-body"><tr><td colspan="5"><div class="spinner"></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="view active" id="view-samples">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Titre, ID, vertical, run…"/>
+      <select id="filter-run"><option value="">Tous les runs</option></select>
+      <select id="filter-engine"><option value="">Tous TTS</option></select>
+      <select id="filter-video-engine"><option value="">Tous vidéo</option></select>
+      <select id="filter-status"><option value="">Tous statuts</option></select>
+      <select id="filter-gate">
+        <option value="">GO / NO-GO (tous)</option>
+        <option value="go">GO ? seulement</option>
+        <option value="nogo">NO-GO ? seulement</option>
+        <option value="none">Sans verdict</option>
+      </select>
+      <select id="sort-by">
+        <option value="date-desc">Plus récent ?</option>
+        <option value="date-asc">Plus ancien ?</option>
+        <option value="score-desc">Score YC ?</option>
+        <option value="score-asc">Score YC ?</option>
+        <option value="substance-desc">Fond YC ?</option>
+        <option value="form-desc">Forme ?</option>
+      </select>
+      <span class="count-badge" id="count-badge"></span>
+    </div>
+    <div class="grid" id="samples-grid"><div class="spinner"></div></div>
+    <div class="pager" id="samples-pager" style="display:none">
+      <button class="pager-btn" id="page-prev">? Précédent</button>
+      <span class="pager-info" id="page-info"></span>
+      <button class="pager-btn" id="page-next">Suivant ?</button>
+    </div>
+  </div>
+  <div class="view" id="view-coach">
+    <div class="coach-wrap">
+      <div class="coach-panel session-sticky">
+        <h3>Session</h3>
+        <!-- Live webcam preview (kept near top for realtime use) -->
+        <div id="coach-webcam-wrap" style="display:none;margin-top:8px;margin-bottom:10px">
+          <video id="coach-webcam-video" autoplay muted playsinline style="width:100%;border-radius:10px;background:#000;max-height:200px;object-fit:cover"></video>
+          <div id="coach-nonverbal-live" style="font-size:11px;color:var(--muted);margin-top:4px;text-align:center">En attente de signal vidéo…</div>
+          <div id="coach-tracking-panel" class="tracking-panel" style="display:none">
+            <div class="tracking-title">Tracking Non-Verbal</div>
+            <div class="tracking-row"><span class="lbl">Regard</span><div class="bar"><div id="track-eye-fill" class="fill" style="width:0%"></div></div><span id="track-eye-val" class="val">0%</span></div>
+            <div class="tracking-row"><span class="lbl">Posture</span><div class="bar"><div id="track-posture-fill" class="fill" style="width:0%;background:var(--good)"></div></div><span id="track-posture-val" class="val">0%</span></div>
+            <div class="tracking-row"><span class="lbl">Gestes</span><div class="bar"><div id="track-gesture-fill" class="fill" style="width:0%;background:var(--warn)"></div></div><span id="track-gesture-val" class="val">0%</span></div>
+            <div id="coach-tracking-history" class="tracking-history" style="display:none"></div>
+          </div>
+        </div>
+        <div class="coach-controls">
+          <select id="coach-sample-select"><option value="">Sélectionner un test (sample)</option></select>
+          <select id="coach-session-mode">
+            <option value="standard">Mode session: Coach Q&A</option>
+            <option value="live_training">Mode session: Entrainement live</option>
+          </select>
+          <div class="coach-row">
+            <select id="coach-pitch-duration">
+              <option value="30">Pitch: 30 sec</option>
+              <option value="60">Pitch: 1 min</option>
+              <option value="90">Pitch: 1m30</option>
+              <option value="120" selected>Pitch: 2 min</option>
+              <option value="180">Pitch: 3 min</option>
+              <option value="300">Pitch: 5 min</option>
+              <option value="600">Pitch: 10 min</option>
+            </select>
+            <select id="coach-qa-round-target">
+              <option value="1">Q&A: 1 question</option>
+              <option value="2">Q&A: 2 questions</option>
+              <option value="3" selected>Q&A: 3 questions</option>
+              <option value="5">Q&A: 5 questions</option>
+              <option value="8">Q&A: 8 questions</option>
+            </select>
+          </div>
+          <select id="coach-voice-preset">
+            <option value="auto">Preset voix: Auto fr/en</option>
+            <option value="fr_focus">Preset voix: Francais prioritaire</option>
+            <option value="en_focus">Preset voix: English prioritaire</option>
+            <option value="mixed_smooth">Preset voix: Franglish fluide</option>
+          </select>
+          <select id="coach-voice-lang">
+            <option value="auto">Langue voix: Auto (fr/en)</option>
+            <option value="fr-FR">Langue voix: Francais</option>
+            <option value="en-US">Langue voix: English</option>
+          </select>
+          <select id="coach-voice-select"><option value="">Voix: Auto navigateur</option></select>
+          <div class="coach-row">
+            <button id="coach-start-btn" style="flex:1">? Préparer session</button>
+            <button id="coach-finalize-btn" disabled title="Clôturer la session et générer le rapport global" style="min-width:130px">? Clôturer</button>
+          </div>
+          <div class="coach-row">
+            <button id="coach-record-btn" disabled>??? Démarrer réponse</button>
+            <button id="coach-stop-btn" disabled>? Stop & analyser</button>
+          </div>
+          <div class="coach-row">
+            <button id="coach-voice-toggle-btn" title="Lecture vocale des questions du coach">?? Voix coach: ON</button>
+            <button id="coach-webcam-btn" title="Activer la webcam pour analyse non-verbale en temps réel" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;cursor:pointer;font-weight:600">?? Webcam: OFF</button>
+          </div>
+          <div class="coach-row">
+            <span id="coach-live-badge" class="coach-live-badge">Mode: Q&A</span>
+            <select id="coach-tracking-view" title="Visualisation tracking non-verbal">
+              <option value="off">Tracking: OFF</option>
+              <option value="compact" selected>Tracking: Compact</option>
+              <option value="detailed">Tracking: Détail</option>
+            </select>
+          </div>
+          <div id="coach-status" style="font-size:12px;color:var(--muted)">Aucune session active.</div>
+          <div id="coach-live-hint" style="font-size:11px;color:var(--muted)">Conseil franglish: preset "Franglish fluide" + Langue Auto.</div>
+          <div id="coach-pitch-progress" class="pitch-progress-wrap" style="display:none">
+            <div class="pitch-progress-head">
+              <span id="coach-pitch-progress-label">Pitch live</span>
+              <span id="coach-pitch-progress-time">0:00</span>
+            </div>
+            <div class="pitch-progress-track"><div id="coach-pitch-progress-fill" class="pitch-progress-fill"></div></div>
+          </div>
+        </div>
+        <div class="coach-avatar-wrap" id="coach-avatar-wrap" style="display:none">
+          <video id="coach-avatar-video" class="coach-avatar-video" autoplay muted loop playsinline></video>
+          <div id="coach-avatar-status" class="coach-avatar-kv">Avatar: neutral</div>
+        </div>
+      </div>
+      <div class="coach-panel">
+        <h3>Dialogue</h3>
+        <div id="coach-session-feedback" class="tracking-panel" style="display:none;margin-bottom:10px"></div>
+        <div class="coach-log" id="coach-log">
+          <div class="coach-bubble coach">Démarre une session, puis réponds à voix haute. Le coach analysera ta réponse et rebondira avec une question liée.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="view" id="view-training">
+    <div class="stats-kpis" id="training-kpis">
+      <div class="kpi"><div class="kv" id="training-status">Chargement…</div><div class="kl">Statut</div></div>
+      <div class="kpi"><div class="kv" id="training-pid">–</div><div class="kl">PID Process</div></div>
+      <div class="kpi"><div class="kv" id="training-generated">–</div><div class="kl">Samples générés</div></div>
+      <div class="kpi"><div class="kv" id="training-uptime">–</div><div class="kl">Uptime</div></div>
+      <div class="kpi"><div class="kv" id="training-memory">–</div><div class="kl">Memory</div></div>
+    </div>
+    <div class="logs-toolbar">
+      <button id="training-refresh-btn" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-family:inherit;cursor:pointer;font-weight:600">?? Rafraîchir</button>
+      <button id="training-start-btn" style="background:var(--accent);border:none;color:#fff;border-radius:8px;padding:10px 12px;font-family:inherit;cursor:pointer;font-weight:600">? Démarrer</button>
+      <button id="training-stop-btn" style="background:var(--red);border:none;color:#fff;border-radius:8px;padding:10px 12px;font-family:inherit;cursor:pointer;font-weight:600">? Arrêter</button>
+      <button id="training-manifests-btn" style="background:var(--accent-2);border:none;color:#fff;border-radius:8px;padding:10px 12px;font-family:inherit;cursor:pointer;font-weight:600">?? Générer manifests</button>
+      <button id="training-rescore-btn" style="background:#7c3aed;border:none;color:#fff;border-radius:8px;padding:10px 12px;font-family:inherit;cursor:pointer;font-weight:600">? Rescore All</button>
+    </div>
+    <div class="schart" style="margin-bottom:20px">
+      <h3>Derniers logs (50 dernières passes)</h3>
+      <table id="training-logs-table" style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead style="position:sticky;top:0;z-index:2">
+          <tr style="background:var(--surface2);text-transform:uppercase;letter-spacing:.4px;color:var(--muted)">
+            <th style="padding:10px 6px;border-bottom:1px solid var(--border);text-align:left">Pass</th>
+            <th style="padding:10px 6px;border-bottom:1px solid var(--border);text-align:left">Statut</th>
+            <th style="padding:10px 6px;border-bottom:1px solid var(--border);text-align:left">Raison</th>
+            <th style="padding:10px 6px;border-bottom:1px solid var(--border);text-align:left">Temps (s)</th>
+            <th style="padding:10px 6px;border-bottom:1px solid var(--border);text-align:left">Config</th>
+            <th style="padding:10px 6px;border-bottom:1px solid var(--border);text-align:left">Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="training-logs-body">
+          <tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted)">Aucun log</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="view" id="view-logs">
+    <div class="logs-toolbar">
+      <input type="search" id="log-search" placeholder="URL, sample_id, statut…"/>
+      <select id="log-filter-run"><option value="">Tous logs</option></select>
+      <select id="log-filter-status"><option value="">Tous statuts</option><option value="ok">ok</option><option value="error">error</option><option value="skipped">skipped</option></select>
+    </div>
+    <table id="logs-table">
+      <thead><tr><th>Statut</th><th>Sample ID</th><th>URL</th><th>Log file</th><th>Date</th></tr></thead>
+      <tbody id="logs-body"><tr><td colspan="5"><div class="spinner"></div></td></tr></tbody>
+    </table>
+  </div>
+  <div class="view" id="view-analyze">
+    <div class="analyze-wrap">
+      <div>
+        <div class="analyze-hero">Analyser un pitch</div>
+        <div class="analyze-sub">Upload une vidéo, colle un lien YouTube ou entre la transcription — obtenez un feedback YC instantané.</div>
+      </div>
+      <div class="analyze-tabs">
+        <button class="analyze-tab active" data-atab="file">?? Fichier vidéo/audio</button>
+        <button class="analyze-tab" data-atab="url">?? Lien YouTube</button>
+        <button class="analyze-tab" data-atab="text">?? Transcription</button>
+      </div>
+      <div class="analyze-input-panel active" id="analyze-panel-file">
+        <div class="drop-zone" id="analyze-drop-zone">
+          <div class="drop-zone-icon">??</div>
+          <div class="drop-zone-label">Glisse ta vidéo ici ou clique pour choisir</div>
+          <div class="drop-zone-hint">MP4, MOV, WebM, MP3, WAV · max 150 Mo</div>
+          <div class="drop-zone-filename" id="analyze-filename"></div>
+          <input type="file" class="drop-zone-file" id="analyze-file-input" accept="video/*,audio/*"/>
+        </div>
+      </div>
+      <div class="analyze-input-panel" id="analyze-panel-url">
+        <input id="analyze-url-input" class="analyze-url-input" type="url" placeholder="https://www.youtube.com/watch?v=…"/>
+        <div style="font-size:12px;color:var(--muted)">Nécessite yt-dlp installé sur le serveur (<code>pip install yt-dlp</code>).</div>
+      </div>
+      <div class="analyze-input-panel" id="analyze-panel-text">
+        <textarea id="analyze-text-input" class="analyze-textarea" placeholder="Colle ici la transcription du pitch (français ou anglais)…"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="analyze-btn" id="analyze-btn" disabled>? Analyser le pitch</button>
+        <span id="analyze-status" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div id="analyze-result" style="display:none"></div>
+    </div>
+  </div>
+  <div class="view" id="view-stats">
+    <div class="stats-kpis" id="stats-kpis"><div class="spinner"></div></div>
+    <div class="stats-charts">
+      <div class="schart"><h3>Samples par run</h3><canvas id="chart-runs"></canvas></div>
+      <div class="schart"><h3>Moteurs TTS</h3><canvas id="chart-engines"></canvas></div>
+      <div class="schart"><h3>Moteurs vidéo</h3><canvas id="chart-video-engines"></canvas></div>
+    </div>
+    <div class="yc-avg-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <h3 style="margin:0">Score moyen par dimension YC</h3>
+        <div style="display:flex;gap:12px;font-size:13px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#6c63ff"></span>Global</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#00b48c"></span>Coach</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#e88c14"></span>Training</span>
+        </div>
+      </div>
+      <div id="yc-avg-bars"></div>
+    </div>
+    <div class="schart" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h3 style="margin:0">Corrélation score vs outcomes</h3>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="outcomes-filter-type" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)">
+            <option value="all">Tous types</option>
+            <option value="pilot_started">pilot_started</option>
+            <option value="pilot_success">pilot_success</option>
+            <option value="proposal">proposal</option>
+            <option value="interview">interview</option>
+            <option value="funding_pass">funding_pass</option>
+            <option value="rejection">rejection</option>
+          </select>
+          <input id="outcomes-filter-from" type="date" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" />
+          <input id="outcomes-filter-to" type="date" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" />
+          <input id="outcomes-filter-score-min" type="number" min="0" max="100" step="1" placeholder="score min" style="width:92px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" />
+          <input id="outcomes-filter-score-max" type="number" min="0" max="100" step="1" placeholder="score max" style="width:92px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" />
+          <select id="outcomes-sort" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)">
+            <option value="date_desc">Date ?</option>
+            <option value="date_asc">Date ?</option>
+            <option value="score_desc">Score ?</option>
+            <option value="score_asc">Score ?</option>
+            <option value="type_asc">Type A?Z</option>
+          </select>
+          <button id="outcomes-filter-clear" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-family:inherit;cursor:pointer;font-weight:600">Clear</button>
+          <button id="outcomes-export-btn" style="background:#0e88c0;border:none;color:#fff;border-radius:8px;padding:8px 10px;font-family:inherit;cursor:pointer;font-weight:700">? CSV</button>
+          <button id="outcomes-refresh-btn" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-family:inherit;cursor:pointer;font-weight:600">?? Refresh outcomes</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:8px;margin-top:12px;margin-bottom:8px">
+        <select id="outcome-sample-id" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)">
+          <option value="">sample_id…</option>
+        </select>
+        <select id="outcome-type" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)">
+          <option value="pilot_started">pilot_started</option>
+          <option value="pilot_success">pilot_success</option>
+          <option value="proposal">proposal</option>
+          <option value="interview">interview</option>
+          <option value="funding_pass">funding_pass</option>
+          <option value="rejection">rejection</option>
+        </select>
+        <input id="outcome-date" type="date" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" />
+        <input id="outcome-pilot" placeholder="pilot name (optionnel)" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)" />
+        <button id="outcome-add-btn" style="background:var(--accent);border:none;color:#fff;border-radius:8px;padding:8px 12px;font-family:inherit;cursor:pointer;font-weight:700">+ Outcome</button>
+      </div>
+      <div id="outcome-form-status" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+      <div class="stats-kpis" id="outcomes-kpis" style="margin-top:12px;margin-bottom:12px"></div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px">
+        <h4 style="margin:0 0 8px 0;font-size:13px;color:var(--muted)">Distribution score par outcome type</h4>
+        <canvas id="outcomes-chart" style="max-height:160px"></canvas>
+      </div>
+      <div style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:10px">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead style="position:sticky;top:0;background:var(--surface2)">
+            <tr style="text-transform:uppercase;letter-spacing:.4px;color:var(--muted)">
+              <th style="padding:8px 6px;border-bottom:1px solid var(--border);text-align:left">sample_id</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--border);text-align:left">Outcome</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--border);text-align:left">Pilot</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--border);text-align:left">Score</th>
+              <th style="padding:8px 6px;border-bottom:1px solid var(--border);text-align:left">Date</th>
+            </tr>
+          </thead>
+          <tbody id="outcomes-body">
+            <tr><td colspan="5" style="padding:16px;color:var(--muted);text-align:center">Aucune donnée outcomes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
+          <span>Page size</span>
+          <select id="outcomes-page-size" style="padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)">
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button id="outcomes-page-prev" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer">?</button>
+          <span id="outcomes-page-info" style="font-size:12px;color:var(--muted)">Page 1/1</span>
+          <button id="outcomes-page-next" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer">?</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<div id="overlay">
+  <div id="modal">
+    <button class="modal-close" id="modal-close">&#x2715;</button>
+    <div class="modal-hero" id="modal-hero"></div>
+    <div class="modal-tabs" id="modal-tabs"></div>
+    <div id="modal-panels"></div>
+  </div>
+</div>
+<audio id="global-audio" style="display:none"></audio>
+<script>
+const $ = id => document.getElementById(id);
+const qs = (sel, p = document) => p.querySelector(sel);
+const mkEl = s => { const d = document.createElement('div'); d.innerHTML = s; return d.firstElementChild; };
+
+const scoreColor = v => v == null ? '#64748b' : v >= 75 ? '#10b981' : v >= 50 ? '#f59e0b' : '#ef4444';
+const ycColor    = v => v == null ? '#64748b' : v >= 70 ? '#10b981' : v >= 40 ? '#f97316' : '#ef4444';
+const fmtDur  = s => { if (!s) return '--'; const m = Math.floor(s/60), ss = Math.round(s%60); return m+':'+ss.toString().padStart(2,'0'); };
+const fmtTime = s => { if (!s) return '--'; const m = Math.floor(s/60), ss = Math.round(s%60); return m+'m'+ss+'s'; };
+const mediaUrl = p => {
+  if (!p) return '';
+  const raw = String(p);
+  if (raw.startsWith('s3://')) {
+    return '/media_cloud?uri=' + encodeURIComponent(raw);
+  }
+  return '/media/' + raw.replace(/^data[\\/]/,'').replace(/\\/g,'/');
+};
+const hasSpokenCoachAudio = engine => !!engine && !['tone_fallback','none','n/a'].includes(engine);
+const gateStatus = gate => { if (!gate || gate.pass_next_stage == null) return 'none'; return gate.pass_next_stage ? 'go' : 'nogo'; };
+const getReadinessGate = s => (s.auto_labeling||{}).readiness_gate || s.readiness_gate || {};
+const humanizeFeedbackText = text => {
+  if (!text) return '';
+  return String(text)
+    .replace(/[Ll]['’]ask n['’]est pas précis/g, "La levée n'est pas assez précise")
+    .replace(/['"]Why Now(?:\s*\(pourquoi maintenant\))?['"](?:\s*\(pourquoi maintenant\))?/g, '"Why Now" (pourquoi maintenant)')
+    .replace(/\bWhy Now\b(?!\s*\(pourquoi maintenant\))/g, 'Why Now (pourquoi maintenant)')
+    .replace(/\bFounder-market fit\b/g, 'adéquation fondateur-marché')
+    .replace(/\bfounder-market fit\b/g, 'adéquation fondateur-marché')
+    .replace(/\bMoM\b/g, 'mensuelle')
+    .replace(/\bdu runway\b/g, 'de la trésorerie disponible')
+    .replace(/\brunway\b/g, 'trésorerie disponible')
+    .replace(/\bYC\b/g, 'Y Combinator')
+    .replace(/L'expertise de l'équipe n'est pas reliée au problème\. Expliquez pourquoi VOUS êtes les mieux placés pour résoudre ce problème \(adéquation fondateur-marché\)\./g, "L'expertise de l'équipe n'est pas clairement reliée au problème. Expliquez en quoi vos expériences et votre accès terrain vous donnent un avantage concret pour résoudre ce problème.")
+    .replace(/Focus sur 1-2 métriques nord étoiles plutôt que 10 métriques disparates\./g, 'Concentre-toi sur une ou deux métriques nord-étoile plutôt que dix chiffres dispersés.')
+    .replace(/"Why Now(?:\s*\(pourquoi maintenant\))?"(?:\s*\(pourquoi maintenant\))?/g, '"Why Now" (pourquoi maintenant)')
+    .replace(/Why Now \(pourquoi maintenant\) \(pourquoi maintenant\)/g, 'Why Now (pourquoi maintenant)');
+};
+
+const LCOLORS = {problem:'#ef4444',ask:'#f97316',intro:'#6c63ff',team:'#0ea5e9',solution:'#10b981',market:'#8b5cf6',closing:'#ec4899',traction:'#14b8a6'};
+const YC_LABELS = {problem:'Problème',solution:'Solution',market:'Marché',traction:'Traction',business_model:'Biz model',team:'Équipe',ask:'Ask',unique_insight:'Insight'};
+
+const engBadge = e => {
+  if (!e || e === 'n/a') return '';
+  const c = e.includes('coqui') ? 'badge-coqui' : e.includes('piper') ? 'badge-piper' : e === 'none' ? 'badge-run' : 'badge-fallback';
+  return `<span class="badge ${c}">${e}</span>`;
+};
+const videoEngBadge = e => {
+  if (!e || e === 'n/a') return '';
+  const c = e.includes('animated') ? 'badge-video-anim' : e.includes('ffmpeg') ? 'badge-video' : 'badge-run';
+  return `<span class="badge ${c}">${e}</span>`;
+};
+const stBadge = s => `<span class="badge ${s === 'ok' ? 'badge-ok' : s === 'error' ? 'badge-err' : s === 'analyse' ? 'badge-video' : 'badge-fallback'}">${s || '--'}</span>`;
+const gateBadge = gate => {
+  if (!gate || gate.pass_next_stage == null) return '';
+  const pass = gate.pass_next_stage;
+  const conf = gate.confidence != null ? Math.round(gate.confidence) : '?';
+  const tip = pass ? `Analyse concluante (${conf}%) — prêt` : `Non concluante (${conf}%) — ${(gate.blockers||[]).join(' · ')}`;
+  return `<span class="badge ${pass ? 'badge-go' : 'badge-nogo'}" title="${tip}">${pass ? 'GO ?' : 'NO-GO ?'}</span>`;
+};
+
+let allSamples = [], allLogs = [], statsData = null, healthData = null;
+let presentationData = null, integrationData = null, dataQualityData = null;
+let outcomesData = null;
+let outcomesFilteredRows = [];
+let radarChart = null, barChart = null, runsChart = null, engChart = null, videoEngChart = null, outcomesChart = null;
+let coachFeedbackTimelineChart = null, coachFeedbackDimsChart = null, coachFeedbackNonverbalChart = null;
+let coachFeedbackFormChart = null, coachFeedbackCongruenceChart = null;
+let outcomesPage = 1;
+let outcomesPageSize = 25;
+let curAudioId = null, samplesPage = 1;
+const SAMPLES_PER_PAGE = 20;
+const GA = $('global-audio');
+
+function getOutcomesFilterState() {
+  return {
+    type: $('outcomes-filter-type')?.value || 'all',
+    from: $('outcomes-filter-from')?.value || '',
+    to: $('outcomes-filter-to')?.value || '',
+    scoreMin: $('outcomes-filter-score-min')?.value || '',
+    scoreMax: $('outcomes-filter-score-max')?.value || '',
+    sort: $('outcomes-sort')?.value || 'date_desc',
+    pageSize: $('outcomes-page-size')?.value || String(outcomesPageSize || 25),
+  };
+}
+
+function saveOutcomesFilterState() {
+  try {
+    localStorage.setItem('projectx.outcomes.filters', JSON.stringify(getOutcomesFilterState()));
+  } catch (_) {}
+}
+
+function loadOutcomesFilterState() {
+  try {
+    const raw = localStorage.getItem('projectx.outcomes.filters');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if ($('outcomes-filter-type') && s.type) $('outcomes-filter-type').value = s.type;
+    if ($('outcomes-filter-from')) $('outcomes-filter-from').value = s.from || '';
+    if ($('outcomes-filter-to')) $('outcomes-filter-to').value = s.to || '';
+    if ($('outcomes-filter-score-min')) $('outcomes-filter-score-min').value = s.scoreMin || '';
+    if ($('outcomes-filter-score-max')) $('outcomes-filter-score-max').value = s.scoreMax || '';
+    if ($('outcomes-sort') && s.sort) $('outcomes-sort').value = s.sort;
+    if ($('outcomes-page-size') && s.pageSize) $('outcomes-page-size').value = String(s.pageSize);
+    outcomesPageSize = parseInt($('outcomes-page-size')?.value || '25', 10) || 25;
+  } catch (_) {}
+}
+const coachState = {
+  sessionId: null,
+  sampleId: '',
+  sessionMode: 'standard',
+  recordMimeType: 'audio/webm',
+  stream: null,
+  recorder: null,
+  chunks: [],
+  isRecording: false,
+  voiceEnabled: true,
+  voiceName: '',
+  voiceLangMode: 'auto',
+  voicePreset: 'auto',
+  voiceRate: 1.0,
+  voicePitch: 1.0,
+  lastUserSpeechProfile: null,
+  currentUtterance: null,
+  // WebRTC webcam state
+  webcamEnabled: false,
+  webcamStream: null,
+  webcamFrameTimer: null,
+  webcamCanvas: null,
+  lastChunkAt: 0,
+  liveSpeechQueue: [],
+  liveSpeechBusy: false,
+  liveSpeechChunkIndex: 0,
+  avatarCatalog: null,
+  avatarExpression: 'neutral',
+  avatarCurrentSrc: '',
+  trackingView: 'compact',
+  trackingHistory: [],
+  liveFlowPhase: 'qa',
+  pitchDurationSec: 120,
+  qaRoundTarget: 3,
+  qATurnCount: 0,
+  autoFinalizing: false,
+  hasFinalSummary: false,
+  pitchStartedAtMs: 0,
+  pitchCountdownTimer: null,
+};
+
+function updateLiveModeBadge(mode) {
+  const badge = $('coach-live-badge');
+  if (!badge) return;
+  const m = String(mode || 'standard');
+  if (m === 'live_training') {
+    badge.textContent = 'Mode: LIVE training';
+    badge.classList.add('live');
+  } else {
+    badge.textContent = 'Mode: Q&A';
+    badge.classList.remove('live');
+  }
+}
+
+function updateLivePhaseUi() {
+  const mode = coachState.sessionMode;
+  const phase = coachState.liveFlowPhase || 'qa';
+  const startBtn = $('coach-start-btn');
+  const recBtn = $('coach-record-btn');
+  const stopBtn = $('coach-stop-btn');
+  const finalizeBtn = $('coach-finalize-btn');
+  const hint = $('coach-live-hint');
+  if (!recBtn || !hint) return;
+
+  if (mode !== 'live_training') {
+    if (startBtn) startBtn.textContent = '? Préparer session Q&A';
+    recBtn.textContent = '??? Démarrer réponse';
+    if (stopBtn) stopBtn.textContent = '? Stop & analyser';
+    if (finalizeBtn) finalizeBtn.textContent = '? Clôturer';
+    hint.textContent = 'Conseil franglish: preset "Franglish fluide" + Langue Auto.';
+    updatePitchProgressUI(0, Number(coachState.pitchDurationSec || 120), false);
+    return;
+  }
+
+  if (phase === 'pitch_live') {
+    if (startBtn) startBtn.textContent = '? Démarrer session live';
+    recBtn.textContent = '?? Reprendre pitch';
+    if (stopBtn) stopBtn.textContent = '? Stop pitch & analyser';
+    if (finalizeBtn) finalizeBtn.textContent = '? Clôturer';
+    hint.textContent = `Phase 1: pitch live (${Math.round((coachState.pitchDurationSec||120)/60)} min max), analyse en direct active.`;
+  } else {
+    if (startBtn) startBtn.textContent = '? Nouvelle session live';
+    recBtn.textContent = '??? Démarrer réponse Q&A';
+    if (stopBtn) stopBtn.textContent = '? Stop réponse & analyser';
+    if (finalizeBtn) finalizeBtn.textContent = '? Clôturer rapport';
+    hint.textContent = `Phase 2: session Q&A en conditions réelles (${coachState.qATurnCount}/${coachState.qaRoundTarget}).`;
+  }
+}
+
+function updatePitchProgressUI(elapsedSec, totalSec, visible=true) {
+  const wrap = $('coach-pitch-progress');
+  const fill = $('coach-pitch-progress-fill');
+  const time = $('coach-pitch-progress-time');
+  const label = $('coach-pitch-progress-label');
+  if (!wrap || !fill || !time || !label) return;
+  if (!visible) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  const total = Math.max(1, Number(totalSec || 1));
+  const elapsed = Math.max(0, Number(elapsedSec || 0));
+  const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+  fill.style.width = `${pct.toFixed(1)}%`;
+  label.textContent = `Pitch live ${Math.round(pct)}%`;
+  time.textContent = `${_fmtSec(elapsed)} / ${_fmtSec(total)}`;
+}
+
+function _fmtSec(v) {
+  const s = Math.max(0, Math.floor(Number(v || 0)));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+function stopPitchCountdown() {
+  if (coachState.pitchCountdownTimer) {
+    clearInterval(coachState.pitchCountdownTimer);
+    coachState.pitchCountdownTimer = null;
+  }
+}
+
+async function finalizeCoachSession() {
+  if (!coachState.sessionId) {
+    setCoachStatus('Aucune session active à finaliser.', true);
+    return;
+  }
+  if (coachState.isRecording) {
+    setCoachStatus('Stoppe d’abord le tour en cours pour lancer l’analyse avant de clôturer.', true);
+    return;
+  }
+  try {
+    const res = await fetch(`/api/coach/sessions/${coachState.sessionId}/finalize`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) {
+      setCoachStatus(data.error || 'Finalisation impossible.', true);
+      return;
+    }
+    let loopPayload = {};
+    let sessionPayload = null;
+    try {
+      const loopRes = await fetch(`/api/coach/sessions/${coachState.sessionId}/improvement_loop`);
+      if (loopRes.ok) {
+        const loopData = await loopRes.json();
+        loopPayload = loopData.plan || {};
+      }
+    } catch (_) {}
+    try {
+      const sessionRes = await fetch(`/api/coach/sessions/${coachState.sessionId}`);
+      if (sessionRes.ok) {
+        sessionPayload = await sessionRes.json();
+      }
+    } catch (_) {}
+    coachState.hasFinalSummary = true;
+    coachState.autoFinalizing = false;
+    $('coach-record-btn').disabled = true;
+    $('coach-stop-btn').disabled = true;
+    renderCoachFeedbackPanel({ summary: data.summary || {}, loop: loopPayload, session: sessionPayload || {} });
+    setCoachStatus(`Session finalisée. Rapport: ${data.summary_path || 'ok'}`);
+  } catch (err) {
+    coachState.autoFinalizing = false;
+    setCoachStatus(`Erreur finalisation: ${err.message || err}`, true);
+  }
+}
+
+function startPitchCountdown() {
+  stopPitchCountdown();
+  if (!(coachState.sessionMode === 'live_training' && coachState.liveFlowPhase === 'pitch_live')) return;
+  coachState.pitchStartedAtMs = Date.now();
+  updatePitchProgressUI(0, Number(coachState.pitchDurationSec || 120), true);
+  coachState.pitchCountdownTimer = setInterval(() => {
+    if (!coachState.isRecording) {
+      stopPitchCountdown();
+      return;
+    }
+    const elapsed = Math.floor((Date.now() - coachState.pitchStartedAtMs) / 1000);
+    const remaining = Math.max(0, Number(coachState.pitchDurationSec || 120) - elapsed);
+    updatePitchProgressUI(elapsed, Number(coachState.pitchDurationSec || 120), true);
+    setCoachStatus(`Pitch live en cours... temps restant ${_fmtSec(remaining)} · ASR+tracking actifs.`);
+    if (remaining <= 0 && coachState.recorder && coachState.isRecording) {
+      stopCoachRecording();
+    }
+  }, 1000);
+}
+
+function resetCoachFeedbackCharts() {
+  if (coachFeedbackTimelineChart) {
+    coachFeedbackTimelineChart.destroy();
+    coachFeedbackTimelineChart = null;
+  }
+  if (coachFeedbackDimsChart) {
+    coachFeedbackDimsChart.destroy();
+    coachFeedbackDimsChart = null;
+  }
+  if (coachFeedbackNonverbalChart) {
+    coachFeedbackNonverbalChart.destroy();
+    coachFeedbackNonverbalChart = null;
+  }
+  if (coachFeedbackFormChart) {
+    coachFeedbackFormChart.destroy();
+    coachFeedbackFormChart = null;
+  }
+  if (coachFeedbackCongruenceChart) {
+    coachFeedbackCongruenceChart.destroy();
+    coachFeedbackCongruenceChart = null;
+  }
+}
+
+function switchCoachFeedbackTab(tabId) {
+  document.querySelectorAll('#coach-session-feedback .coach-feedback-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+  document.querySelectorAll('#coach-session-feedback .coach-feedback-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.dataset.panel === tabId);
+  });
+}
+
+function renderCoachFeedbackCharts(summary, sessionData) {
+  resetCoachFeedbackCharts();
+  if (!summary) return;
+
+  const timeline = Array.isArray(summary.substance_timeline) ? summary.substance_timeline.map(v => Number(v || 0)) : [];
+  const progression = summary.progression || {};
+  const nonverbal = summary.nonverbal || {};
+
+  const timelineCanvas = document.getElementById('coach-feedback-chart-timeline');
+  if (timelineCanvas && timeline.length) {
+    coachFeedbackTimelineChart = new Chart(timelineCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: timeline.map((_, i) => `Tour ${i + 1}`),
+        datasets: [{
+          label: 'Score fond',
+          data: timeline,
+          borderColor: '#0e88c0',
+          backgroundColor: 'rgba(14,136,192,.18)',
+          tension: 0.28,
+          borderWidth: 2,
+          pointRadius: 3,
+          fill: true,
+        }],
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: '#ddd5c5' }, ticks: { color: '#455d63' } },
+          x: { grid: { display: false }, ticks: { color: '#455d63' } },
+        },
+      },
+    });
+  }
+
+  const dimCanvas = document.getElementById('coach-feedback-chart-dims');
+  const dimEntries = Object.entries(progression).map(([k, v]) => [k, Number((v || {}).latest || 0)]).sort((a, b) => a[1] - b[1]);
+  if (dimCanvas && dimEntries.length) {
+    coachFeedbackDimsChart = new Chart(dimCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: dimEntries.map(x => x[0]),
+        datasets: [{
+          label: 'Dimension (latest)',
+          data: dimEntries.map(x => x[1]),
+          backgroundColor: dimEntries.map(x => x[1] >= 65 ? '#1b8f5f' : (x[1] >= 45 ? '#c49010' : '#ca3f3f')),
+          borderRadius: 6,
+          borderWidth: 0,
+        }],
+      },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { min: 0, max: 100, grid: { color: '#ddd5c5' }, ticks: { color: '#455d63' } },
+          y: { grid: { display: false }, ticks: { color: '#1f2a2e', font: { size: 11 } } },
+        },
+      },
+    });
+  }
+
+  const nvCanvas = document.getElementById('coach-feedback-chart-nv');
+  const nvData = [
+    Number(((nonverbal.eye_contact || {}).avg ?? 0) || 0),
+    Number(((nonverbal.posture || {}).avg ?? 0) || 0),
+    Number(((nonverbal.gesture || {}).avg ?? 0) || 0),
+  ];
+  if (nvCanvas) {
+    coachFeedbackNonverbalChart = new Chart(nvCanvas.getContext('2d'), {
+      type: 'radar',
+      data: {
+        labels: ['Regard', 'Posture', 'Gestes'],
+        datasets: [{
+          label: 'Non-verbal',
+          data: nvData,
+          borderColor: '#00a17d',
+          backgroundColor: 'rgba(0,161,125,.16)',
+          pointBackgroundColor: '#00a17d',
+          borderWidth: 2,
+        }],
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0,
+            max: 100,
+            ticks: { stepSize: 25, color: '#455d63', backdropColor: '#fff' },
+            grid: { color: '#ddd5c5' },
+            pointLabels: { color: '#1f2a2e', font: { size: 11 } },
+          },
+        },
+      },
+    });
+  }
+
+  const formCanvas = document.getElementById('coach-feedback-chart-form-radar');
+  if (formCanvas) {
+    const stats = summary.transcript_stats || {};
+    const filler = Number(stats.filler_ratio_pct || 0);
+    const avgWords = Number(stats.avg_words_per_turn || 0);
+    const eye = Number(((nonverbal.eye_contact || {}).avg ?? 0) || 0);
+    const posture = Number(((nonverbal.posture || {}).avg ?? 0) || 0);
+    const gesture = Number(((nonverbal.gesture || {}).avg ?? 0) || 0);
+    const clarity = Math.max(0, Math.min(100, Math.round(92 - filler * 2.1)));
+    const rythme = Math.max(0, Math.min(100, Math.round(100 - Math.abs(75 - avgWords) * 1.2)));
+    const energie = Math.max(0, Math.min(100, Math.round(gesture)));
+    const structure = Math.max(0, Math.min(100, Math.round(55 + Number(summary.avg_dimension_delta || 0) * 4.2)));
+    const confidence = Math.max(0, Math.min(100, Math.round((eye + posture) / 2)));
+    coachFeedbackFormChart = new Chart(formCanvas.getContext('2d'), {
+      type: 'radar',
+      data: {
+        labels: ['Clarté', 'Rythme', 'Énergie', 'Structure', 'Confiance'],
+        datasets: [{
+          label: 'Forme',
+          data: [clarity, rythme, energie, structure, confidence],
+          borderColor: '#6c63ff',
+          backgroundColor: 'rgba(108,99,255,.18)',
+          pointBackgroundColor: '#6c63ff',
+          borderWidth: 2,
+        }],
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0,
+            max: 100,
+            ticks: { stepSize: 25, color: '#455d63', backdropColor: '#fff' },
+            grid: { color: '#ddd5c5' },
+            pointLabels: { color: '#1f2a2e', font: { size: 11 } },
+          },
+        },
+      },
+    });
+  }
+
+  const congruenceCanvas = document.getElementById('coach-feedback-chart-congruence');
+  if (congruenceCanvas) {
+    const textScore = Math.max(0, Math.min(100, Math.round(Number(summary.latest_substance_score || 0))));
+    const audioScore = Math.max(0, Math.min(100, Math.round(100 - Number((summary.transcript_stats || {}).filler_ratio_pct || 0) * 2.2)));
+    const videoScore = Math.max(0, Math.min(100, Math.round((
+      Number(((nonverbal.eye_contact || {}).avg ?? 0) || 0) +
+      Number(((nonverbal.posture || {}).avg ?? 0) || 0) +
+      Number(((nonverbal.gesture || {}).avg ?? 0) || 0)
+    ) / 3)));
+    const mean = (textScore + audioScore + videoScore) / 3;
+    const spread = Math.sqrt(((textScore - mean) ** 2 + (audioScore - mean) ** 2 + (videoScore - mean) ** 2) / 3);
+    const congruence = Math.max(0, Math.min(100, Math.round(100 - spread)));
+
+    coachFeedbackCongruenceChart = new Chart(congruenceCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Texte', 'Audio', 'Vidéo', 'Congruence'],
+        datasets: [{
+          data: [textScore, audioScore, videoScore, congruence],
+          backgroundColor: ['rgba(108,99,255,.7)', 'rgba(0,180,140,.7)', 'rgba(220,80,80,.7)', 'rgba(210,160,40,.7)'],
+          borderRadius: 6,
+          borderWidth: 0,
+        }],
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: '#ddd5c5' }, ticks: { color: '#455d63' } },
+          x: { grid: { display: false }, ticks: { color: '#455d63' } },
+        },
+      },
+    });
+  }
+}
+
+function renderCoachFeedbackPanel(payload) {
+  const host = $('coach-session-feedback');
+  if (!host) return;
+  if (!payload) {
+    host.style.display = 'none';
+    host.innerHTML = '';
+    resetCoachFeedbackCharts();
+    return;
+  }
+  const s = payload.summary || {};
+  const loop = payload.loop || {};
+  const sessionData = payload.session || {};
+  const nonverbal = s.nonverbal || {};
+  const checks = ((s.nonverbal_thresholds || {}).checks) || {};
+  const progression = s.progression || {};
+  const dimRows = Object.entries(progression)
+    .map(([k, v]) => ({ key: k, baseline: Number((v || {}).baseline || 0), latest: Number((v || {}).latest || 0), delta: Number((v || {}).delta || 0), trend: String((v || {}).trend || 'stable') }))
+    .sort((a, b) => a.latest - b.latest);
+  const weakDims = Object.entries(progression)
+    .sort((a, b) => Number((a[1] || {}).latest || 0) - Number((b[1] || {}).latest || 0))
+    .slice(0, 3)
+    .map(([k, v]) => `${k} ${Math.round(Number((v || {}).latest || 0))}`)
+    .join(' | ');
+  const written = s.written_feedback || {};
+  const transcriptStats = s.transcript_stats || {};
+  const examVerdict = (s.exam_verdict || loop.exam_verdict || {});
+
+  const nvAvg = (k) => {
+    const v = (((nonverbal || {})[k] || {}).avg);
+    return v == null ? '--' : `${Math.round(Number(v))}`;
+  };
+  const nvPass = (k) => {
+    const c = checks[k] || {};
+    return c.pass ? '?' : '??';
+  };
+  const nextStep = String(loop.next_step || s.next_step || '').trim();
+  const trendColor = String(s.global_trend || 'stable') === 'improved' ? 'var(--good)' : (String(s.global_trend || 'stable') === 'regressed' ? 'var(--bad)' : 'var(--warn)');
+  const verdictLabelRaw = String(examVerdict.label || '').trim();
+  const verdictMap = {
+    investor_ready: 'Investor-ready',
+    practice_ready: 'Practice-ready',
+    not_ready: 'Not ready',
+  };
+  const verdictLabel = verdictMap[verdictLabelRaw] || (verdictLabelRaw || 'n/a');
+  const verdictColor = verdictLabelRaw === 'investor_ready' ? 'var(--good)' : (verdictLabelRaw === 'practice_ready' ? 'var(--warn)' : 'var(--bad)');
+  const verdictScore = Number(examVerdict.readiness_score || examVerdict.rubric_weighted_score || 0);
+  const failedGates = Array.isArray(examVerdict.failed_gates) ? examVerdict.failed_gates : [];
+  const verdictRationale = Array.isArray(examVerdict.rationale) ? examVerdict.rationale : [];
+  const claimConsistencyGate = ((examVerdict.gates || {}).claim_consistency) || {};
+  const claimIssues = Array.isArray(claimConsistencyGate.issues) ? claimConsistencyGate.issues : [];
+  const claimIssueText = claimIssues.map(i => {
+    const metric = String(i.metric || 'metric');
+    const minVal = Number(i.min_value || 0);
+    const maxVal = Number(i.max_value || 0);
+    return `${metric}: ${Math.round(minVal)} -> ${Math.round(maxVal)}`;
+  }).join(' · ');
+  const detailsRows = dimRows.map(r => `<tr><td>${r.key}</td><td>${Math.round(r.baseline)}</td><td>${Math.round(r.latest)}</td><td style="color:${r.delta >= 0 ? 'var(--good)' : 'var(--bad)'}">${r.delta > 0 ? '+' : ''}${Math.round(r.delta)}</td><td>${r.trend}</td></tr>`).join('');
+  const turns = Array.isArray(sessionData.turns) ? sessionData.turns : [];
+  const transcriptText = turns.map((t, idx) => `Tour ${idx + 1} (${String(t.turn_kind || 'qa')}):\n${String(t.transcript || '').trim() || '(vide)'}`).join('\n\n');
+  const mediaRows = turns.filter(t => t.audio_path || t.video_path).slice(-6).map((t, idx) => `
+    <div class="video-box">
+      <h4>Tour ${idx + 1} · ${String(t.turn_kind || 'qa')}</h4>
+      ${t.audio_path ? `<audio controls src="${mediaUrl(String(t.audio_path))}"></audio>` : '<p style="color:var(--muted)">Audio non disponible</p>'}
+      ${t.video_path ? `<video controls preload="metadata" src="${mediaUrl(String(t.video_path))}" style="margin-top:8px"></video>` : ''}
+    </div>`).join('');
+
+  host.style.display = 'block';
+  host.innerHTML = `
+    <div class="tracking-title">Feedback Session (fond + forme + webcam)</div>
+    <div class="coach-feedback-tabs">
+      <button class="coach-feedback-tab active" data-tab="scorecard">YC Scorecard</button>
+      <button class="coach-feedback-tab" data-tab="scores">Scores & Forme</button>
+      <button class="coach-feedback-tab" data-tab="feedback">Feedback Coach</button>
+      <button class="coach-feedback-tab" data-tab="media">Médias</button>
+      <button class="coach-feedback-tab" data-tab="transcript">Transcription</button>
+      <button class="coach-feedback-tab" data-tab="raw">JSON brut</button>
+    </div>
+    <div class="coach-feedback-panel active" data-panel="scorecard">
+      <div class="coach-feedback-kpis">
+        <div class="coach-feedback-kpi"><div class="lbl">Rubric score</div><div class="val">${Math.round(Number(s.rubric_weighted_score || 0))}/100</div></div>
+        <div class="coach-feedback-kpi"><div class="lbl">Exam verdict</div><div class="val" style="color:${verdictColor}">${verdictLabel}</div></div>
+        <div class="coach-feedback-kpi"><div class="lbl">Tendance</div><div class="val" style="color:${trendColor}">${s.global_trend || 'stable'}</div></div>
+        <div class="coach-feedback-kpi"><div class="lbl">Tours</div><div class="val">${Number(s.turn_count || 0)}</div></div>
+        <div class="coach-feedback-kpi"><div class="lbl">Q&A</div><div class="val">${Number(s.qa_turn_count || 0)}</div></div>
+      </div>
+      <div style="font-size:12px;color:${verdictColor};margin-bottom:6px">Readiness score: ${Math.round(verdictScore)}/100</div>
+      ${failedGates.length ? `<div style="font-size:12px;color:var(--bad);margin-bottom:6px"><b>Gates en echec:</b> ${failedGates.join(' · ')}</div>` : '<div style="font-size:12px;color:var(--good);margin-bottom:6px">Tous les gates critiques sont validés.</div>'}
+      ${claimIssues.length ? `<div style="font-size:12px;color:var(--bad);margin-bottom:6px"><b>Claims contradictoires:</b> ${claimIssueText}</div>` : ''}
+      ${verdictRationale.length ? `<div style="font-size:12px;color:var(--text);margin-bottom:6px">${verdictRationale.map(x=>`• ${x}`).join('<br>')}</div>` : ''}
+      <div style="font-size:12px;color:var(--text);margin-bottom:6px">Webcam: ${nvPass('eye_contact')} regard ${nvAvg('eye_contact')} · ${nvPass('posture')} posture ${nvAvg('posture')} · ${nvPass('gesture')} gestes ${nvAvg('gesture')}</div>
+      <div style="font-size:12px;color:var(--text);margin-bottom:6px">Faiblesses actuelles: ${weakDims || 'n/a'}</div>
+      ${nextStep ? `<div style="font-size:12px;color:var(--accent)"><b>Conseil clé:</b> ${nextStep}</div>` : ''}
+      <div class="chart-box" style="margin-top:12px"><h4>Dimensions YC (latest)</h4><canvas id="coach-feedback-chart-dims"></canvas></div>
+    </div>
+    <div class="coach-feedback-panel" data-panel="scores">
+      <div class="charts-grid">
+        <div class="chart-box"><h4>Scores de forme (radar)</h4><canvas id="coach-feedback-chart-form-radar"></canvas></div>
+        <div class="chart-box"><h4>Congruence fond / forme / vidéo</h4><canvas id="coach-feedback-chart-congruence"></canvas></div>
+      </div>
+      <div class="chart-box" style="margin-top:12px"><h4>Évolution score fond</h4><canvas id="coach-feedback-chart-timeline"></canvas></div>
+    </div>
+    <div class="coach-feedback-panel" data-panel="feedback">
+      <div class="analyze-feedback-section"><div class="analyze-feedback-title">Transcript stats</div>
+        <table class="quality"><thead><tr><th>Indicateur</th><th>Valeur</th></tr></thead><tbody>
+          <tr><td>Total words</td><td>${Number(transcriptStats.total_words || 0)}</td></tr>
+          <tr><td>Avg words/turn</td><td>${Number(transcriptStats.avg_words_per_turn || 0).toFixed(1)}</td></tr>
+          <tr><td>Lexical diversity</td><td>${Number(transcriptStats.lexical_diversity_pct || 0).toFixed(1)}%</td></tr>
+          <tr><td>Filler ratio</td><td>${Number(transcriptStats.filler_ratio_pct || 0).toFixed(1)}%</td></tr>
+        </tbody></table>
+      </div>
+      <div class="analyze-feedback-section"><div class="analyze-feedback-title">Progression par dimension</div>
+        <table class="quality"><thead><tr><th>Dimension</th><th>Baseline</th><th>Latest</th><th>Delta</th><th>Trend</th></tr></thead><tbody>${detailsRows || '<tr><td colspan="5">n/a</td></tr>'}</tbody></table>
+      </div>
+      <div class="analyze-feedback-section"><div class="analyze-feedback-title">Synthèse coach</div>
+        <div class="faq-item"><div class="faq-a"><b>Strengths:</b> ${(written.strengths || []).join(' · ') || 'n/a'}</div></div>
+        <div class="faq-item" style="margin-top:8px"><div class="faq-a"><b>Attention points:</b> ${(written.attention_points || []).join(' · ') || 'n/a'}</div></div>
+        <div class="faq-item" style="margin-top:8px"><div class="faq-a"><b>Next focus:</b> ${(written.next_focus || []).join(' · ') || 'n/a'}</div></div>
+        <div class="chart-box" style="margin-top:12px"><h4>Radar non-verbal</h4><canvas id="coach-feedback-chart-nv"></canvas></div>
+      </div>
+    </div>
+    <div class="coach-feedback-panel" data-panel="media">
+      <div class="coach-media-list">
+        ${mediaRows || '<div class="video-box"><h4>Médias session</h4><p style="color:var(--muted)">Aucun média de tour disponible.</p></div>'}
+      </div>
+    </div>
+    <div class="coach-feedback-panel" data-panel="transcript">
+      <div class="transcript-box">${transcriptText || 'Transcription non disponible.'}</div>
+    </div>
+    <div class="coach-feedback-panel" data-panel="raw">
+      <div class="transcript-box" style="font-family:monospace;font-size:11px">${JSON.stringify({summary: s, loop}, null, 2)}</div>
+    </div>
+  `;
+
+  host.querySelectorAll('.coach-feedback-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchCoachFeedbackTab(btn.dataset.tab || 'scorecard'));
+  });
+  switchCoachFeedbackTab('scorecard');
+  renderCoachFeedbackCharts(s, sessionData);
+}
+
+async function refreshCoachFeedbackPanel() {
+  if (!coachState.sessionId) return;
+  try {
+    const [sumRes, loopRes, sessionRes] = await Promise.all([
+      fetch(`/api/coach/sessions/${coachState.sessionId}/summary`),
+      fetch(`/api/coach/sessions/${coachState.sessionId}/improvement_loop`),
+      fetch(`/api/coach/sessions/${coachState.sessionId}`),
+    ]);
+    const summary = sumRes.ok ? await sumRes.json() : null;
+    const loopResp = loopRes.ok ? await loopRes.json() : null;
+    const loop = loopResp && loopResp.plan ? loopResp.plan : (loopResp || {});
+    const session = sessionRes.ok ? await sessionRes.json() : null;
+    renderCoachFeedbackPanel({ summary, loop, session });
+  } catch (_) {
+    // best effort
+  }
+}
+
+function setTrackingPanelVisibility(mode) {
+  coachState.trackingView = String(mode || 'off');
+  const panel = $('coach-tracking-panel');
+  const history = $('coach-tracking-history');
+  if (!panel || !history) return;
+  if (coachState.trackingView === 'off') {
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  history.style.display = coachState.trackingView === 'detailed' ? 'block' : 'none';
+}
+
+function _setTrackMetric(fillId, valId, value) {
+  const pct = Math.max(0, Math.min(100, Math.round(Number(value || 0) * 100)));
+  const fill = $(fillId);
+  const val = $(valId);
+  if (fill) fill.style.width = `${pct}%`;
+  if (val) val.textContent = `${pct}%`;
+}
+
+function updateTrackingVisualization(nv) {
+  if (!nv || coachState.trackingView === 'off') return;
+  const eye = Number(nv.eye_contact || 0);
+  const posture = Number(nv.posture || 0);
+  const gesture = Number(nv.gesture || 0);
+  _setTrackMetric('track-eye-fill', 'track-eye-val', eye);
+  _setTrackMetric('track-posture-fill', 'track-posture-val', posture);
+  _setTrackMetric('track-gesture-fill', 'track-gesture-val', gesture);
+
+  coachState.trackingHistory.push({ ts: Date.now(), eye, posture, gesture });
+  coachState.trackingHistory = coachState.trackingHistory.slice(-30);
+
+  if (coachState.trackingView === 'detailed') {
+    const host = $('coach-tracking-history');
+    if (host) {
+      host.innerHTML = coachState.trackingHistory.slice(-8).map(item => {
+        const t = new Date(item.ts).toLocaleTimeString();
+        return `${t} · regard ${Math.round(item.eye*100)}% · posture ${Math.round(item.posture*100)}% · gestes ${Math.round(item.gesture*100)}%`;
+      }).join('<br>');
+      host.scrollTop = host.scrollHeight;
+    }
+  }
+}
+
+function _guessSpeechProfile(text) {
+  const t = String(text || '').toLowerCase();
+  const frHits = (t.match(/\b(le|la|les|des|de|du|et|pour|avec|nous|est|que)\b/g) || []).length;
+  const enHits = (t.match(/\b(the|and|to|for|with|we|is|are|that|this|our)\b/g) || []).length;
+  const hasFrench = frHits > 0;
+  const hasEnglish = enHits > 0;
+  return {
+    lang: enHits > frHits ? 'en-US' : 'fr-FR',
+    mixed: hasFrench && hasEnglish,
+  };
+}
+
+function _voiceOptionLabel(v) {
+  const lang = String(v.lang || '').trim() || 'n/a';
+  return `${v.name} (${lang})`;
+}
+
+function populateCoachVoiceOptions() {
+  const sel = $('coach-voice-select');
+  if (!sel || !window.speechSynthesis) return;
+  const previous = sel.value;
+  const voices = (window.speechSynthesis.getVoices() || []).slice().sort((a, b) =>
+    _voiceOptionLabel(a).localeCompare(_voiceOptionLabel(b), undefined, { sensitivity: 'base' })
+  );
+  sel.innerHTML = '<option value="">Voix: Auto navigateur</option>';
+  voices.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v.name;
+    o.textContent = _voiceOptionLabel(v);
+    sel.appendChild(o);
+  });
+  if (previous && voices.some(v => v.name === previous)) {
+    sel.value = previous;
+  }
+}
+
+function _pickCoachVoice(spokenText, targetLang, profile) {
+  if (!window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+
+  if (coachState.voiceName) {
+    const selected = voices.find(v => v.name === coachState.voiceName);
+    if (selected) return selected;
+  }
+
+  const byLang = voices.filter(v => String(v.lang || '').toLowerCase().startsWith(targetLang.toLowerCase().slice(0, 2)));
+  if (profile.mixed) {
+    const multilingual = voices.find(v => /multilingual/i.test(String(v.name || '')));
+    if (multilingual) return multilingual;
+  }
+  if (byLang.length) {
+    const preferred = byLang.find(v => /neural|premium|enhanced/i.test(String(v.name || '')));
+    return preferred || byLang[0];
+  }
+  return voices[0] || null;
+}
+
+function applyCoachVoicePreset(preset) {
+  const p = String(preset || 'auto');
+  coachState.voicePreset = p;
+  coachState.voiceName = '';
+
+  if (p === 'fr_focus') {
+    coachState.voiceLangMode = 'fr-FR';
+    coachState.voiceRate = 0.98;
+    coachState.voicePitch = 0.98;
+  } else if (p === 'en_focus') {
+    coachState.voiceLangMode = 'en-US';
+    coachState.voiceRate = 1.0;
+    coachState.voicePitch = 1.0;
+  } else if (p === 'mixed_smooth') {
+    coachState.voiceLangMode = 'auto';
+    coachState.voiceRate = 0.94;
+    coachState.voicePitch = 1.0;
+  } else {
+    coachState.voiceLangMode = 'auto';
+    coachState.voiceRate = 1.0;
+    coachState.voicePitch = 1.0;
+  }
+
+  if ($('coach-voice-lang')) $('coach-voice-lang').value = coachState.voiceLangMode;
+  if ($('coach-voice-select')) $('coach-voice-select').value = '';
+}
+
+function stopCoachVoice() {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  coachState.currentUtterance = null;
+}
+
+function speakCoachQuestion(text, contextProfile=null) {
+  if (!coachState.voiceEnabled) return;
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const spoken = String(text || '').trim();
+  if (!spoken) return;
+
+  stopCoachVoice();
+  const profile = contextProfile || coachState.lastUserSpeechProfile || _guessSpeechProfile(spoken);
+  const targetLang = coachState.voiceLangMode === 'auto' ? profile.lang : coachState.voiceLangMode;
+  const utt = new SpeechSynthesisUtterance(spoken);
+  utt.lang = targetLang;
+  const selectedVoice = _pickCoachVoice(spoken, targetLang, profile);
+  if (selectedVoice) {
+    utt.voice = selectedVoice;
+    if (coachState.voiceLangMode === 'auto' && selectedVoice.lang) {
+      utt.lang = selectedVoice.lang;
+    }
+  }
+  utt.rate = coachState.voiceRate;
+  utt.pitch = coachState.voicePitch;
+  coachState.currentUtterance = utt;
+  window.speechSynthesis.speak(utt);
+}
+
+function setCoachVoiceEnabled(enabled) {
+  coachState.voiceEnabled = !!enabled;
+  const btn = $('coach-voice-toggle-btn');
+  if (!btn) return;
+  btn.textContent = coachState.voiceEnabled ? '?? Voix coach: ON' : '?? Voix coach: OFF';
+  if (!coachState.voiceEnabled) {
+    stopCoachVoice();
+  }
+}
+
+async function loadCoachAvatarCatalog() {
+  try {
+    const res = await fetch('/api/coach/avatar_clips');
+    if (!res.ok) return null;
+    const data = await res.json();
+    coachState.avatarCatalog = data;
+    return data;
+  } catch (_) {
+    return null;
+  }
+}
+
+function pickAvatarExpression(signals) {
+  const s = signals || {};
+  const filler = Number(s.filler_ratio_pct || 0);
+  const hes = Number(s.hesitation_repeats || 0);
+  const weak = Number(s.weak_marker_count || 0);
+  const reason = String(s.interrupt_reason || '');
+  if (reason.includes('weak_conviction') || weak >= 2) return 'frowning';
+  if (reason.includes('hesitation') || hes >= 2) return 'questioning';
+  if (s.rhetorical_question) return 'questioning';
+  if (s.jury_interrupt || filler >= 8) return 'frowning';
+  if (filler <= 2 && weak === 0 && hes === 0) return 'approving';
+  return 'nodding';
+}
+
+function pickAvatarClip(expression) {
+  const cat = coachState.avatarCatalog || {};
+  const clips = cat.clips || {};
+  const byExpr = clips[expression] || [];
+  if (byExpr.length) return byExpr[0];
+  const neutral = clips.neutral || [];
+  if (neutral.length) return neutral[0];
+  return cat.base_video || '';
+}
+
+function setCoachAvatarExpression(expression, reason='') {
+  const wrap = $('coach-avatar-wrap');
+  const video = $('coach-avatar-video');
+  const status = $('coach-avatar-status');
+  if (!wrap || !video || !status) return;
+  const expr = String(expression || 'neutral');
+  const clip = pickAvatarClip(expr);
+  if (!clip) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  const src = mediaUrl(clip);
+  if (src && src !== coachState.avatarCurrentSrc) {
+    coachState.avatarCurrentSrc = src;
+    video.src = src;
+    video.play().catch(() => {});
+  }
+  coachState.avatarExpression = expr;
+  status.textContent = `Avatar: ${expr}${reason ? ' · ' + reason : ''}`;
+}
+
+function updateCoachAvatarFromSignals(signals) {
+  const expr = pickAvatarExpression(signals || {});
+  const reason = (signals && signals.interrupt_reason) ? String(signals.interrupt_reason) : '';
+  setCoachAvatarExpression(expr, reason);
+}
+
+function resetLiveSpeechQueue() {
+  coachState.liveSpeechQueue = [];
+  coachState.liveSpeechBusy = false;
+  coachState.liveSpeechChunkIndex = 0;
+}
+
+async function playAudioUrlOnce(url) {
+  return new Promise(resolve => {
+    try {
+      const a = new Audio(url);
+      a.onended = () => resolve();
+      a.onerror = () => resolve();
+      a.play().catch(() => resolve());
+    } catch (_) {
+      resolve();
+    }
+  });
+}
+
+async function speakCoachChunkAsync(text, profile) {
+  if (!coachState.voiceEnabled) return;
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const spoken = String(text || '').trim();
+  if (!spoken) return;
+
+  await new Promise(resolve => {
+    const p = profile || coachState.lastUserSpeechProfile || _guessSpeechProfile(spoken);
+    const targetLang = coachState.voiceLangMode === 'auto' ? p.lang : coachState.voiceLangMode;
+    const utt = new SpeechSynthesisUtterance(spoken);
+    utt.lang = targetLang;
+    const selectedVoice = _pickCoachVoice(spoken, targetLang, p);
+    if (selectedVoice) {
+      utt.voice = selectedVoice;
+      if (coachState.voiceLangMode === 'auto' && selectedVoice.lang) {
+        utt.lang = selectedVoice.lang;
+      }
+    }
+    utt.rate = coachState.voiceRate;
+    utt.pitch = coachState.voicePitch;
+    utt.onend = () => resolve();
+    utt.onerror = () => resolve();
+    window.speechSynthesis.speak(utt);
+  });
+}
+
+async function requestAndPlayTtsChunk(text, profile) {
+  const payload = {
+    text: String(text || '').trim(),
+    chunk_index: ++coachState.liveSpeechChunkIndex,
+  };
+  if (!payload.text) return;
+
+  try {
+    const res = await fetch(`/api/coach/sessions/${coachState.sessionId}/stream_tts_chunk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      await speakCoachChunkAsync(payload.text, profile);
+      return;
+    }
+    const data = await res.json();
+    if (data.engine === 'piper' && data.audio_path) {
+      await playAudioUrlOnce(mediaUrl(data.audio_path));
+      return;
+    }
+    await speakCoachChunkAsync(String(data.text || payload.text), profile);
+  } catch (_) {
+    await speakCoachChunkAsync(payload.text, profile);
+  }
+}
+
+function enqueueLiveSpeechChunk(text, profile) {
+  const chunkText = String(text || '').trim();
+  if (!chunkText) return;
+  coachState.liveSpeechQueue.push({ text: chunkText, profile: profile || null });
+  if (!coachState.liveSpeechBusy) {
+    consumeLiveSpeechQueue().catch(() => {});
+  }
+}
+
+async function consumeLiveSpeechQueue() {
+  if (coachState.liveSpeechBusy) return;
+  coachState.liveSpeechBusy = true;
+  try {
+    while (coachState.liveSpeechQueue.length) {
+      const item = coachState.liveSpeechQueue.shift();
+      await requestAndPlayTtsChunk(item.text, item.profile);
+    }
+  } finally {
+    coachState.liveSpeechBusy = false;
+  }
+}
+
+// -------------- WebRTC / Webcam live capture ------------------------------
+async function startCoachWebcam() {
+  if (coachState.webcamEnabled) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      audio: false,
+    });
+    coachState.webcamStream = stream;
+    coachState.webcamEnabled = true;
+    const video = $('coach-webcam-video');
+    video.srcObject = stream;
+    $('coach-webcam-wrap').style.display = 'block';
+    $('coach-webcam-btn').textContent = '?? Webcam: ON';
+    $('coach-webcam-btn').style.borderColor = 'var(--green)';
+    // Lazy-init offscreen canvas for frame capture
+    if (!coachState.webcamCanvas) {
+      coachState.webcamCanvas = document.createElement('canvas');
+      coachState.webcamCanvas.width = 320;
+      coachState.webcamCanvas.height = 240;
+    }
+    // Start periodic nonverbal analysis every 4s when session is active
+    const everyMs = coachState.sessionMode === 'live_training' ? 2500 : 4000;
+    coachState.webcamFrameTimer = setInterval(() => _captureWebcamFrame(), everyMs);
+    $('coach-nonverbal-live').textContent = '? Webcam active — analyse non-verbale activée';
+    setTrackingPanelVisibility($('coach-tracking-view')?.value || coachState.trackingView || 'compact');
+  } catch (err) {
+    console.warn('Webcam unavailable:', err.message);
+    $('coach-nonverbal-live').textContent = '? Webcam inaccessible: ' + err.message;
+    $('coach-webcam-wrap').style.display = 'block';
+  }
+}
+
+function stopCoachWebcam() {
+  if (!coachState.webcamEnabled) return;
+  if (coachState.webcamFrameTimer) {
+    clearInterval(coachState.webcamFrameTimer);
+    coachState.webcamFrameTimer = null;
+  }
+  if (coachState.webcamStream) {
+    coachState.webcamStream.getTracks().forEach(t => t.stop());
+    coachState.webcamStream = null;
+  }
+  const video = $('coach-webcam-video');
+  if (video) video.srcObject = null;
+  coachState.webcamEnabled = false;
+  $('coach-webcam-wrap').style.display = 'none';
+  $('coach-webcam-btn').textContent = '?? Webcam: OFF';
+  $('coach-webcam-btn').style.borderColor = '';
+  coachState.trackingHistory = [];
+}
+
+async function _captureWebcamFrame() {
+  if (!coachState.webcamEnabled || !coachState.sessionId) return;
+  const video = $('coach-webcam-video');
+  if (!video || video.readyState < 2) return;
+  try {
+    const canvas = coachState.webcamCanvas;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    // Convert to blob and POST to /api/coach/sessions/:id/nonverbal_frame
+    canvas.toBlob(async (blob) => {
+      if (!blob || !coachState.sessionId) return;
+      const fd = new FormData();
+      fd.append('frame', blob, 'frame.jpg');
+      try {
+        const r = await fetch(`/api/coach/sessions/${coachState.sessionId}/nonverbal_frame`, {
+          method: 'POST', body: fd,
+        });
+        if (r.ok) {
+          const d = await r.json();
+          const liveEl = $('coach-nonverbal-live');
+          if (liveEl && d.nonverbal) {
+            const nv = d.nonverbal;
+            const conf = nv.confidence != null ? ` · confiance ${(nv.confidence*100).toFixed(0)}%` : '';
+            const eye = nv.eye_contact != null ? ` · contact visuel ${(nv.eye_contact*100).toFixed(0)}%` : '';
+            const posture = nv.posture != null ? ` · posture ${(nv.posture*100).toFixed(0)}%` : '';
+            const gesture = nv.gesture != null ? ` · gestes ${(nv.gesture*100).toFixed(0)}%` : '';
+            liveEl.textContent = `?? Live${conf}${eye}${posture}${gesture}`;
+            updateTrackingVisualization(nv);
+          }
+        }
+      } catch(e) {} // best-effort
+    }, 'image/jpeg', 0.7);
+  } catch(e) {}
+}
+
+function toggleCoachWebcam() {
+  if (coachState.webcamEnabled) {
+    stopCoachWebcam();
+  } else {
+    startCoachWebcam();
+  }
+}
+
+async function loadAll() {
+  // Critical data first so the dashboard can render quickly.
+  [allSamples, allLogs, statsData, healthData] = await Promise.all([
+    fetch('/api/samples').then(r => r.json()),
+    fetch('/api/logs').then(r => r.json()),
+    fetch('/api/stats').then(r => r.json()),
+    fetch('/api/health').then(r => r.json()).catch(() => null),
+  ]);
+
+  // Defer non-critical panels to background fetches.
+  Promise.all([
+    fetch('/api/presentation').then(r => r.json()).catch(() => null),
+    fetch('/api/integrations/registry').then(r => r.json()).catch(() => null),
+    fetch('/api/training/data_quality').then(r => r.json()).catch(() => null),
+    fetch('/api/outcomes?limit=50').then(r => r.json()).catch(() => null),
+  ]).then(([pres, integ, quality, outcomes]) => {
+    presentationData = pres;
+    integrationData = integ;
+    dataQualityData = quality;
+    outcomesData = outcomes;
+    renderPresentation();
+  });
+
+  const dateInput = $('outcome-date');
+  if (dateInput && !dateInput.value) {
+    dateInput.value = new Date().toISOString().slice(0, 10);
+  }
+  loadOutcomesFilterState();
+  buildFilters(); renderSamples(); renderLogs(); renderStats(); renderChips(); renderPresentation(); renderCoachSampleOptions();
+  populateOutcomeSampleOptions();
+}
+
+function populateOutcomeSampleOptions() {
+  const sel = $('outcome-sample-id');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">sample_id…</option>';
+  allSamples
+    .slice()
+    .sort((a,b)=>(b._created_ts||0)-(a._created_ts||0))
+    .slice(0, 300)
+    .forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.sample_id;
+      o.textContent = `${s.sample_id} (${s.vertical || 'n/a'})`;
+      sel.appendChild(o);
+    });
+  if (prev) sel.value = prev;
+}
+
+function renderCoachSampleOptions() {
+  const sel = $('coach-sample-select');
+  if (!sel) return;
+  const previous = sel.value;
+  sel.innerHTML = '<option value="">Sélectionner un test (sample)</option>';
+  allSamples
+    .slice()
+    .sort((a,b)=>(b._created_ts||0)-(a._created_ts||0))
+    .forEach(s => {
+      const o = document.createElement('option');
+      const title = (s.source||{}).title || s.sample_id;
+      o.value = s.sample_id;
+      o.textContent = `${s.sample_id} — ${title.slice(0, 56)}`;
+      sel.appendChild(o);
+    });
+  if (previous) sel.value = previous;
+}
+
+function coachPushBubble(kind, html) {
+  const host = $('coach-log');
+  const b = document.createElement('div');
+  b.className = `coach-bubble ${kind}`;
+  b.innerHTML = html;
+  host.appendChild(b);
+  host.scrollTop = host.scrollHeight;
+}
+
+function setCoachStatus(msg, isError=false) {
+  const el = $('coach-status');
+  el.textContent = msg;
+  el.style.color = isError ? 'var(--red)' : 'var(--muted)';
+}
+
+async function startCoachSession() {
+  const sampleId = ($('coach-sample-select').value || '').trim();
+  const mode = ($('coach-session-mode').value || 'standard').trim();
+  coachState.pitchDurationSec = Math.max(30, Math.min(600, Number($('coach-pitch-duration')?.value || 120)));
+  coachState.qaRoundTarget = Math.max(1, Math.min(12, Number($('coach-qa-round-target')?.value || 3)));
+  coachState.qATurnCount = 0;
+  coachState.autoFinalizing = false;
+  coachState.hasFinalSummary = false;
+  coachState.voiceLangMode = ($('coach-voice-lang')?.value || 'auto').trim();
+  coachState.voiceName = ($('coach-voice-select')?.value || '').trim();
+  coachState.voicePreset = ($('coach-voice-preset')?.value || 'auto').trim();
+  if (!sampleId && mode !== 'live_training') {
+    setCoachStatus('Sélectionne un test avant de démarrer la session Q&A.', true);
+    return;
+  }
+
+  const res = await fetch('/api/coach/sessions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      sample_id: sampleId,
+      session_mode: mode,
+      pitch_duration_sec: coachState.pitchDurationSec,
+      qa_round_target: coachState.qaRoundTarget,
+      tts_voice_name: coachState.voiceName,
+      tts_lang_mode: coachState.voiceLangMode,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    setCoachStatus(data.error || 'Impossible de démarrer la session.', true);
+    return;
+  }
+
+  coachState.sessionId = data.session_id;
+  coachState.sampleId = sampleId;
+  coachState.sessionMode = mode;
+  coachState.liveFlowPhase = String(data.session_phase || (mode === 'live_training' ? 'pitch_live' : 'qa'));
+  if (data.pipeline) {
+    coachState.pitchDurationSec = Number(data.pipeline.pitch_duration_sec || coachState.pitchDurationSec);
+    coachState.qaRoundTarget = Number(data.pipeline.qa_round_target || coachState.qaRoundTarget);
+  }
+  updateLiveModeBadge(mode);
+  updateLivePhaseUi();
+  resetLiveSpeechQueue();
+  if (!coachState.avatarCatalog) {
+    await loadCoachAvatarCatalog();
+  }
+  setCoachAvatarExpression('neutral');
+  $('coach-record-btn').disabled = false;
+  $('coach-stop-btn').disabled = true;
+  $('coach-finalize-btn').disabled = true;
+  $('coach-log').innerHTML = '';
+  const firstQuestion = data.next_question || 'Présente ta réponse.';
+  if (mode === 'live_training' && coachState.liveFlowPhase === 'pitch_live') {
+    coachPushBubble('coach', `<b>Coach</b><div class="coach-next">Phase 1: Pitch live. Parle 60-120s, on analyse en direct puis on passe en Q&A.</div>`);
+  } else {
+    coachPushBubble('coach', `<b>Coach</b><div class="coach-next">${firstQuestion}</div>`);
+    speakCoachQuestion(firstQuestion);
+  }
+  const modeLabel = mode === 'live_training' ? 'LIVE' : 'Q&A';
+  setCoachStatus(`Session ${modeLabel} active (${data.session_id.slice(0,8)}...).`);
+  renderCoachFeedbackPanel(null);
+  if (mode === 'live_training' && !coachState.webcamEnabled) {
+    startCoachWebcam().catch(()=>{});
+  }
+  if (mode === 'live_training') {
+    setCoachStatus(`Session ${modeLabel} active (${data.session_id.slice(0,8)}...) — ouverture micro live...`);
+    try {
+      await startCoachRecording();
+    } catch (err) {
+      setCoachStatus(`Session live créée, mais le micro n'a pas démarré: ${err.message || err}`, true);
+    }
+    return;
+  }
+  setCoachStatus(`Session ${modeLabel} active (${data.session_id.slice(0,8)}...) — clique sur Démarrer réponse.`);
+}
+
+function pickSupportedAudioMimeType() {
+  if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return '';
+  }
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/ogg;codecs=opus',
+    'audio/mp4',
+  ];
+  for (const t of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(t)) return t;
+    } catch (_) {}
+  }
+  return '';
+}
+
+function audioExtensionFromMime(mimeType) {
+  const t = String(mimeType || '').toLowerCase();
+  if (t.includes('ogg')) return 'ogg';
+  if (t.includes('mp4') || t.includes('aac') || t.includes('m4a')) return 'm4a';
+  if (t.includes('wav')) return 'wav';
+  return 'webm';
+}
+
+async function startCoachRecording() {
+  if (!coachState.sessionId) {
+    setCoachStatus('Démarre d’abord une session coach.', true);
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const preferredMime = pickSupportedAudioMimeType();
+    let recorder = null;
+    try {
+      recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+    } catch (_) {
+      recorder = new MediaRecorder(stream);
+    }
+    coachState.recordMimeType = String(recorder.mimeType || preferredMime || 'audio/webm');
+    coachState.stream = stream;
+    coachState.recorder = recorder;
+    coachState.chunks = [];
+    coachState.isRecording = true;
+
+    recorder.ondataavailable = e => {
+      if (!e.data || e.data.size <= 0) return;
+      coachState.chunks.push(e.data);
+      if (coachState.sessionMode === 'live_training') {
+        submitCoachChunk(e.data).catch(() => {});
+      }
+    };
+
+    recorder.onstop = async () => {
+      try {
+        await submitCoachTurn();
+      } finally {
+        stopPitchCountdown();
+        if (coachState.stream) {
+          coachState.stream.getTracks().forEach(t => t.stop());
+        }
+        coachState.stream = null;
+        coachState.recorder = null;
+        coachState.isRecording = false;
+        $('coach-record-btn').disabled = false;
+        $('coach-stop-btn').disabled = true;
+      }
+    };
+
+    if (coachState.sessionMode === 'live_training') {
+      recorder.start(3000);
+    } else {
+      recorder.start();
+    }
+    stopCoachVoice();
+    $('coach-record-btn').disabled = true;
+    $('coach-stop-btn').disabled = false;
+    $('coach-finalize-btn').disabled = true;
+    if (coachState.sessionMode === 'live_training' && coachState.liveFlowPhase === 'pitch_live') {
+      startPitchCountdown();
+    }
+    setCoachStatus(coachState.sessionMode === 'live_training'
+      ? 'Enregistrement live en cours... streaming ASR actif (chunks 3s).'
+      : 'Enregistrement en cours... parle maintenant.');
+  } catch (err) {
+    setCoachStatus(`Micro non disponible: ${err.message || err}`, true);
+  }
+}
+
+function stopCoachRecording() {
+  if (!coachState.recorder || !coachState.isRecording) return;
+  stopPitchCountdown();
+  coachState.recorder.stop();
+  setCoachStatus(coachState.sessionMode === 'live_training' ? 'Finalisation du tour live...' : 'Analyse en cours...');
+}
+
+async function submitCoachChunk(chunkBlob) {
+  if (!coachState.sessionId) return;
+  if (!chunkBlob || chunkBlob.size <= 0) return;
+
+  const chunkMime = String(chunkBlob.type || coachState.recordMimeType || 'audio/webm');
+  const ext = audioExtensionFromMime(chunkMime);
+  const fd = new FormData();
+  fd.append('audio', chunkBlob, `chunk_${Date.now()}.${ext}`);
+  const res = await fetch(`/api/coach/sessions/${coachState.sessionId}/stream_chunk`, {
+    method: 'POST',
+    body: fd,
+  });
+  if (!res.ok) {
+    let errMsg = 'stream_chunk indisponible';
+    try {
+      const j = await res.json();
+      errMsg = j.error || errMsg;
+    } catch (_) {}
+    setCoachStatus(`Live ASR indisponible: ${errMsg}`, true);
+    return;
+  }
+
+  const data = await res.json();
+  const signals = data.live_signals || {};
+  const speechQuality = data.speech_quality || {};
+  const partial = String(data.transcript || '').trim();
+  const hint = partial ? `ASR: ${partial.slice(0, 90)}${partial.length > 90 ? '…' : ''}` : 'ASR: ...';
+  const sig = (signals.filler_ratio_pct != null) ? ` · fillers ${Number(signals.filler_ratio_pct).toFixed(1)}%` : '';
+  const art = (speechQuality.articulation_score != null) ? ` · articulation ${Math.round(Number(speechQuality.articulation_score))}` : '';
+  const speechAlert = Array.isArray(speechQuality.alerts) && speechQuality.alerts.length ? ` · ? ${speechQuality.alerts[0]}` : '';
+  const warn = signals.jury_interrupt ? ` · ? ${signals.interrupt_reason || 'interrupt'}` : '';
+  setCoachStatus(`${hint}${sig}${art}${warn}${speechAlert}`);
+  if (coachState.sessionMode === 'live_training') {
+    updateCoachAvatarFromSignals(signals);
+  }
+}
+
+async function streamCoachReplyQuestion(transcript, liveSignals, targetEl, fallbackQuestion) {
+  if (!coachState.sessionId) return fallbackQuestion;
+
+  const res = await fetch(`/api/coach/sessions/${coachState.sessionId}/stream_reply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ transcript, live_signals: liveSignals || {} }),
+  });
+  if (!res.ok || !res.body) {
+    throw new Error('Streaming jury indisponible');
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let assembled = '';
+  let finalText = '';
+  let liveBuffer = '';
+  const profile = coachState.lastUserSpeechProfile || _guessSpeechProfile(transcript || '');
+
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+
+    let nl = buffer.indexOf('\n');
+    while (nl >= 0) {
+      const rawLine = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (rawLine) {
+        try {
+          const evt = JSON.parse(rawLine);
+          if (evt.type === 'token') {
+            assembled += String(evt.text || '');
+            liveBuffer += String(evt.text || '');
+            if (targetEl) targetEl.textContent = assembled + '¦';
+
+            let parts = liveBuffer.split(/(?<=[.!?;:])\s+/);
+            if (parts.length > 1) {
+              const completed = parts.slice(0, -1);
+              liveBuffer = parts[parts.length - 1] || '';
+              completed.forEach(chunk => enqueueLiveSpeechChunk(chunk, profile));
+            } else if (liveBuffer.length > 110) {
+              const splitAt = liveBuffer.lastIndexOf(' ');
+              if (splitAt > 60) {
+                const chunk = liveBuffer.slice(0, splitAt).trim();
+                liveBuffer = liveBuffer.slice(splitAt + 1);
+                enqueueLiveSpeechChunk(chunk, profile);
+              }
+            }
+          } else if (evt.type === 'final') {
+            finalText = String(evt.text || '').trim();
+            if (targetEl) targetEl.textContent = finalText;
+          }
+        } catch (_) {}
+      }
+      nl = buffer.indexOf('\n');
+    }
+
+    if (done) break;
+  }
+
+  if (!finalText) {
+    finalText = (assembled || '').trim() || String(fallbackQuestion || '').trim();
+  }
+  if (!finalText) {
+    finalText = 'Peux-tu clarifier ton point principal en une phrase ?';
+  }
+  const tail = liveBuffer.trim();
+  if (tail) enqueueLiveSpeechChunk(tail, profile);
+  if (targetEl) targetEl.textContent = finalText;
+  return finalText;
+}
+
+async function submitCoachTurn() {
+  const mime = String(coachState.recordMimeType || 'audio/webm');
+  const blob = new Blob(coachState.chunks, { type: mime });
+  if (!blob.size) {
+    setCoachStatus('Aucun son capturé. Réessaie.', true);
+    return;
+  }
+
+  const ext = audioExtensionFromMime(mime);
+  const fd = new FormData();
+  fd.append('audio', blob, `turn_${Date.now()}.${ext}`);
+  const turnKind = (coachState.sessionMode === 'live_training' && coachState.liveFlowPhase === 'pitch_live') ? 'pitch_live' : 'qa';
+  fd.append('turn_kind', turnKind);
+  const res = await fetch(`/api/coach/sessions/${coachState.sessionId}/turn`, {
+    method: 'POST',
+    body: fd,
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const hint = data.hint ? ` (${data.hint})` : '';
+    setCoachStatus((data.error || 'Échec analyse du tour.') + hint, true);
+    return;
+  }
+  $('coach-finalize-btn').disabled = false;
+
+  const turn = data.turn || {};
+    const userSpeechProfile = _guessSpeechProfile(turn.transcript || '');
+    coachState.lastUserSpeechProfile = userSpeechProfile;
+  const speechQuality = turn.speech_quality || {};
+  const speechAlerts = Array.isArray(speechQuality.alerts) ? speechQuality.alerts : [];
+  const correctionMethod = String(turn.transcript_correction_method || '').trim();
+  const rebound = turn.coach_rebound || {};
+  const analysis = turn.analysis || {};
+  const signals = turn.live_signals || {};
+  const dims = analysis.dimensions || {};
+  const lowDims = Object.entries(dims).sort((a,b)=>(a[1]||0)-(b[1]||0)).slice(0,3);
+  const liveSignalsLine = [
+    (signals.filler_ratio_pct!=null) ? `fillers ${Number(signals.filler_ratio_pct).toFixed(1)}%` : '',
+    (signals.hesitation_repeats!=null) ? `hesitations ${signals.hesitation_repeats}` : '',
+    (signals.weak_marker_count!=null) ? `weak-markers ${signals.weak_marker_count}` : '',
+  ].filter(Boolean).join(' · ');
+  const liveSignalChips = [
+    (signals.filler_ratio_pct!=null) ? `<span class="coach-signal-chip ${Number(signals.filler_ratio_pct) >= 8 ? 'warn' : ''}">fillers ${Number(signals.filler_ratio_pct).toFixed(1)}%</span>` : '',
+    (signals.hesitation_repeats!=null) ? `<span class="coach-signal-chip ${Number(signals.hesitation_repeats) >= 2 ? 'warn' : ''}">hesitations ${signals.hesitation_repeats}</span>` : '',
+    (signals.weak_marker_count!=null) ? `<span class="coach-signal-chip ${Number(signals.weak_marker_count) >= 2 ? 'warn' : ''}">weak ${signals.weak_marker_count}</span>` : '',
+  ].filter(Boolean).join('');
+  const interruptLine = signals.jury_interrupt
+    ? `<div class="coach-kv" style="color:var(--orange)">? Suggestion interruption jury: ${signals.interrupt_reason || 'live_signal'}</div>`
+    : '';
+  const fallbackNextQuestion = rebound.next_question || data.next_question || 'Peux-tu approfondir ?';
+  const liveQuestionId = `coach-live-q-${Date.now()}`;
+  const justFinishedPitch = (coachState.sessionMode === 'live_training' && coachState.liveFlowPhase === 'pitch_live');
+
+  if (justFinishedPitch) {
+    coachState.liveFlowPhase = String(data.session_phase || 'qa');
+    coachState.qATurnCount = 0;
+    updateLivePhaseUi();
+    coachPushBubble('user', `<b>Toi — Pitch live</b><div>${turn.transcript || '(transcription vide)'}</div>`);
+    coachPushBubble('coach', `
+      <b>Coach</b>
+      <div>Pitch live terminé. Analyse express:</div>
+      <div class="coach-kv">Score fond: <b>${Math.round(analysis.substance_score || 0)}</b> / 100</div>
+      ${liveSignalChips ? `<div class="coach-signal-line">${liveSignalChips}</div>` : ''}
+      ${lowDims.length ? `<div class="coach-kv">Faiblesses clés: ${lowDims.map(([k,v])=>`${k} ${Math.round(v||0)}`).join(' | ')}</div>` : ''}
+      <div class="coach-next">Phase 2 Q&A: ${fallbackNextQuestion}</div>
+    `);
+    speakCoachQuestion(fallbackNextQuestion, userSpeechProfile);
+    updatePitchProgressUI(Number(coachState.pitchDurationSec || 120), Number(coachState.pitchDurationSec || 120), true);
+    setCoachStatus('Phase Pitch live terminée. Session Q&A démarrée en conditions réelles.');
+    await refreshCoachFeedbackPanel();
+    return;
+  }
+
+  coachPushBubble('user', `<b>Toi</b><div>${turn.transcript || '(transcription vide)'}</div>`);
+  coachPushBubble('coach', `
+    <b>Coach</b>
+    <div>${rebound.ack || 'Bien reçu.'}</div>
+    ${correctionMethod ? `<div class="coach-kv">Transcription optimisée: <b>${correctionMethod}</b></div>` : ''}
+    ${speechAlerts.length ? `<div class="coach-kv" style="color:var(--orange)">Articulation: ${speechAlerts[0]}</div>` : ''}
+    ${(rebound.critical_points||[]).length ? `<div class="coach-kv">À corriger: ${(rebound.critical_points||[]).map(x=>humanizeFeedbackText(x)).join(' · ')}</div>` : ''}
+    <div class="coach-kv">Score fond: <b>${Math.round(analysis.substance_score || 0)}</b> / 100</div>
+    ${liveSignalChips ? `<div class="coach-signal-line">${liveSignalChips}</div>` : ''}
+    ${liveSignalsLine ? `<div class="coach-kv">Live signals: ${liveSignalsLine}</div>` : ''}
+    ${interruptLine}
+    ${lowDims.length ? `<div class="coach-kv">Faiblesses: ${lowDims.map(([k,v])=>`${k} ${Math.round(v||0)}`).join(' | ')}</div>` : ''}
+    <div class="coach-next">Question suivante: <span id="${liveQuestionId}">${fallbackNextQuestion}</span></div>
+  `);
+
+  let finalNextQuestion = fallbackNextQuestion;
+  if (coachState.sessionMode === 'live_training') {
+    coachState.qATurnCount += 1;
+    updateLivePhaseUi();
+    updateCoachAvatarFromSignals(signals);
+    if (coachState.qATurnCount < coachState.qaRoundTarget) {
+      const qEl = document.getElementById(liveQuestionId);
+      try {
+        setCoachStatus('Le jury prépare la prochaine question en streaming...');
+        finalNextQuestion = await streamCoachReplyQuestion(turn.transcript || '', signals, qEl, fallbackNextQuestion);
+      } catch (_) {
+        if (qEl) qEl.textContent = fallbackNextQuestion;
+        finalNextQuestion = fallbackNextQuestion;
+      }
+    } else {
+      const qEl = document.getElementById(liveQuestionId);
+      if (qEl) qEl.textContent = 'Cible Q&A atteinte. Génération du feedback global...';
+    }
+  }
+
+  if (coachState.sessionMode !== 'live_training') {
+    speakCoachQuestion(finalNextQuestion, userSpeechProfile);
+  }
+  await refreshCoachFeedbackPanel();
+  if (coachState.sessionMode === 'live_training' && coachState.qATurnCount >= coachState.qaRoundTarget) {
+    $('coach-record-btn').disabled = true;
+    $('coach-stop-btn').disabled = true;
+    $('coach-finalize-btn').disabled = false;
+    if (!coachState.autoFinalizing && !coachState.hasFinalSummary) {
+      coachState.autoFinalizing = true;
+      setCoachStatus(`Q&A cible atteinte (${coachState.qATurnCount}/${coachState.qaRoundTarget}). Génération du feedback global...`);
+      await finalizeCoachSession();
+    } else {
+      setCoachStatus(`Q&A cible atteinte (${coachState.qATurnCount}/${coachState.qaRoundTarget}). Feedback global disponible.`);
+    }
+  } else {
+    setCoachStatus(`Tour ${data.turn_count || '?'} traité. Continue avec la prochaine réponse.`);
+  }
+}
+
+function buildFilters() {
+  const app = (id, vals) => { const el = $(id); vals.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); }); };
+  app('filter-run',    [...new Set(allSamples.map(s => s._run))].sort());
+  app('filter-engine', [...new Set(allSamples.map(s => s.tts_engine||'n/a'))].sort());
+  app('filter-video-engine', [...new Set(allSamples.map(s => s.video_engine||'n/a'))].sort());
+  app('filter-status', [...new Set(allSamples.map(s => s.status||'n/a'))]);
+  app('log-filter-run', [...new Set(allLogs.map(l => l._log_file||''))].sort());
+  const onChange = () => { samplesPage = 1; renderSamples(); };
+  [$('search'),$('filter-run'),$('filter-engine'),$('filter-video-engine'),$('filter-status'),$('filter-gate'),$('sort-by')].forEach(el => { el.addEventListener('input', onChange); el.addEventListener('change', onChange); });
+  [$('log-search'),$('log-filter-run'),$('log-filter-status')].forEach(el => { el.addEventListener('input', renderLogs); el.addEventListener('change', renderLogs); });
+  $('page-prev').addEventListener('click', () => { if (samplesPage > 1) { samplesPage--; renderSamples(); } });
+  $('page-next').addEventListener('click', () => { samplesPage++; renderSamples(); });
+}
+
+function renderSamples() {
+  const q   = $('search').value.trim().toLowerCase();
+  const run = $('filter-run').value;
+  const eng = $('filter-engine').value;
+  const veng = $('filter-video-engine').value;
+  const st  = $('filter-status').value;
+  const gf  = $('filter-gate').value;
+  const sort= $('sort-by').value;
+
+  let list = allSamples.filter(s => {
+    if (run && s._run !== run) return false;
+    if (eng && (s.tts_engine||'n/a') !== eng) return false;
+    if (veng && (s.video_engine||'n/a') !== veng) return false;
+    if (st  && (s.status||'n/a') !== st) return false;
+    if (gf  && gateStatus(getReadinessGate(s)) !== gf) return false;
+    if (q) { const h = [s.sample_id,s.vertical,(s.source||{}).title,(s.source||{}).url,s._run].join(' ').toLowerCase(); if (!h.includes(q)) return false; }
+    return true;
+  });
+
+  if (sort==='score-desc')     list.sort((a,b)=>(b.vertical_score||0)-(a.vertical_score||0));
+  else if (sort==='score-asc') list.sort((a,b)=>(a.vertical_score||0)-(b.vertical_score||0));
+  else if (sort==='substance-desc') list.sort((a,b)=>((b.content_analysis||{}).substance_score||0)-((a.content_analysis||{}).substance_score||0));
+  else if (sort==='form-desc') list.sort((a,b)=>(b.form_score||0)-(a.form_score||0));
+  else if (sort==='date-asc')  list.sort((a,b)=>(a._created_ts||0)-(b._created_ts||0));
+  else                         list.sort((a,b)=>(b._created_ts||0)-(a._created_ts||0));
+
+  $('count-badge').textContent = list.length + ' / ' + allSamples.length + ' samples';
+  const totalPages = Math.max(1, Math.ceil(list.length / SAMPLES_PER_PAGE));
+  if (samplesPage > totalPages) samplesPage = totalPages;
+  const pager = $('samples-pager');
+  if (!list.length) {
+    pager.style.display = 'none';
+  } else {
+    pager.style.display = 'flex';
+    $('page-prev').disabled = samplesPage <= 1;
+    $('page-next').disabled = samplesPage >= totalPages;
+    const start = (samplesPage-1)*SAMPLES_PER_PAGE+1, end = Math.min(samplesPage*SAMPLES_PER_PAGE, list.length);
+    $('page-info').textContent = `Page ${samplesPage} / ${totalPages} (${start}–${end} sur ${list.length})`;
+  }
+  const pageList = list.slice((samplesPage-1)*SAMPLES_PER_PAGE, samplesPage*SAMPLES_PER_PAGE);
+  const grid = $('samples-grid'); grid.innerHTML = '';
+  if (!list.length) { grid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:40px">Aucun sample correspondant.</p>'; return; }
+  pageList.forEach(s => grid.appendChild(buildCard(s)));
+}
+
+function buildCard(s) {
+  const sc = s.vertical_score, fs = s.form_score, ca = s.content_analysis||{}, dims = ca.dimensions||{}, sub = ca.substance_score, scores = s.scores||{};
+  const gate = getReadinessGate(s), gs = gateStatus(gate);
+  const audioPath = s.coach_audio_path;
+  const hasAudio = !!audioPath && (s.has_spoken_coach_audio === true || hasSpokenCoachAudio(s.tts_engine));
+  const hasPlaceholderAudio = !!audioPath && !hasSpokenCoachAudio(s.tts_engine);
+  const formBars = [['Clarté',scores.clarity],['Rythme',scores.speech_rate],['Énergie',scores.energy],['Structure',scores.structure]].filter(([,v])=>v!=null);
+  const ycBars   = Object.entries(dims).filter(([,v])=>v!=null).sort((a,b)=>a[1]-b[1]).slice(0,4);
+  const sections = s.sections||[], dur = s.duration_seconds||1;
+  const tSegs = sections.map(sec=>`<div class="timeline-seg" style="width:${((sec.end_sec-sec.start_sec)/dur*100).toFixed(1)}%;background:${LCOLORS[sec.label]||'#64748b'}" title="${sec.label}"></div>`).join('');
+  const criticals = (s.feedback_preview||{}).critical_points||[];
+  const fpHTML = criticals.slice(0,2).map(t=>`<div class="fp-item crit">${humanizeFeedbackText(t)}</div>`).join('');
+  const channel = (s.source||{}).channel ? `<div class="card-channel">${(s.source||{}).channel}</div>` : '';
+
+  const footerHTML = hasAudio
+    ? `<div class="card-footer" data-audio="${mediaUrl(audioPath)}" data-sid="${s.sample_id}"><button class="audio-btn play" title="Écouter">&#9654;</button><div class="audio-progress"><div class="audio-progress-fill"></div></div><span class="audio-time">0:00</span><span class="audio-label">Coach audio</span></div>`
+    : hasPlaceholderAudio
+    ? `<div class="card-footer" style="justify-content:flex-end"><span class="audio-label" title="${s.tts_engine} produit un son témoin">Placeholder (${s.tts_engine||'fallback'})</span></div>`
+    : `<div class="card-footer" style="justify-content:flex-end"><span class="audio-label" style="color:var(--muted);font-weight:700">Pas d'audio</span></div>`;
+
+  const card = mkEl(`<div class="card ${gs==='go'?'gate-go':gs==='nogo'?'gate-nogo':''}">
+    <div class="card-main">
+      <div class="card-header"><div><div class="card-title">${(s.source||{}).title||s.sample_id}</div>${channel}</div></div>
+      <div class="scores-row">
+        <div class="score-bubble" style="color:${scoreColor(sc)};border-color:${scoreColor(sc)}">${sc!=null?Math.round(sc):'--'}<span class="slabel">YC</span></div>
+        ${fs!=null?`<div class="score-pill" title="Forme"><div class="sv" style="color:${scoreColor(fs)}">${Math.round(fs)}</div><div class="sl">forme</div></div>`:''}
+        ${sub!=null?`<div class="score-pill" title="Fond YC"><div class="sv" style="color:${ycColor(sub)}">${Math.round(sub)}</div><div class="sl">fond YC</div></div>`:''}
+        <div class="badge-row">${gateBadge(gate)}${stBadge(s.status)}${engBadge(s.tts_engine)}${videoEngBadge(s.video_engine)}<span class="badge badge-run">${s._run||''}</span></div>
+      </div>
+      <div class="card-meta"><span style="color:var(--muted);font-size:12px">${fmtDur(s.duration_seconds)}</span>${s.vertical?`<span class="badge badge-vertical">${s.vertical}</span>`:''}</div>
+      ${formBars.length?`<div class="score-bars">${formBars.map(([k,v])=>`<div class="score-row"><span class="lbl">${k}</span><div class="bar-track"><div class="bar-fill" style="width:${v||0}%;background:${scoreColor(v)}"></div></div><span class="val">${Math.round(v||0)}</span></div>`).join('')}</div>`:''}
+      ${ycBars.length?`<div class="yc-mini">${ycBars.map(([k,v])=>`<div class="yc-row"><span class="lbl">${YC_LABELS[k]||k}</span><div class="bar-track"><div class="bar-fill" style="width:${v||0}%;background:${ycColor(v)}"></div></div><span style="width:24px;font-size:10px;font-weight:600;color:${ycColor(v)}">${Math.round(v||0)}</span></div>`).join('')}</div>`:''}
+      ${tSegs?`<div class="timeline-line">${tSegs}</div>`:''}
+      ${fpHTML?`<div class="feedback-preview">${fpHTML}</div>`:''}
+    </div>${footerHTML}</div>`);
+
+  qs('.card-main', card).addEventListener('click', () => openModal(s.sample_id));
+  if (hasAudio) {
+    const footer = qs('.card-footer', card), btn = qs('.audio-btn', footer), prog = qs('.audio-progress-fill', footer), timeEl = qs('.audio-time', footer);
+    footer.addEventListener('click', e => { e.stopPropagation(); toggleAudio(footer.dataset.sid, footer.dataset.audio, btn, prog, timeEl); });
+    btn.addEventListener('click',    e => { e.stopPropagation(); toggleAudio(footer.dataset.sid, footer.dataset.audio, btn, prog, timeEl); });
+  }
+  return card;
+}
+
+function toggleAudio(sid, src, btn, prog, timeEl) {
+  if (curAudioId===sid && !GA.paused) { GA.pause(); btn.innerHTML='&#9654;'; btn.classList.replace('stop','play'); curAudioId=null; return; }
+  resetAudioBtns(); GA.src = src;
+  GA.play().then(() => {
+    curAudioId=sid; btn.textContent='¦'; btn.classList.replace('play','stop');
+    GA.ontimeupdate = () => { const p=GA.duration?GA.currentTime/GA.duration*100:0; prog.style.width=p+'%'; const m=Math.floor(GA.currentTime/60),s=Math.round(GA.currentTime%60); timeEl.textContent=m+':'+s.toString().padStart(2,'0'); };
+    GA.onended = () => { resetAudioBtns(); curAudioId=null; };
+  }).catch(() => {});
+}
+function resetAudioBtns() {
+  document.querySelectorAll('.audio-btn.stop').forEach(b=>{b.innerHTML='&#9654;';b.classList.replace('stop','play');});
+  document.querySelectorAll('.audio-progress-fill').forEach(f=>f.style.width='0%');
+  document.querySelectorAll('.audio-time').forEach(t=>t.textContent='0:00');
+}
+
+async function openModal(id) {
+  $('overlay').classList.add('open');
+  $('modal-hero').innerHTML = '<div class="spinner"></div>';
+  $('modal-tabs').innerHTML = ''; $('modal-panels').innerHTML = '';
+  if (radarChart) { radarChart.destroy(); radarChart=null; }
+  if (barChart)   { barChart.destroy();   barChart=null;   }
+  const s=await fetch('/api/samples/'+id).then(r=>r.json());
+  const sc=s.vertical_score, fs=s.form_score, src=s.source||{}, af=s.agent_feedback||{}, ca=s.content_analysis||{};
+  const gate=(s.auto_labeling||{}).readiness_gate||s.readiness_gate||{};
+  $('modal-hero').innerHTML = `
+    <div class="modal-title">${src.title||s.sample_id}</div>
+    <div class="modal-meta">${src.channel||''}${src.channel?' &bull; ':''}${src.platform||''}${src.platform?' &bull; ':''}${fmtDur(s.duration_seconds)}${src.url?` &bull; <a href="${src.url}" target="_blank">YouTube &#x2197;</a>`:''}</div>
+    <div class="modal-score-row">
+      <div><div class="modal-score-big" style="color:${scoreColor(sc)}">${sc!=null?Math.round(sc):'--'}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">/ 100 score YC global</div></div>
+      <div class="modal-score-sub">${fs!=null?`<span>Forme : <b style="color:${scoreColor(fs)}">${Math.round(fs)}</b></span>`:''}${ca.substance_score!=null?`<span>Fond YC : <b style="color:${ycColor(ca.substance_score)}">${Math.round(ca.substance_score)}</b></span>`:''}</div>
+      <div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${gateBadge(gate)}${stBadge(af.status||s.status)}${engBadge(af.tts_engine)}${videoEngBadge(af.video_engine||s.video_engine)}${s.vertical?`<span class="badge badge-vertical">${s.vertical}</span>`:''}<span class="badge badge-run">${s._run||''}</span>${af.llm_engine?`<span class="badge badge-fallback">${af.llm_engine}</span>`:''}</div>
+    </div>`;
+  const tabs=[{id:'scorecard',label:'YC Scorecard'},{id:'scores',label:'Scores & Forme'},{id:'feedback',label:'Feedback Coach'},{id:'media',label:'Médias'},{id:'transcript',label:'Transcription'},{id:'raw',label:'JSON brut'}];
+  tabs.forEach((t,i)=>{
+    const btn=document.createElement('button'); btn.textContent=t.label; btn.dataset.tab=t.id; if(i===0) btn.classList.add('active');
+    btn.addEventListener('click',()=>switchTab(t.id)); $('modal-tabs').appendChild(btn);
+    const panel=document.createElement('div'); panel.className='modal-body'+(i===0?' active':''); panel.id='panel-'+t.id; $('modal-panels').appendChild(panel);
+  });
+  fillScorecard(s); fillScores(s); fillFeedback(s); fillMedia(s); fillTranscript(s); fillRaw(s);
+}
+function switchTab(id){
+  document.querySelectorAll('.modal-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  document.querySelectorAll('.modal-body').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));
+}
+
+function fillScorecard(s){
+  const panel=$('panel-scorecard');
+  const ca=s.content_analysis||{},dims=ca.dimensions||{},ev=ca.evidence||{},sub=ca.substance_score;
+  const af=s.agent_feedback||{},fb=s._coach_feedback_full||{},fbcs=fb.content_scores||{};
+  const DIM_ORDER=['problem','solution','market','traction','business_model','team','ask','unique_insight'];
+  const DIM_LABELS={problem:'Problème client',solution:'Solution différenciée',market:'Taille de marché',traction:'Traction / preuves',business_model:'Modèle économique',team:'Équipe & crédibilité',ask:'Ask & usage des fonds',unique_insight:'Insight / Why Now'};
+  const audioPath=af.coach_audio_path, spokenPath=audioPath&&hasSpokenCoachAudio(af.tts_engine)?audioPath:'';
+  const audioNotice=audioPath&&!spokenPath?`<div class="modal-audio-player"><span class="player-label">Coach audio</span><span style="font-size:12px;color:var(--yellow)">Audio indisponible : ${af.tts_engine||'fallback'} produit un son témoin.</span></div>`:'';
+  const gate=(s.auto_labeling||{}).readiness_gate||s.readiness_gate||{};
+  let gateHTML='';
+  if(gate.pass_next_stage!=null){
+    const pass=gate.pass_next_stage, conf=gate.confidence!=null?Math.round(gate.confidence):'?';
+    const blockers=(gate.blockers||[]).length?gate.blockers.map(b=>`<li style="margin-top:4px;color:var(--red)">&#x2717; ${b}</li>`).join(''):'';
+    gateHTML=`<div style="display:flex;gap:16px;padding:16px 18px;background:${pass?'rgba(16,185,129,.08)':'rgba(239,68,68,.08)'};border:1px solid ${pass?'rgba(16,185,129,.3)':'rgba(239,68,68,.3)'};border-radius:10px;margin-bottom:20px;align-items:flex-start">
+      <div style="font-size:32px;font-weight:800;color:${pass?'var(--green)':'var(--red)'};flex-shrink:0;line-height:1">${pass?'GO &#x2713;':'NO-GO &#x2717;'}</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">${gate.summary||''}</div><div style="font-size:12px;color:var(--muted)">Confiance : <b style="color:var(--text)">${conf}%</b></div>${blockers?`<ul style="list-style:none;margin-top:8px;font-size:12px">${blockers}</ul>`:''}</div>
+    </div>`;
+  }
+  const dimsHTML=DIM_ORDER.map(d=>{
+    const v=dims[d]!=null?dims[d]:fbcs[d]!=null?fbcs[d]:null; if(v==null)return '';
+    const col=ycColor(v),evidence=(ev[d]||[]).join(', ');
+    return `<div class="yc-dim"><span class="yc-dim-label">${DIM_LABELS[d]}</span><div class="yc-dim-bar"><div class="yc-dim-fill" style="width:${v}%;background:${col}"></div></div><span class="yc-dim-val" style="color:${col}">${Math.round(v)}</span><span class="yc-dim-ev">${evidence?'&#x2713; '+evidence:'<span style="color:var(--red)">&#x26a0; aucun signal</span>'}</span></div>`;
+  }).join('');
+  panel.innerHTML=gateHTML+(spokenPath?`<div class="modal-audio-player"><span class="player-label">Coach audio</span><audio controls src="${mediaUrl(spokenPath)}"></audio></div>`:audioNotice)+`<div class="yc-sub-hero"><div class="yv" style="color:${ycColor(sub)}">${sub!=null?Math.round(sub):'--'}</div><div class="yi"><b>Score de fond YC</b><br>8 critères pondérés &mdash; Traction 20 %, Problème 18 %, Solution 15 %, Marché 12 %…<br>Score global = 40 % forme + 60 % fond.</div></div><div class="yc-scorecard">${dimsHTML}</div><p style="font-size:11px;color:var(--muted);margin-top:16px">Analyse par détection de signaux lexicaux dans la transcription.<br>Source : critères YC (ycombinator.com/library) + essays de Paul Graham.</p>`;
+}
+
+function fillScores(s){
+  const panel=$('panel-scores');
+  const al=s.auto_labeling||{},scores=al.scores||{},cong=al.congruence||{},qual=al.quality||{},sections=al.sections||[];
+  panel.innerHTML=`<div class="charts-grid"><div class="chart-box"><h4>Scores de forme (radar)</h4><canvas id="radar-chart"></canvas></div><div class="chart-box"><h4>Congruence fond / forme / vidéo</h4><canvas id="bar-chart"></canvas></div></div><div style="margin-top:22px"><h4 style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Timeline des sections</h4>${sections.length?buildTimeline(sections,s.duration_seconds||1):'<p style="color:var(--muted)">Aucune section détectée.</p>'}</div><div style="margin-top:22px"><h4 style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Qualité audio</h4><table class="quality"><thead><tr><th>Indicateur</th><th>Valeur</th></tr></thead><tbody>${[['Mots',qual.words],['WPM',qual.wpm!=null?qual.wpm.toFixed(1):null],['Ratio parole',qual.speech_ratio!=null?(qual.speech_ratio*100).toFixed(1)+' %':null],['Prob. no-speech',qual.avg_no_speech_prob!=null?qual.avg_no_speech_prob.toFixed(3):null],['LogProb',qual.avg_logprob!=null?qual.avg_logprob.toFixed(3):null],['Contrôle QC',qual.passed!=null?(qual.passed?'PASSÉ ?':'ÉCHOUÉ ?'):null]].map(([k,v])=>v!=null?`<tr><td>${k}</td><td>${v}</td></tr>`:'').join('')}</tbody></table></div>`;
+  if(radarChart)radarChart.destroy();
+  radarChart=new Chart(qs('#radar-chart').getContext('2d'),{type:'radar',data:{labels:['Clarté','Rythme','Énergie','Structure','Confiance'],datasets:[{label:'Scores',data:[scores.clarity,scores.speech_rate,scores.energy,scores.structure,scores.confidence].map(v=>v||0),backgroundColor:'rgba(108,99,255,.18)',borderColor:'#6c63ff',pointBackgroundColor:'#6c63ff',pointRadius:4,borderWidth:2}]},options:{scales:{r:{min:0,max:100,ticks:{color:'#455d63',backdropColor:'#fff',stepSize:25},grid:{color:'#ddd5c5'},angleLines:{color:'#c8bfb0'},pointLabels:{color:'#1f2a2e',font:{size:12}}}},plugins:{legend:{display:false}}}});
+  if(barChart)barChart.destroy();
+  barChart=new Chart(qs('#bar-chart').getContext('2d'),{type:'bar',data:{labels:['Texte','Audio','Vidéo','Congruence'],datasets:[{data:[cong.text_enthusiasm,cong.audio_enthusiasm,cong.video_enthusiasm,cong.congruence_score].map(v=>v||0),backgroundColor:['rgba(108,99,255,.7)','rgba(0,180,140,.7)','rgba(220,80,80,.7)','rgba(210,160,40,.7)'],borderRadius:6,borderWidth:0}]},options:{scales:{y:{min:0,max:100,grid:{color:'#ddd5c5'},ticks:{color:'#455d63'}},x:{grid:{display:false},ticks:{color:'#455d63'}}},plugins:{legend:{display:false}}}});
+}
+
+function buildTimeline(sections,total){
+  const segs=sections.map(sec=>{const w=((sec.end_sec-sec.start_sec)/total*100).toFixed(2);const col=LCOLORS[sec.label]||'#64748b';return `<div class="timeline-seg-lg" style="width:${w}%;background:${col}" title="${sec.label}: ${fmtTime(sec.start_sec)} &#x2192; ${fmtTime(sec.end_sec)}">${parseFloat(w)>6?sec.label:''}</div>`;}).join('');
+  const legend=[...new Set(sections.map(s=>s.label))].map(l=>{const sec=sections.find(s=>s.label===l);return `<span class="tleg"><span class="tleg-dot" style="background:${LCOLORS[l]||'#64748b'}"></span>${l} (${fmtTime(sec&&sec.start_sec)} &#x2192; ${fmtTime(sec&&sec.end_sec)})</span>`;}).join('');
+  return `<div class="timeline-wrap"><div class="timeline-bar-lg">${segs}</div><div class="timeline-times"><span>0 s</span><span>${fmtDur(total)}</span></div><div class="timeline-legend">${legend}</div></div>`;
+}
+
+function fillFeedback(s){
+  const panel=$('panel-feedback');
+  const af=s.agent_feedback||{},fb=s._coach_feedback_full||af.feedback_preview||{};
+  const crit=fb.critical_points||[],adv=fb.concrete_advice||[],hi=fb.highlights||[],nx=fb.next_steps||[];
+  const timeline=(fb.timeline||af.feedback_timeline||[])
+    .filter(it=>it&&typeof it==='object'&&it.text)
+    .sort((a,b)=>(a.start_sec??999999)-(b.start_sec??999999));
+  if(!af.enabled){panel.innerHTML='<p style="color:var(--muted)">Feedback non activé pour ce sample.</p>';return;}
+  const audioPath=af.coach_audio_path;
+  let h=audioPath&&hasSpokenCoachAudio(af.tts_engine)?`<div class="modal-audio-player"><span class="player-label">Feedback vocal</span><audio controls src="${mediaUrl(audioPath)}"></audio></div>`:audioPath?`<div class="modal-audio-player"><span class="player-label">Feedback vocal</span><span style="font-size:12px;color:var(--yellow)">${af.tts_engine||'fallback'} produit un son témoin, pas une voix.</span></div>`:'';
+  if(timeline.length){
+    h+=`<div class="feedback-block"><h4>&#x23F1;&#xFE0F; Timeline feedback (ASR)</h4><ul class="feedback-list nexts">${timeline.map(it=>`<li><b>${it.start_sec!=null?fmtTime(it.start_sec):'n/a'}</b> &mdash; ${humanizeFeedbackText(it.text||'')}</li>`).join('')}</ul></div>`;
+  }
+  if(hi.length)   h+=`<div class="feedback-block"><h4>&#x1F49A; Points forts</h4><ul class="feedback-list highlights">${hi.map(t=>`<li>${humanizeFeedbackText(t)}</li>`).join('')}</ul></div>`;
+  if(crit.length) h+=`<div class="feedback-block"><h4>&#x1F534; Points critiques</h4><ul class="feedback-list critical">${crit.map(t=>`<li>${humanizeFeedbackText(t)}</li>`).join('')}</ul></div>`;
+  if(adv.length)  h+=`<div class="feedback-block"><h4>&#x1F4A1; Conseils concrets</h4><ul class="feedback-list advice">${adv.map(t=>`<li>${humanizeFeedbackText(t)}</li>`).join('')}</ul></div>`;
+  if(nx.length)   h+=`<div class="feedback-block"><h4>&#x27A1;&#xFE0F; Prochaines étapes</h4><ul class="feedback-list nexts">${nx.map(t=>`<li>${humanizeFeedbackText(t)}</li>`).join('')}</ul></div>`;
+  if(!h)h='<p style="color:var(--muted)">Pas de feedback disponible.</p>';
+  panel.innerHTML=h;
+}
+
+function fillMedia(s){
+  const panel=$('panel-media'),af=s.agent_feedback||{};
+  const vUrl=s.video_path?mediaUrl(s.video_path):'',cUrl=af.coach_response_path?mediaUrl(af.coach_response_path):'',aUrl=af.coach_audio_path?mediaUrl(af.coach_audio_path):'';
+  const vEngine = af.video_engine || s.video_engine || 'n/a';
+  panel.innerHTML=`<div style="margin-bottom:12px">${videoEngBadge(vEngine)}</div><div class="videos-grid"><div class="video-box"><h4>Vidéo originale</h4>${vUrl?`<video controls preload="metadata" src="${vUrl}"></video>`:'<p style="color:var(--muted)">Non disponible</p>'}</div><div class="video-box"><h4>Réponse coach</h4>${cUrl&&hasSpokenCoachAudio(af.tts_engine)?`<video controls preload="metadata" src="${cUrl}"></video>`:cUrl?`<p style="color:var(--yellow)">Masquée : ${af.tts_engine||'fallback'} a produit un bruit témoin.</p>`:'<p style="color:var(--muted)">Non disponible</p>'}</div></div>${aUrl&&hasSpokenCoachAudio(af.tts_engine)?`<div style="margin-top:16px"><div class="video-box"><h4>Audio coach WAV</h4><audio controls src="${aUrl}"></audio></div></div>`:aUrl?`<div style="margin-top:16px"><div class="video-box"><h4>Audio coach WAV</h4><p style="color:var(--yellow)">${af.tts_engine||'fallback'} a généré un bruit témoin.</p></div></div>`:''}`;
+}
+
+function fillTranscript(s){
+  const panel=$('panel-transcript'),txt=s._transcript_preview||'';
+  panel.innerHTML=txt?`<div class="transcript-box">${txt}</div>`:'<p style="color:var(--muted)">Transcription non disponible.</p>';
+}
+
+function fillRaw(s){
+  const display=Object.fromEntries(Object.entries(s).filter(([k])=>!k.startsWith('_transcript')));
+  $('panel-raw').innerHTML=`<div class="transcript-box" style="font-family:monospace;font-size:11px">${JSON.stringify(display,null,2)}</div>`;
+}
+
+function renderLogs(){
+  const q=$('log-search').value.trim().toLowerCase(),run=$('log-filter-run').value,st=$('log-filter-status').value;
+  const list=allLogs.filter(l=>{
+    if(run&&l._log_file!==run)return false;
+    if(st&&(l.status||'')!==st)return false;
+    if(q){const h=[l.url,l.sample_id,l.status,l._log_file,l.reason].join(' ').toLowerCase();if(!h.includes(q))return false;}
+    return true;
+  });
+  const tbody=$('logs-body');tbody.innerHTML='';
+  list.forEach(l=>{
+    const cls=l.status==='ok'?'log-ok':l.status==='error'?'log-err':l.status==='skipped'?'log-skip':'';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><span class="${cls}">${l.status||'--'}</span></td><td style="font-family:monospace;font-size:11px">${l.sample_id||'--'}</td><td><a style="color:var(--muted);font-size:12px" href="${l.url||'#'}" target="_blank">${(l.url||'').replace('https://www.youtube.com/watch?v=','yt:')}</a></td><td style="color:var(--muted);font-size:12px">${l._log_file||'--'}</td><td style="color:var(--muted);font-size:12px">${(l.ts||'').replace('T',' ')}</td>`;
+    if(l.sample_id){tr.style.cursor='pointer';tr.addEventListener('click',()=>{switchView('samples');openModal(l.sample_id);});}
+    tbody.appendChild(tr);
+  });
+  if(!list.length)tbody.innerHTML='<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:28px">Aucun log correspondant</td></tr>';
+}
+
+function renderStats(){
+  const d=statsData;
+  const nc=v=>`<span style="color:${scoreColor(v)}">${v!=null?v:'--'}</span>`;
+  const ny=v=>`<span style="color:${ycColor(v)}">${v!=null?v:'--'}</span>`;
+
+  // KPIs row: global + split Coach vs Training
+  const coachScore = d.avg_score_coach != null ? `<span style="color:${scoreColor(d.avg_score_coach)}">${d.avg_score_coach}</span>` : '--';
+  const trainScore = d.avg_score_training != null ? `<span style="color:${scoreColor(d.avg_score_training)}">${d.avg_score_training}</span>` : '--';
+  const coachSub   = d.avg_substance_coach != null ? `<span style="color:${ycColor(d.avg_substance_coach)}">${d.avg_substance_coach}</span>` : '--';
+  const trainSub   = d.avg_substance_training != null ? `<span style="color:${ycColor(d.avg_substance_training)}">${d.avg_substance_training}</span>` : '--';
+
+  $('stats-kpis').innerHTML=`
+    <div class="kpi"><div class="kv">${d.total}</div><div class="kl">Total</div></div>
+    <div class="kpi"><div class="kv" style="font-size:13px">${nc(d.avg_score)}</div><div class="kl">Score YC moyen</div></div>
+    <div class="kpi" style="border-top:3px solid #6c63ff"><div class="kv" style="font-size:13px">${coachScore}</div><div class="kl">Score Coach (${d.coach_count||0})</div></div>
+    <div class="kpi" style="border-top:3px solid #e88c14"><div class="kv" style="font-size:13px">${trainScore}</div><div class="kl">Score Training (${d.training_count||0})</div></div>
+    <div class="kpi"><div class="kv">${nc(d.max_score)}</div><div class="kl">Meilleur score</div></div>
+    <div class="kpi"><div class="kv">${nc(d.avg_form_score)}</div><div class="kl">Forme moyenne</div></div>
+    <div class="kpi" style="border-top:3px solid #6c63ff"><div class="kv" style="font-size:13px">${coachSub}</div><div class="kl">Fond YC Coach</div></div>
+    <div class="kpi" style="border-top:3px solid #e88c14"><div class="kv" style="font-size:13px">${trainSub}</div><div class="kl">Fond YC Training</div></div>
+    <div class="kpi"><div class="kv">${Object.keys(d.runs).length}</div><div class="kl">Runs actifs</div></div>
+  `;
+  if(runsChart)runsChart.destroy();
+  const rk=Object.keys(d.runs);
+  runsChart=new Chart($('chart-runs').getContext('2d'),{type:'bar',data:{labels:rk,datasets:[{data:rk.map(k=>d.runs[k]),backgroundColor:'rgba(108,99,255,.7)',borderRadius:6,borderWidth:0}]},options:{indexAxis:'y',scales:{x:{grid:{color:'#ddd5c5'},ticks:{color:'#455d63'}},y:{grid:{display:false},ticks:{color:'#1f2a2e',font:{size:12}}}},plugins:{legend:{display:false}}}});
+  if(engChart)engChart.destroy();
+  const ek=Object.keys(d.tts_engines);
+  engChart=new Chart($('chart-engines').getContext('2d'),{type:'doughnut',data:{labels:ek,datasets:[{data:ek.map(k=>d.tts_engines[k]),backgroundColor:['#6c63ff','#00b48c','#e04040','#c49010','#0ea5e9','#1b8f5f'],borderWidth:2,borderColor:'#fff'}]},options:{plugins:{legend:{position:'bottom',labels:{color:'#1f2a2e',font:{size:12},padding:12}}},cutout:'58%'}});
+  if(videoEngChart)videoEngChart.destroy();
+  const vek=Object.keys(d.video_engines||{});
+  videoEngChart=new Chart($('chart-video-engines').getContext('2d'),{type:'doughnut',data:{labels:vek,datasets:[{data:vek.map(k=>(d.video_engines||{})[k]),backgroundColor:['#0e88c0','#1b8f5f','#6c63ff','#c49010','#ca3f3f','#748286'],borderWidth:2,borderColor:'#fff'}]},options:{plugins:{legend:{position:'bottom',labels:{color:'#1f2a2e',font:{size:12},padding:12}}},cutout:'58%'}});
+  const ycAvgs=d.yc_dimension_averages||{};
+  const ycCoach=d.yc_dimension_averages_coach||{};
+  const ycTrain=d.yc_dimension_averages_training||{};
+  const DIM_ORDER=['problem','solution','market','traction','business_model','team','ask','unique_insight'];
+  const DIM_LABELS={problem:'Problème',solution:'Solution',market:'Marché',traction:'Traction',business_model:'Modèle éco',team:'Équipe',ask:'Levée',unique_insight:'Insight'};
+  const renderBar=(v,color)=>v!=null?`<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px"><div style="flex:1;height:8px;background:#eee;border-radius:4px;overflow:hidden"><div style="width:${v}%;height:100%;background:${color};border-radius:4px"></div></div><span style="font-size:11px;color:${ycColor(v)};min-width:28px;text-align:right">${v}</span></div>`:'';
+  $('yc-avg-bars').innerHTML=`<div class="yc-scorecard">${DIM_ORDER.map(dim=>{const g=ycAvgs[dim],c=ycCoach[dim],t=ycTrain[dim];if(g==null&&c==null&&t==null)return '';return `<div class="yc-dim" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="yc-dim-label" style="margin-bottom:4px;font-weight:600">${DIM_LABELS[dim]||dim}</span>${renderBar(g,'#6c63ff')}${renderBar(c,'#00b48c')}${renderBar(t,'#e88c14')}</div>`;}).join('')}</div>`;
+  renderOutcomesPanel();
+}
+
+function renderOutcomesPanel(){
+  const kpiHost = $('outcomes-kpis');
+  const body = $('outcomes-body');
+  if (!kpiHost || !body) return;
+  const stats = outcomesData?.correlation_stats || {};
+  const total = stats._total || {n:0, avg_score:null, pct_ge_50:0, pct_ge_60:0, pct_ge_70:0};
+  const rows = outcomesData?.rows || [];
+  const fType = $('outcomes-filter-type')?.value || 'all';
+  const fFrom = $('outcomes-filter-from')?.value || '';
+  const fTo = $('outcomes-filter-to')?.value || '';
+  const scoreMinRaw = $('outcomes-filter-score-min')?.value || '';
+  const scoreMaxRaw = $('outcomes-filter-score-max')?.value || '';
+  const scoreMin = scoreMinRaw === '' ? null : Number(scoreMinRaw);
+  const scoreMax = scoreMaxRaw === '' ? null : Number(scoreMaxRaw);
+
+  const filtered = rows.filter(r => {
+    if (fType !== 'all' && (r.outcome_type || '') !== fType) return false;
+    const d = String(r.outcome_date || r.created_at || '').slice(0, 10);
+    if (fFrom && d && d < fFrom) return false;
+    if (fTo && d && d > fTo) return false;
+    const sv = r.vertical_score != null ? Number(r.vertical_score) : null;
+    if (scoreMin != null && sv != null && sv < scoreMin) return false;
+    if (scoreMin != null && sv == null) return false;
+    if (scoreMax != null && sv != null && sv > scoreMax) return false;
+    if (scoreMax != null && sv == null) return false;
+    return true;
+  });
+
+  saveOutcomesFilterState();
+
+  const sortMode = $('outcomes-sort')?.value || 'date_desc';
+  filtered.sort((a, b) => {
+    const da = String(a.outcome_date || a.created_at || '');
+    const db = String(b.outcome_date || b.created_at || '');
+    const sa = Number(a.vertical_score ?? -1);
+    const sb = Number(b.vertical_score ?? -1);
+    const ta = String(a.outcome_type || '');
+    const tb = String(b.outcome_type || '');
+    if (sortMode === 'date_asc') return da.localeCompare(db);
+    if (sortMode === 'score_desc') return sb - sa;
+    if (sortMode === 'score_asc') return sa - sb;
+    if (sortMode === 'type_asc') return ta.localeCompare(tb);
+    return db.localeCompare(da);
+  });
+  outcomesFilteredRows = filtered.slice();
+
+  // Distribution chart by outcome type (avg score + count)
+  const byType = {};
+  for (const r of filtered) {
+    const t = String(r.outcome_type || 'unknown');
+    if (!byType[t]) byType[t] = {count: 0, scores: []};
+    byType[t].count += 1;
+    if (r.vertical_score != null) byType[t].scores.push(Number(r.vertical_score));
+  }
+  const chartLabels = Object.keys(byType);
+  const chartAvg = chartLabels.map(t => byType[t].scores.length ? Number((byType[t].scores.reduce((a,b)=>a+b,0)/byType[t].scores.length).toFixed(1)) : 0);
+  const chartCount = chartLabels.map(t => byType[t].count);
+
+  const chartCanvas = $('outcomes-chart');
+  if (chartCanvas) {
+    if (outcomesChart) outcomesChart.destroy();
+    outcomesChart = new Chart(chartCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: chartLabels,
+        datasets: [
+          {label: 'Score moyen', data: chartAvg, backgroundColor: '#0e88c0', borderRadius: 6, yAxisID: 'y'},
+          {label: 'Count', data: chartCount, type: 'line', borderColor: '#6c63ff', backgroundColor: '#6c63ff', yAxisID: 'y1', tension: 0.25},
+        ],
+      },
+      options: {
+        plugins: {legend: {position: 'bottom'}},
+        scales: {
+          y: {beginAtZero: true, suggestedMax: 100, title: {display: true, text: 'Score'}},
+          y1: {beginAtZero: true, position: 'right', grid: {drawOnChartArea: false}, title: {display: true, text: 'Count'}},
+        },
+      },
+    });
+  }
+
+  const successTypes = new Set(['pilot_success', 'funding_pass']);
+  const successN = filtered.filter(r => successTypes.has(String(r.outcome_type || ''))).length;
+  const successRate = filtered.length ? Math.round((100 * successN) / filtered.length) : 0;
+  const successScores = filtered
+    .filter(r => successTypes.has(String(r.outcome_type || '')) && r.vertical_score != null)
+    .map(r => Number(r.vertical_score));
+  const nonSuccessScores = filtered
+    .filter(r => !successTypes.has(String(r.outcome_type || '')) && r.vertical_score != null)
+    .map(r => Number(r.vertical_score));
+  const avgSuccess = successScores.length ? Number((successScores.reduce((a,b)=>a+b,0)/successScores.length).toFixed(1)) : null;
+  const avgNonSuccess = nonSuccessScores.length ? Number((nonSuccessScores.reduce((a,b)=>a+b,0)/nonSuccessScores.length).toFixed(1)) : null;
+  const cohortDelta = (avgSuccess != null && avgNonSuccess != null) ? Number((avgSuccess - avgNonSuccess).toFixed(1)) : null;
+  const deltaColor = cohortDelta == null ? '#64748b' : cohortDelta >= 0 ? '#10b981' : '#ef4444';
+
+  kpiHost.innerHTML = `
+    <div class="kpi"><div class="kv">${total.n ?? 0}</div><div class="kl">Outcomes corrélés</div></div>
+    <div class="kpi"><div class="kv" style="color:${scoreColor(total.avg_score)}">${total.avg_score ?? '--'}</div><div class="kl">Score moyen corrélé</div></div>
+    <div class="kpi"><div class="kv">${total.pct_ge_50 ?? 0}%</div><div class="kl">Score = 50</div></div>
+    <div class="kpi"><div class="kv">${total.pct_ge_60 ?? 0}%</div><div class="kl">Score = 60</div></div>
+    <div class="kpi"><div class="kv">${total.pct_ge_70 ?? 0}%</div><div class="kl">Score = 70</div></div>
+    <div class="kpi"><div class="kv">${successRate}%</div><div class="kl">Taux succès (filtré)</div></div>
+    <div class="kpi"><div class="kv">${filtered.length}</div><div class="kl">Lignes filtrées</div></div>
+    <div class="kpi"><div class="kv" style="color:${scoreColor(avgSuccess)}">${avgSuccess ?? '--'}</div><div class="kl">Avg success</div></div>
+    <div class="kpi"><div class="kv" style="color:${scoreColor(avgNonSuccess)}">${avgNonSuccess ?? '--'}</div><div class="kl">Avg non-success</div></div>
+    <div class="kpi"><div class="kv" style="color:${deltaColor}">${cohortDelta != null ? (cohortDelta > 0 ? '+' : '') + cohortDelta : '--'}</div><div class="kl">Delta cohorte</div></div>
+  `;
+
+  if (!filtered.length){
+    const msg = stats.message || 'Aucune donnée outcomes.';
+    body.innerHTML = `<tr><td colspan="5" style="padding:16px;color:var(--muted);text-align:center">${msg}</td></tr>`;
+    const pageInfo = $('outcomes-page-info');
+    if (pageInfo) pageInfo.textContent = 'Page 1/1';
+    return;
+  }
+
+  const outcomeBadge = t => {
+    const x = String(t || 'n/a');
+    const bg = x === 'pilot_success' || x === 'funding_pass' ? '#1b8f5f'
+      : x === 'rejection' ? '#ca3f3f'
+      : x === 'proposal' || x === 'interview' ? '#0e88c0'
+      : '#748286';
+    return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${bg};color:#fff;font-size:11px;font-weight:700">${x}</span>`;
+  };
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / outcomesPageSize));
+  outcomesPage = Math.min(Math.max(1, outcomesPage), totalPages);
+  const start = (outcomesPage - 1) * outcomesPageSize;
+  const pageRows = filtered.slice(start, start + outcomesPageSize);
+  const pageInfo = $('outcomes-page-info');
+  if (pageInfo) pageInfo.textContent = `Page ${outcomesPage}/${totalPages}`;
+
+  body.innerHTML = pageRows.map(r => `
+    <tr data-sid="${r.sample_id || ''}" style="cursor:${r.sample_id ? 'pointer' : 'default'}">
+      <td style="padding:8px 6px;border-bottom:1px solid var(--border)">${r.sample_id || '--'}</td>
+      <td style="padding:8px 6px;border-bottom:1px solid var(--border)">${outcomeBadge(r.outcome_type)}</td>
+      <td style="padding:8px 6px;border-bottom:1px solid var(--border)">${r.pilot_name || '--'}</td>
+      <td style="padding:8px 6px;border-bottom:1px solid var(--border);color:${scoreColor(r.vertical_score)}">${r.vertical_score ?? '--'}</td>
+      <td style="padding:8px 6px;border-bottom:1px solid var(--border)">${r.outcome_date || r.created_at || '--'}</td>
+    </tr>
+  `).join('');
+
+  // Click row -> open corresponding sample modal for drill-down.
+  Array.from(body.querySelectorAll('tr[data-sid]')).forEach(tr => {
+    const sid = tr.getAttribute('data-sid') || '';
+    if (!sid) return;
+    tr.addEventListener('click', () => {
+      switchView('samples');
+      openModal(sid);
+    });
+  });
+}
+
+function exportOutcomesCsv() {
+  const rows = outcomesFilteredRows || [];
+  if (!rows.length) {
+    const statusEl = $('outcome-form-status');
+    if (statusEl) statusEl.textContent = 'Aucune ligne à exporter (après filtres).';
+    return;
+  }
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const header = ['sample_id', 'outcome_type', 'pilot_name', 'vertical_score', 'substance_score', 'status', 'outcome_date', 'created_at', 'notes'];
+  const csv = [header.join(',')].concat(rows.map(r => [
+    esc(r.sample_id), esc(r.outcome_type), esc(r.pilot_name), esc(r.vertical_score), esc(r.substance_score),
+    esc(r.status), esc(r.outcome_date), esc(r.created_at), esc(r.notes),
+  ].join(','))).join('\n');
+
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const now = new Date();
+  const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  a.href = url;
+  a.download = `outcomes-${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function addOutcomeFromForm() {
+  const sampleId = ($('outcome-sample-id')?.value || '').trim();
+  const outcomeType = ($('outcome-type')?.value || '').trim();
+  const pilotName = ($('outcome-pilot')?.value || '').trim();
+  const outcomeDate = ($('outcome-date')?.value || '').trim();
+  const statusEl = $('outcome-form-status');
+  if (!sampleId) {
+    if (statusEl) statusEl.textContent = 'Choisis un sample_id.';
+    return;
+  }
+
+  const btn = $('outcome-add-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '…';
+  }
+  if (statusEl) statusEl.textContent = 'Enregistrement outcome…';
+
+  try {
+    const r = await fetch('/api/outcomes', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        sample_id: sampleId,
+        outcome_type: outcomeType,
+        pilot_name: pilotName,
+        outcome_date: outcomeDate,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      if (statusEl) statusEl.textContent = `Erreur: ${d.error || r.status}`;
+      return;
+    }
+    if (statusEl) statusEl.textContent = `Outcome ajouté (#${d.id})`;
+    const pilotInput = $('outcome-pilot');
+    if (pilotInput) pilotInput.value = '';
+    outcomesData = await fetch('/api/outcomes?limit=50').then(x => x.json());
+    outcomesPage = 1;
+    renderOutcomesPanel();
+    if (statusEl) setTimeout(() => { if (statusEl.textContent.startsWith('Outcome ajouté')) statusEl.textContent = ''; }, 2200);
+  } catch (e) {
+    if (statusEl) statusEl.textContent = `Erreur réseau: ${e.message}`;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '+ Outcome';
+    }
+  }
+}
+
+function renderChips(){
+  const total = healthData?.total_samples ?? statsData.total;
+  const coach = healthData?.coach_samples;
+  const training = healthData?.training_data_samples;
+  const spoken = healthData?.spoken_audio_coverage_pct;
+  const video = healthData?.coach_video_coverage_pct;
+  const rel = healthData?.reliability_index;
+  const grade = healthData?.reliability_grade || '--';
+  const err = healthData?.recent_error_count;
+  const relClass = rel == null ? 'blue' : rel >= 85 ? 'green' : rel >= 70 ? 'blue' : rel >= 55 ? 'orange' : 'orange';
+  const coachChip = coach != null ? `<span class="hchip blue">${coach} coach</span>` : '';
+  const trainChip = training != null ? `<span class="hchip orange">${training} training</span>` : '';
+  $('header-chips').innerHTML=`<span class="hchip blue">${total} samples</span>${coachChip}${trainChip}<span class="hchip green">Voix ${spoken!=null?spoken+'%':'--'}</span><span class="hchip orange">Vidéo ${video!=null?video+'%':'--'}</span><span class="hchip ${relClass}">Fiabilité ${rel!=null?rel:'--'} (${grade})</span><span class="hchip ${err>0?'orange':'green'}">Logs err ${err!=null?err:'--'}</span>`;
+}
+
+function renderPresentation(){
+  const kpiHost = $('presentation-kpis');
+  const checksHost = $('presentation-checks');
+  const proofHost = $('presentation-proof');
+  const faqHost = $('presentation-faq');
+  const qualityBody = $('presentation-quality-body');
+  if(!presentationData){
+    kpiHost.innerHTML = '<p style="color:var(--muted)">Données de présentation indisponibles.</p>';
+    checksHost.innerHTML = '<p style="color:var(--muted)">Checks indisponibles.</p>';
+    proofHost.innerHTML = '<p style="color:var(--muted)">Preuves indisponibles.</p>';
+    faqHost.innerHTML = '<p style="color:var(--muted)">FAQ indisponible.</p>';
+    qualityBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Aucun rapport qualité trouvé.</td></tr>';
+    return;
+  }
+
+  const ex = presentationData.executive || {};
+  const latest = ex.latest_sample || {};
+  const best = ex.best_lipsync_report || {};
+  const reliability = ex.reliability_index;
+  const ready = ex.ready_for_demo;
+  const score = latest.score != null ? Math.round(latest.score) : '--';
+  const manifest = ex.manifest || {};
+
+  const integrations = (integrationData && integrationData.integrations) ? integrationData.integrations : [];
+  const healthyIntegrations = integrations.filter(i => i.status === 'healthy').length;
+  const criticalDown = (integrationData && integrationData.critical_down) ? integrationData.critical_down : [];
+  const qualityGrade = dataQualityData?.quality_grade || '--';
+  const qualityWarnings = dataQualityData?.total_warnings ?? '--';
+  const dimVariance = dataQualityData?.yc_dimension_variance || {};
+  const dimGrades = Object.values(dimVariance).map(x => x.consistency_grade).filter(Boolean);
+  const dimWeakCount = dimGrades.filter(g => g === 'C' || g === 'D').length;
+
+  kpiHost.innerHTML = `
+    <div class="pres-card" style="border:2px solid ${ready?'var(--green)':'var(--red)'}"><div class="pres-title">Status</div><div class="pres-value" style="color:${ready?'var(--green)':'var(--red)'}">${ready?'? PRÊT':'? À VÉRIFIER'}</div><div class="pres-sub">Prêt pour démo</div></div>
+    <div class="pres-card"><div class="pres-title">Fiabilité</div><div class="pres-value" style="color:${reliability>=85?'var(--green)':reliability>=70?'var(--blue)':'var(--orange)'}">${reliability ?? '--'}</div><div class="pres-sub">Grade ${ex.reliability_grade ?? '--'}</div></div>
+    <div class="pres-card"><div class="pres-title">Total samples</div><div class="pres-value">${ex.total_samples ?? '--'}</div><div class="pres-sub">Base démontrée</div></div>
+    <div class="pres-card"><div class="pres-title">Dernier score YC</div><div class="pres-value" style="color:${score==='--'?'var(--muted)':score>=75?'var(--green)':score>=50?'var(--yellow)':'var(--red)'}">${score}</div><div class="pres-sub">${latest.sample_id||'n/a'}</div></div>
+    <div class="pres-card"><div class="pres-title">Best lipsync</div><div class="pres-value" style="color:${(best.confidence||0)>=0.3?'var(--green)':'var(--red)'}">${best.confidence!=null?Number(best.confidence).toFixed(3):'--'}</div><div class="pres-sub">Confiance</div></div>
+    <div class="pres-card"><div class="pres-title">Manifest</div><div class="pres-value">${manifest.train ?? '--'}</div><div class="pres-sub">Train / ${manifest.val??'?'} / ${manifest.test??'?'}</div></div>
+  `;
+
+  const checks = presentationData.checks || {};
+  const checkItems = Object.entries(checks).map(([key, check]) => {
+    if(!check) return '';
+    const pass = check.pass;
+    const lbl = check.label || key;
+    let valStr = '';
+    if(typeof check.value === 'object' && check.value !== null){
+      const v = check.value;
+      if(v.train !== undefined) valStr = ` (T:${v.train} V:${v.val} T:${v.test})`;
+    } else {
+      valStr = ` ${check.value!=null?check.value.toFixed(1):'?'}${check.threshold!=null?' / '+check.threshold:''}`;
+    }
+    return `<li><span class="${pass?'ok':'ko'}">${pass?'?':'?'}</span> <span style="flex:1">${lbl}</span><span style="font-size:11px;color:var(--muted)">${valStr}</span></li>`;
+  }).join('');
+
+  checksHost.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div style="font-size:28px;font-weight:800;color:${ready?'var(--green)':'var(--red)'}">${ready?'?':'?'}</div>
+      <div>
+        <h3 style="font-size:13px;font-weight:600;color:var(--text)">${presentationData.summary_text || 'Pipeline checks'}</h3>
+        <p style="font-size:11px;color:var(--muted)">Tous les critères doivent être respectés avant toute démo externe.</p>
+      </div>
+    </div>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:6px">${checkItems}</ul>
+  `;
+
+  proofHost.innerHTML = `
+    <div class="pres-story-card">
+      <h4>Robustesse runtime</h4>
+      <div class="pres-story-metric">${healthyIntegrations}/${integrations.length || '--'}</div>
+      <p>Intégrations en état <b>healthy</b> (ASR, TTS, vidéo, non-verbal, FFmpeg).</p>
+      <div class="pres-story-note">Critiques down: ${criticalDown.length ? criticalDown.join(', ') : 'Aucune'}</div>
+    </div>
+    <div class="pres-story-card">
+      <h4>Qualité des données</h4>
+      <div class="pres-story-metric">${qualityGrade}</div>
+      <p>Grade qualité train/val/test issu des manifests, champs requis et vérification des fichiers audio.</p>
+      <div class="pres-story-note">Warnings: ${qualityWarnings}</div>
+    </div>
+    <div class="pres-story-card">
+      <h4>Stabilité scientifique</h4>
+      <div class="pres-story-metric">${dimWeakCount}</div>
+      <p>Dimensions YC avec cohérence faible (grades C/D) à surveiller pendant la calibration modèle.</p>
+      <div class="pres-story-note">Objectif court terme: réduire à 0–1 dimension faible.</div>
+    </div>
+    <div class="pres-story-card">
+      <h4>Narratif business</h4>
+      <p>${ready ? 'Le système est prêt pour des démonstrations investisseurs cadrées.' : 'Le système est prometteur mais nécessite encore un durcissement avant diffusion externe large.'}</p>
+      <div class="pres-story-note">Base actuelle: ${ex.total_samples ?? '--'} samples exploitables.</div>
+    </div>
+  `;
+
+  const faqItems = [
+    {
+      q: 'Est-ce fiable techniquement ?',
+      a: `Indice de fiabilité: <b>${reliability ?? '--'}</b> (grade ${ex.reliability_grade ?? '--'}). ${criticalDown.length ? `Attention: ${criticalDown.join(', ')}.` : 'Aucune intégration critique indisponible.'}`,
+    },
+    {
+      q: 'Le scoring est-il explicable ?',
+      a: 'Oui. Le produit expose des diagnostics par session et par tour (dimension, sévérité, message explicatif) pour audit humain et itération scientifique.',
+    },
+    {
+      q: 'Le dataset est-il propre ?',
+      a: `Qualité dataset: <b>${qualityGrade}</b> avec ${qualityWarnings} warning(s). Les manifests train/val/test sont contrôlés automatiquement.`,
+    },
+    {
+      q: 'Quel risque principal actuel ?',
+      a: `${dimWeakCount > 0 ? `${dimWeakCount} dimension(s) YC montrent une variabilité à réduire.` : 'Variabilité YC sous contrôle sur les dimensions observées.'} Priorité: calibration continue sur la cohérence des scores.`,
+    },
+    {
+      q: 'Pourquoi ce produit a une valeur business ?',
+      a: 'Il convertit un coaching subjectif en métriques actionnables (progression, non-verbal, readiness), utiles pour incubateurs, écoles et entrepreneurs en préparation de levée.',
+    },
+  ];
+
+  faqHost.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="font-size:26px;font-weight:800;color:var(--accent-2)">FAQ anti-objections</div>
+    </div>
+    <div class="pres-faq">
+      ${faqItems.map(item => `<div class="faq-item"><div class="faq-q">${item.q}</div><div class="faq-a">${item.a}</div></div>`).join('')}
+    </div>
+  `;
+
+  const reports = presentationData.quality_reports || [];
+  if(!reports.length){
+    qualityBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center">Aucun rapport qualité trouvé.</td></tr>';
+    return;
+  }
+  qualityBody.innerHTML = reports.slice(0,5).map(r=>`
+    <tr>
+      <td style="font-size:11px">${r.name}</td>
+      <td style="font-size:11px">${r.source_run||'--'}</td>
+      <td style="color:${(r.confidence||0)>=0.3?'var(--green)':'var(--red)'}; font-weight:600">${r.confidence!=null?Number(r.confidence).toFixed(3):'--'}</td>
+      <td style="font-size:11px">${r.offset ?? '--'}</td>
+      <td style="font-size:11px">${r.min_dist!=null?Number(r.min_dist).toFixed(3):'--'}</td>
+    </tr>
+  `).join('');
+}
+
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  if(id === 'training') { refreshTrainingStatus().catch(err => console.error('Error loading training status:', err)); }
+}
+
+async function refreshTrainingStatus() {
+  try {
+    const resp = await fetch('/api/training/status');
+    const statusData = await resp.json();
+    
+    $('training-status').textContent = statusData.status === 'running' ? '? En cours' : statusData.status === 'stopped' ? '? Arrêté' : '? Erreur';
+    $('training-status').style.color = statusData.status === 'running' ? 'var(--green)' : statusData.status === 'stopped' ? 'var(--muted)' : 'var(--red)';
+    
+    $('training-pid').textContent = statusData.pid || '–';
+    $('training-uptime').textContent = statusData.uptime_sec ? fmtTime(statusData.uptime_sec) : '–';
+    $('training-memory').textContent = statusData.memory_mb ? statusData.memory_mb + ' MB' : '–';
+    // Show sample generation progress
+    if (statusData.total_generated != null) {
+      const runs = statusData.sample_counts_by_run || {};
+      const parts = Object.entries(runs).map(([k,v]) => v + ' (' + k.replace('raw_training_','') + ')');
+      $('training-generated').textContent = statusData.total_generated + (parts.length ? ' ? ' + parts.join(', ') : '');
+    } else {
+      $('training-generated').textContent = '–';
+    }
+    
+    await refreshTrainingLogs();
+    
+  } catch(e) {
+    console.error('Failed to load training status:', e);
+    $('training-status').textContent = '? Erreur';
+    $('training-status').style.color = 'var(--red)';
+  }
+}
+
+async function refreshTrainingLogs() {
+  try {
+    const resp = await fetch('/api/training/logs');
+    const logsData = await resp.json();
+    
+    const tbody = $('training-logs-body');
+    if(!logsData.entries || logsData.entries.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--muted)">Aucun log</td></tr>`;
+      return;
+    }
+    
+    tbody.innerHTML = logsData.entries.map(entry => {
+      const statusColor = entry.status === 'success' ? 'var(--green)' : entry.status === 'error' ? 'var(--red)' : 'var(--yellow)';
+      const ts = entry.start_ts ? new Date(entry.start_ts * 1000).toLocaleString('fr-FR', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+      return `<tr style="border-bottom:1px solid rgba(45,50,80,.4)">
+        <td style="padding:10px 6px"><span style="color:${statusColor};font-weight:600">${entry.status || '–'}</span></td>
+        <td style="padding:10px 6px">${entry.pass_number || '–'}</td>
+        <td style="padding:10px 6px;color:var(--muted);font-size:11px">${entry.reason || '–'}</td>
+        <td style="padding:10px 6px">${entry.elapsed_sec ? Math.round(entry.elapsed_sec) : '–'}</td>
+        <td style="padding:10px 6px;color:var(--muted);font-size:11px">${entry.config ? entry.config.split('/').pop() : '–'}</td>
+        <td style="padding:10px 6px;color:var(--muted);font-size:11px">${ts}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    console.error('Failed to load training logs:', e);
+    $('training-logs-body').innerHTML = `<tr><td colspan="6" style="padding:20px;text-align:center;color:var(--red)">Erreur de chargement</td></tr>`;
+  }
+}
+
+// -- Analyser view ----------------------------------------------------------
+let analyzeActiveTab = 'file';
+let analyzeFile = null;
+
+document.querySelectorAll('.analyze-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    analyzeActiveTab = tab.dataset.atab;
+    document.querySelectorAll('.analyze-tab').forEach(t => t.classList.toggle('active', t.dataset.atab === analyzeActiveTab));
+    document.querySelectorAll('.analyze-input-panel').forEach(p => p.classList.toggle('active', p.id === 'analyze-panel-' + analyzeActiveTab));
+    updateAnalyzeBtn();
+  });
+});
+
+function updateAnalyzeBtn() {
+  const btn = $('analyze-btn');
+  if (analyzeActiveTab === 'file') btn.disabled = !analyzeFile;
+  else if (analyzeActiveTab === 'url') btn.disabled = !($('analyze-url-input').value.trim());
+  else btn.disabled = !($('analyze-text-input').value.trim());
+}
+
+const dropZone = $('analyze-drop-zone');
+const fileInput = $('analyze-file-input');
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) { analyzeFile = f; $('analyze-filename').textContent = '? ' + f.name; updateAnalyzeBtn(); }
+});
+fileInput.addEventListener('change', () => {
+  analyzeFile = fileInput.files[0] || null;
+  $('analyze-filename').textContent = analyzeFile ? '? ' + analyzeFile.name : '';
+  updateAnalyzeBtn();
+});
+$('analyze-url-input').addEventListener('input', updateAnalyzeBtn);
+$('analyze-text-input').addEventListener('input', updateAnalyzeBtn);
+
+$('analyze-btn').addEventListener('click', async () => {
+  const btn = $('analyze-btn');
+  const statusEl = $('analyze-status');
+  const resultEl = $('analyze-result');
+  btn.disabled = true;
+  statusEl.textContent = 'Analyse en cours…';
+  resultEl.style.display = 'none';
+
+  const fd = new FormData();
+  if (analyzeActiveTab === 'file' && analyzeFile) {
+    fd.append('video', analyzeFile, analyzeFile.name);
+  } else if (analyzeActiveTab === 'url') {
+    fd.append('url', $('analyze-url-input').value.trim());
+  } else {
+    fd.append('transcript', $('analyze-text-input').value.trim());
+  }
+
+  try {
+    const res = await fetch('/api/analyze', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      statusEl.textContent = '? ' + (data.error || 'Erreur serveur');
+      statusEl.style.color = 'var(--bad)';
+      return;
+    }
+    statusEl.textContent = '';
+    renderAnalyzeResult(data, resultEl);
+    resultEl.style.display = 'block';
+  } catch(e) {
+    statusEl.textContent = '? Erreur réseau : ' + e.message;
+    statusEl.style.color = 'var(--bad)';
+  } finally {
+    updateAnalyzeBtn();
+  }
+});
+
+function renderAnalyzeResult(d, host) {
+  const YCL = {problem:'Problème',solution:'Solution',market:'Marché',traction:'Traction',business_model:'Modèle éco',team:'Équipe',ask:'Ask / Levée',unique_insight:'Insight'};
+  const sc = d.vertical_score;
+  const dims = d.dimensions || {};
+  const fb = d.feedback || {};
+  const ev = d.evidence || {};
+  const plan = d.plan || {};
+  const weaknessRanking = plan.weakness_ranking || [];
+  const targetedTraining = plan.targeted_training || [];
+
+  const dimsHTML = Object.entries(dims).map(([k,v]) => {
+    const col = ycColor(v);
+    const evText = (ev[k] || []).join(', ');
+    return `<div class="yc-dim">
+      <span class="yc-dim-label">${YCL[k]||k}</span>
+      <div class="yc-dim-bar"><div class="yc-dim-fill" style="width:${v}%;background:${col}"></div></div>
+      <span class="yc-dim-val" style="color:${col}">${Math.round(v)}</span>
+      <span class="yc-dim-ev">${evText ? '? '+evText : '<span style="color:var(--bad)">? aucun signal</span>'}</span>
+    </div>`;
+  }).join('');
+
+  const section = (icon, title, items, cls) => items && items.length
+    ? `<div class="analyze-feedback-section"><div class="analyze-feedback-title">${icon} ${title}</div><ul class="feedback-list ${cls}">${items.map(t=>`<li>${humanizeFeedbackText(t)}</li>`).join('')}</ul></div>`
+    : '';
+
+  const weaknessHTML = weaknessRanking.length
+    ? `<div class="analyze-feedback-section"><div class="analyze-feedback-title">?? Faiblesses prioritaires</div>
+      <table class="quality"><thead><tr><th>Dimension</th><th>Score</th><th>Impact</th><th>Sévérité</th></tr></thead><tbody>
+      ${weaknessRanking.map(w=>`<tr><td>${w.label||w.dimension}</td><td>${Math.round(w.score||0)}</td><td>${w.impact_weight||0}</td><td><b style="color:var(--bad)">${w.severity_index||0}</b></td></tr>`).join('')}
+      </tbody></table></div>`
+    : '';
+
+  const trainingHTML = targetedTraining.length
+    ? `<div class="analyze-feedback-section"><div class="analyze-feedback-title">?? Entraînement ciblé</div>
+      <div class="pres-faq">${targetedTraining.map(t=>`<div class="faq-item"><div class="faq-q">${t.label} • ${t.difficulty} • ${t.estimated_minutes} min</div><div class="faq-a">${(t.exercise_set||[]).map(x=>`• ${x}`).join('<br>')}</div></div>`).join('')}</div>
+      </div>`
+    : '';
+
+  const loopSummaryHTML = plan.loop
+    ? `<div class="analyze-feedback-section"><div class="analyze-feedback-title">?? Boucle d'amélioration</div><div class="faq-item"><div class="faq-a"><b>${plan.loop.principle||''}</b><br>${(plan.loop.stages||[]).join(' ? ')}</div></div></div>`
+    : '';
+
+  host.innerHTML = `<div class="analyze-result">
+    <div class="analyze-score-row">
+      <div>
+        <div class="analyze-score-big" style="color:${ycColor(sc)}">${sc != null ? Math.round(sc) : '--'}</div>
+        <div class="analyze-score-label">Score YC global / 100</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Score de fond (8 dimensions YC)</div>
+        <div style="font-size:22px;font-weight:800;color:${ycColor(d.substance_score)}">${d.substance_score != null ? Math.round(d.substance_score) : '--'}</div>
+      </div>
+      <div>
+        <span class="badge ${d.source==='file'?'badge-video':d.source==='url'?'badge-piper':'badge-run'}">${d.source}</span>
+      </div>
+    </div>
+    <div class="analyze-dims">${dimsHTML}</div>
+    ${section('??','Points forts', fb.highlights, 'highlights')}
+    ${section('??','Points critiques', fb.critical_points, 'critical')}
+    ${section('??','Conseils concrets', fb.concrete_advice, 'advice')}
+    ${section('??','Prochaines étapes', fb.next_steps, 'nexts')}
+    ${weaknessHTML}
+    ${trainingHTML}
+    ${loopSummaryHTML}
+    ${plan.next_step ? `<div class="faq-item" style="margin-top:8px;border-left:4px solid var(--accent)"><div class="faq-q">Next best step</div><div class="faq-a"><b>${plan.next_step}</b></div></div>` : ''}
+    ${d.transcript ? `<details style="margin-top:8px"><summary style="font-size:12px;color:var(--muted);cursor:pointer;font-weight:700">Transcription analysée</summary><div class="analyze-transcript-box">${d.transcript}</div></details>` : ''}
+  </div>`;
+}
+
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>switchView(btn.dataset.view)));
+$('modal-close').addEventListener('click',closeModal);
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+$('coach-start-btn').addEventListener('click', ()=>{ startCoachSession().catch(err=>setCoachStatus(String(err), true)); });
+$('coach-finalize-btn').addEventListener('click', ()=>{ finalizeCoachSession().catch(err=>setCoachStatus(String(err), true)); });
+$('coach-record-btn').addEventListener('click', ()=>{ startCoachRecording().catch(err=>setCoachStatus(String(err), true)); });
+$('coach-stop-btn').addEventListener('click', stopCoachRecording);
+$('coach-voice-toggle-btn').addEventListener('click', ()=>setCoachVoiceEnabled(!coachState.voiceEnabled));
+$('coach-voice-preset').addEventListener('change', e=>{ applyCoachVoicePreset(String(e.target.value || 'auto')); });
+$('coach-voice-lang').addEventListener('change', e=>{ coachState.voiceLangMode = String(e.target.value || 'auto'); });
+$('coach-voice-select').addEventListener('change', e=>{ coachState.voiceName = String(e.target.value || ''); });
+$('coach-session-mode').addEventListener('change', e=>{ updateLiveModeBadge(String(e.target.value || 'standard')); });
+$('coach-session-mode').addEventListener('change', e=>{
+  const mode = String(e.target.value || 'standard');
+  coachState.sessionMode = mode;
+  coachState.liveFlowPhase = mode === 'live_training' ? 'pitch_live' : 'qa';
+  updateLivePhaseUi();
+});
+$('coach-tracking-view').addEventListener('change', e=>{ setTrackingPanelVisibility(String(e.target.value || 'off')); });
+$('coach-webcam-btn').addEventListener('click', ()=>toggleCoachWebcam());
+$('training-refresh-btn').addEventListener('click', ()=>refreshTrainingStatus().catch(err=>console.error('Refresh failed:', err)));
+$('outcomes-refresh-btn')?.addEventListener('click', async ()=>{
+  try {
+    outcomesData = await fetch('/api/outcomes?limit=50').then(r => r.json());
+    renderOutcomesPanel();
+  } catch (e) {
+    console.error('Outcomes refresh failed:', e);
+  }
+});
+$('outcomes-filter-type')?.addEventListener('change', renderOutcomesPanel);
+$('outcomes-filter-from')?.addEventListener('change', renderOutcomesPanel);
+$('outcomes-filter-to')?.addEventListener('change', renderOutcomesPanel);
+$('outcomes-filter-score-min')?.addEventListener('input', ()=>{ outcomesPage = 1; renderOutcomesPanel(); });
+$('outcomes-filter-score-max')?.addEventListener('input', ()=>{ outcomesPage = 1; renderOutcomesPanel(); });
+$('outcomes-sort')?.addEventListener('change', renderOutcomesPanel);
+$('outcomes-page-size')?.addEventListener('change', ()=>{
+  outcomesPageSize = parseInt($('outcomes-page-size').value, 10) || 25;
+  outcomesPage = 1;
+  saveOutcomesFilterState();
+  renderOutcomesPanel();
+});
+$('outcomes-page-prev')?.addEventListener('click', ()=>{
+  outcomesPage = Math.max(1, outcomesPage - 1);
+  renderOutcomesPanel();
+});
+$('outcomes-page-next')?.addEventListener('click', ()=>{
+  outcomesPage += 1;
+  renderOutcomesPanel();
+});
+$('outcomes-filter-clear')?.addEventListener('click', ()=>{
+  if ($('outcomes-filter-type')) $('outcomes-filter-type').value = 'all';
+  if ($('outcomes-filter-from')) $('outcomes-filter-from').value = '';
+  if ($('outcomes-filter-to')) $('outcomes-filter-to').value = '';
+  if ($('outcomes-filter-score-min')) $('outcomes-filter-score-min').value = '';
+  if ($('outcomes-filter-score-max')) $('outcomes-filter-score-max').value = '';
+  if ($('outcomes-sort')) $('outcomes-sort').value = 'date_desc';
+  outcomesPage = 1;
+  saveOutcomesFilterState();
+  renderOutcomesPanel();
+});
+$('outcomes-export-btn')?.addEventListener('click', exportOutcomesCsv);
+$('outcome-add-btn')?.addEventListener('click', ()=>{ addOutcomeFromForm().catch(e => console.error('Outcome add failed:', e)); });
+$('training-start-btn').addEventListener('click', async ()=>{
+  const limit = prompt('Nombre de vidéos à analyser:', '100');
+  if (!limit) return;
+  try {
+    const r = await fetch('/api/training/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({limit: parseInt(limit)||100})});
+    const d = await r.json();
+    if (!r.ok) { alert('Erreur: ' + (d.error || r.status)); return; }
+    alert('Training démarré — PID ' + d.pid);
+    await refreshTrainingStatus();
+  } catch(e) { alert('Erreur réseau: ' + e.message); }
+});
+$('training-stop-btn').addEventListener('click', async ()=>{
+  if (!confirm('Arrêter le training en cours ?')) return;
+  try {
+    const r = await fetch('/api/training/stop', {method:'POST'});
+    const d = await r.json();
+    alert(d.status === 'stopped' ? 'Training arrêté.' : (d.message || d.status));
+    await refreshTrainingStatus();
+  } catch(e) { alert('Erreur réseau: ' + e.message); }
+});
+$('training-manifests-btn').addEventListener('click', async ()=>{
+  try {
+    const r = await fetch('/api/training/generate_manifests', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({})});
+    const d = await r.json();
+    if (!r.ok) { alert('Erreur: ' + (d.error || r.status)); return; }
+    const s = d.splits || {};
+    alert(`? Manifests générés (${d.total_eligible} samples)\n• train: ${s.train||0}\n• val: ${s.val||0}\n• test: ${s.test||0}`);
+  } catch(e) { alert('Erreur réseau: ' + e.message); }
+});
+$('training-rescore-btn').addEventListener('click', async ()=>{
+  if (!confirm('Rescorer tous les samples avec le modèle YC mis à jour ?\n(Ré-calcule content_analysis + vertical_score sur tous les .sample.json)')) return;
+  $('training-rescore-btn').textContent = '? Rescoring…';
+  $('training-rescore-btn').disabled = true;
+  try {
+    const r = await fetch('/api/training/rescore', {method:'POST'});
+    const d = await r.json();
+    if (!r.ok) { alert('Erreur: ' + (d.error || r.status)); return; }
+    alert(`? Rescore terminé\n• ${d.updated} samples mis à jour\n• ${d.skipped_no_transcript || 0} sans transcription\n• ${d.errors || 0} erreurs`);
+    await loadAll();
+  } catch(e) { alert('Erreur réseau: ' + e.message); }
+  finally {
+    $('training-rescore-btn').textContent = '? Rescore All';
+    $('training-rescore-btn').disabled = false;
+  }
+});
+function closeModal(){$('overlay').classList.remove('open');if(radarChart){radarChart.destroy();radarChart=null;}if(barChart){barChart.destroy();barChart=null;}}
+if (window.speechSynthesis) {
+  applyCoachVoicePreset('auto');
+  populateCoachVoiceOptions();
+  if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = populateCoachVoiceOptions;
+  }
+}
+loadCoachAvatarCatalog().then(()=>{
+  setCoachAvatarExpression('neutral');
+});
+updateLiveModeBadge($('coach-session-mode')?.value || 'standard');
+setTrackingPanelVisibility($('coach-tracking-view')?.value || 'compact');
+loadAll();
+</script>
+const PROJECTX_TOKEN_KEY = 'px_token';
+
+function getProjectXToken() {
+  return sessionStorage.getItem(PROJECTX_TOKEN_KEY) || '';
+}
+
+function buildLoginRedirect() {
+  return `/login?next=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`;
+}
+
+function redirectToLogin(clearToken = false) {
+  if (clearToken) {
+    sessionStorage.removeItem(PROJECTX_TOKEN_KEY);
+  }
+  window.location.replace(buildLoginRedirect());
+}
+
+(function bootstrapProjectXAuth() {
+  const token = getProjectXToken();
+  if (!token) {
+    redirectToLogin();
+    return;
+  }
+
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = async function projectXFetch(input, init) {
+    let requestUrl = '';
+    if (typeof input === 'string') {
+      requestUrl = input;
+    } else if (input instanceof Request) {
+      requestUrl = input.url;
+    }
+
+    const isProtectedApi = requestUrl.startsWith('/api/') || requestUrl.includes(`${window.location.origin}/api/`);
+    if (!isProtectedApi) {
+      return originalFetch(input, init);
+    }
+
+    const headers = new Headers(input instanceof Request ? input.headers : (init && init.headers) || undefined);
+    headers.set('X-API-Token', getProjectXToken());
+
+    const response = await originalFetch(input instanceof Request ? new Request(input, { headers }) : input, {
+      ...(init || {}),
+      headers,
+    });
+
+    if (response.status === 401 || response.status === 503) {
+      redirectToLogin(true);
+    }
+    return response;
+  };
+})();
+
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>Project X &middot; coaching live &middot; prototype avanc&eacute;</div>
+    <div>Priv&eacute; par conception &middot; Compr&eacute;hension temps r&eacute;el &middot; Coaching adaptatif</div>
+  </div>
+</footer>
+</body>
+</html>

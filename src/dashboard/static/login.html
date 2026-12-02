@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion — Project X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#17353b;--teal2:#1a4a52;--amber:#dd5a2f;--amber2:#ef7d47;--text:#132127;--muted:#52686f;--line:rgba(214,206,190,.9);}
+html,body{height:100%;font-family:"IBM Plex Sans",sans-serif;color:var(--text);}
+body{display:flex;min-height:100vh;background:#f7f4ef;}
+.brand-panel{width:42%;flex-shrink:0;background:linear-gradient(160deg,#0d2228 0%,#17353b 40%,#1a4a52 70%,#0f3040 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px 52px;}
+.brand-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 500px at 10% 10%,rgba(221,90,47,.18),transparent 55%),radial-gradient(500px 400px at 90% 80%,rgba(27,143,95,.12),transparent 50%);}
+.brand-panel::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.04;background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:64px 64px;}
+.brand-panel-inner{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;height:100%;}
+.brand-logo{display:flex;align-items:center;gap:14px;text-decoration:none;}
+.brand-logo-mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.15);font-family:"Syne",sans-serif;font-weight:800;font-size:17px;letter-spacing:.08em;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15);}
+.brand-logo-text strong{display:block;font-family:"Syne",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#fff;}
+.brand-logo-text span{font-size:12px;color:rgba(255,255,255,.5);}
+.brand-headline{padding:40px 0 32px;}
+.brand-headline h2{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(26px,3vw,40px);color:#fff;line-height:1.12;margin-bottom:16px;}
+.brand-headline h2 em{font-style:normal;color:#ef7d47;}
+.brand-headline p{font-size:15px;color:rgba(255,255,255,.52);line-height:1.7;max-width:320px;}
+.brand-features{display:flex;flex-direction:column;gap:12px;}
+.brand-feat{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);}
+.brand-feat-icon{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.1);}
+.brand-feat-icon svg{width:17px;height:17px;color:rgba(255,255,255,.8);}
+.brand-feat-copy strong{display:block;font-size:13px;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:2px;}
+.brand-feat-copy span{font-size:12px;color:rgba(255,255,255,.42);}
+.brand-footer{font-size:11px;color:rgba(255,255,255,.22);font-family:"Space Grotesk",sans-serif;letter-spacing:.05em;padding-top:20px;}
+.form-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 40px;background:#faf7f2;overflow-y:auto;}
+.form-shell{width:100%;max-width:400px;}
+.form-back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:36px;transition:color .15s;font-family:"Space Grotesk",sans-serif;}
+.form-back:hover{color:var(--text);}
+.form-back svg{width:16px;height:16px;}
+.form-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-family:"Space Grotesk",sans-serif;margin-bottom:10px;}
+.form-title{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(28px,3vw,38px);color:var(--text);margin-bottom:8px;line-height:1.1;}
+.form-sub{font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.6;}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px 36px 30px;box-shadow:0 4px 32px rgba(40,34,23,.06);}
+.form-group{margin-bottom:20px;}
+.form-label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-family:"Space Grotesk",sans-serif;font-weight:700;}
+.form-input{width:100%;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.02);border:1px solid rgba(0,0,0,.1);color:var(--text);font-family:inherit;font-size:14px;transition:border-color .2s,box-shadow .2s;}
+.form-input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(221,90,47,.1);}
+.btn-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 20px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#fff;font-family:"Syne",sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 28px rgba(221,90,47,.28);transition:transform .2s,box-shadow .2s,opacity .2s;}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 36px rgba(221,90,47,.36);}
+.btn-submit:disabled{opacity:.6;cursor:wait;}
+.error-msg{background:rgba(221,90,47,.07);color:#c0452a;padding:12px 16px;border-radius:12px;font-size:13px;text-align:center;margin-bottom:20px;border:1px solid rgba(221,90,47,.18);display:none;}
+.success-banner{background:rgba(22,163,74,.07);color:#166534;padding:12px 16px;border-radius:12px;font-size:13px;text-align:center;margin-bottom:20px;border:1px solid rgba(22,163,74,.18);display:none;}
+.form-links{text-align:center;font-size:13px;color:var(--muted);margin-top:22px;font-family:"Space Grotesk",sans-serif;line-height:1.9;}
+.form-links a,.link-btn{color:var(--amber);text-decoration:none;font-weight:600;transition:color .15s;background:none;border:none;padding:0;cursor:pointer;font-size:13px;font-family:"Space Grotesk",sans-serif;}
+.form-links a:hover,.link-btn:hover{color:#b8461f;}
+.form-divider{border:none;border-top:1px solid var(--line);margin:26px 0;}
+.waitlist-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:0 2px 16px rgba(40,34,23,.04);}
+.waitlist-card h3{font-family:"Syne",sans-serif;font-weight:800;font-size:16px;color:var(--text);margin-bottom:4px;}
+.waitlist-card p{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.waitlist-row{display:flex;gap:8px;}
+.waitlist-row .form-input{flex:1;border-radius:999px;padding:12px 18px;}
+.btn-waitlist{background:rgba(23,53,59,.08);color:var(--teal);border:1px solid rgba(23,53,59,.15);border-radius:999px;padding:0 20px;font-family:"Syne",sans-serif;text-transform:uppercase;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap;}
+.btn-waitlist:hover{background:rgba(23,53,59,.14);}
+#waitlistMsg{font-size:13px;margin-top:10px;display:none;font-family:"Space Grotesk",sans-serif;}
+.success{color:#166534;font-weight:600;} .fail{color:#c0452a;}
+.panel-sub{color:var(--muted);font-size:14px;text-align:center;margin:0 0 0;font-family:"Space Grotesk",sans-serif;}
+@media(max-width:800px){body{flex-direction:column;}.brand-panel{width:100%;min-height:auto;padding:28px 24px 24px;}.brand-headline{padding:20px 0 0;}.brand-features{display:none;}.brand-footer{display:none;}.form-panel{padding:32px 20px;}.form-back{margin-bottom:24px;}.form-card{padding:28px 20px;}}
+</style>
+</head>
+<body>
+<aside class="brand-panel">
+  <div class="brand-panel-inner">
+    <a class="brand-logo" href="/">
+      <div class="brand-logo-mark">PX</div>
+      <div class="brand-logo-text">
+        <strong>Project X</strong>
+        <span>Live coaching IA</span>
+      </div>
+    </a>
+    <div class="brand-headline">
+      <h2>Entraîne-toi comme<br>un <em>athlète</em> du pitch.</h2>
+      <p>Feedback multimodal en temps réel — analyse vocale, posture, eye contact et structure narrative. Données isolées.</p>
+    </div>
+    <div class="brand-features">
+      <div class="brand-feat">
+        <div class="brand-feat-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></div>
+        <div class="brand-feat-copy"><strong>Coaching vidéo live</strong><span>Caméra + micro analysés en temps réel</span></div>
+      </div>
+      <div class="brand-feat">
+        <div class="brand-feat-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+        <div class="brand-feat-copy"><strong>Score & progression</strong><span>Comparaison session par session</span></div>
+      </div>
+      <div class="brand-feat">
+        <div class="brand-feat-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div>
+        <div class="brand-feat-copy"><strong>Données isolées</strong><span>Rien n'est partagé ni exploité</span></div>
+      </div>
+    </div>
+    <p class="brand-footer">© 2026 Project X · Accès privé</p>
+  </div>
+</aside>
+<section class="form-panel">
+  <div class="form-shell">
+    <div class="lang-toggle" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px">
+      <button id="langFr" type="button" class="btn-waitlist" onclick="setLang('fr')">FR</button>
+      <button id="langEn" type="button" class="btn-waitlist" onclick="setLang('en')">EN</button>
+    </div>
+    <a class="form-back" href="/"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> <span id="txtHome">Accueil</span></a>
+    <p class="form-eyebrow" id="txtPrivateArea">Espace privé</p>
+    <h1 class="form-title" id="txtTitle">Connexion</h1>
+    <p class="form-sub" id="formSubText">Reprends ton entraînement là où tu t'es arrêté.</p>
+    <div class="form-card">
+      <div id="errorMsg" class="error-msg"></div>
+      <form id="loginForm" onsubmit="event.preventDefault(); login();">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="email" required class="form-input" placeholder="jean@exemple.com" autocomplete="email">
+        </div>
+        <div class="form-group" style="margin-bottom:28px;">
+          <label class="form-label" id="txtPasswordLabel">Mot de passe</label>
+          <input type="password" id="pwd" required class="form-input" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button type="submit" id="btnSubmit" class="btn-submit"><span id="txtLoginBtn">Se connecter</span> <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+      </form>
+      <form id="resetForm" style="display:none" onsubmit="event.preventDefault(); requestReset();">
+        <div id="resetSuccess" class="success-banner">Si cet email existe, un lien vient d'être envoyé !</div>
+        <p id="txtResetHint" style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;">Saisis ton email — on t'envoie un lien valable 1 heure.</p>
+        <div class="form-group" style="margin-bottom:28px;">
+          <label class="form-label">Email</label>
+          <input type="email" id="resetEmail" required class="form-input" placeholder="jean@exemple.com">
+        </div>
+        <button type="submit" id="btnReset" class="btn-submit" data-base-label="Envoyer le lien">Envoyer le lien</button>
+      </form>
+      <div class="form-links">
+        <span id="forgotLink"><button id="txtForgot" class="link-btn" type="button" onclick="showForgot()">Mot de passe oublié ?</button></span>
+        <span id="backToLogin" style="display:none"><button id="txtBack" class="link-btn" type="button" onclick="showLogin()">← Retour</button></span>
+        <span id="txtCodeLink">&nbsp;·&nbsp; J'ai un code !</span> <a id="txtCreateProfile" href="/register">Créer mon profil</a>
+      </div>
+    </div>
+    <hr class="form-divider">
+    <div class="waitlist-card">
+      <h3 id="txtNoKey">Pas encore de clé ?</h3>
+      <p id="txtWaitlistDesc">On t'invite dès qu'il y a de la place.</p>
+      <form id="waitlistForm" onsubmit="event.preventDefault(); joinWaitlist();" class="waitlist-row">
+        <input type="email" id="waitlistEmail" required class="form-input" placeholder="ton@email.com" autocomplete="email">
+        <button type="submit" id="btnWaitlist" class="btn-waitlist">Rejoindre</button>
+      </form>
+      <div id="waitlistMsg"></div>
+    </div>
+  </div>
+</section>
+<script>
+const I18N={fr:{home:'Accueil',privateArea:'Espace privé',title:'Connexion',subLogin:"Reprends ton entraînement là où tu t'es arrêté.",subReset:'Réinitialisation du mot de passe.',pwd:'Mot de passe',loginBtn:'Se connecter',loginLoading:'Connexion…',badCreds:'Identifiants incorrects.',network:'Erreur réseau.',resetHint:"Saisis ton email — on t'envoie un lien valable 1 heure.",resetSend:'Envoyer le lien',resetSending:'Envoi…',resetOk:"Si cet email existe, un lien vient d'être envoyé !",forgot:'Mot de passe oublié ?',back:'← Retour',codeLink:' · J\'ai un code !',createProfile:'Créer mon profil',noKey:'Pas encore de clé ?',waitDesc:"On t'invite dès qu'il y a de la place.",waitJoin:'Rejoindre',waitOk:"Super ! On t'enverra une clé bientôt.",waitErr:'Erreur…'},en:{home:'Home',privateArea:'Private area',title:'Sign in',subLogin:'Resume your training where you left off.',subReset:'Password reset.',pwd:'Password',loginBtn:'Sign in',loginLoading:'Signing in…',badCreds:'Invalid credentials.',network:'Network error.',resetHint:'Enter your email. We will send a link valid for 1 hour.',resetSend:'Send link',resetSending:'Sending…',resetOk:'If this email exists, a reset link has been sent.',forgot:'Forgot password?',back:'← Back',codeLink:' · I have a code!',createProfile:'Create my profile',noKey:'No key yet?',waitDesc:'We will invite you as soon as a slot is available.',waitJoin:'Join',waitOk:'Great! We will send you a key soon.',waitErr:'Error…'}};
+let _lang='fr';
+function t(k){return (I18N[_lang]&&I18N[_lang][k])||I18N.fr[k]||k;}
+function setLang(lang){_lang=(lang==='en')?'en':'fr';try{localStorage.setItem('px_ui_lang',_lang);}catch(e){}document.documentElement.lang=_lang;const map={txtHome:'home',txtPrivateArea:'privateArea',txtTitle:'title',txtPasswordLabel:'pwd',txtLoginBtn:'loginBtn',txtResetHint:'resetHint',txtForgot:'forgot',txtBack:'back',txtCreateProfile:'createProfile',txtNoKey:'noKey',txtWaitlistDesc:'waitDesc'};Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key);});const codeEl=document.getElementById('txtCodeLink');if(codeEl)codeEl.innerHTML='&nbsp;'+t('codeLink');const sub=document.getElementById('formSubText');if(sub&&document.getElementById('loginForm').style.display!=='none')sub.textContent=t('subLogin');const btnReset=document.getElementById('btnReset');if(btnReset&&!btnReset.disabled)btnReset.textContent=t('resetSend');const btnWait=document.getElementById('btnWaitlist');if(btnWait&&!btnWait.disabled)btnWait.textContent=t('waitJoin');const fr=document.getElementById('langFr');const en=document.getElementById('langEn');if(fr)fr.style.opacity=_lang==='fr'?'1':'.65';if(en)en.style.opacity=_lang==='en'?'1':'.65';}
+function resolvePostAuthPath(u){const r=String((u&&u.role)||'').toLowerCase();if(r==='admin')return'/admin';if(r==='instructor')return'/instructor';if(r==='institution')return'/institution';return'/dashboard';}
+async function login(){const btn=document.getElementById('btnSubmit');const err=document.getElementById('errorMsg');btn.disabled=true;document.getElementById('txtLoginBtn').textContent=t('loginLoading');err.style.display='none';try{const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('pwd').value})});if(res.ok){const p=await res.json();const params=new URLSearchParams(window.location.search);window.location.href=params.get('next')||resolvePostAuthPath(p.user||{});}else{const d=await res.json();err.textContent=d.error||t('badCreds');err.style.display='block';}}catch(e){err.textContent=t('network');err.style.display='block';}finally{btn.disabled=false;document.getElementById('txtLoginBtn').textContent=t('loginBtn');}}
+function showForgot(){document.getElementById('loginForm').style.display='none';document.getElementById('resetForm').style.display='';document.getElementById('forgotLink').style.display='none';document.getElementById('backToLogin').style.display='';document.getElementById('errorMsg').style.display='none';document.getElementById('formSubText').textContent=t('subReset');}
+function showLogin(){document.getElementById('loginForm').style.display='';document.getElementById('resetForm').style.display='none';document.getElementById('forgotLink').style.display='';document.getElementById('backToLogin').style.display='none';document.getElementById('resetSuccess').style.display='none';document.getElementById('formSubText').textContent=t('subLogin');}
+async function requestReset(){const btn=document.getElementById('btnReset');const suc=document.getElementById('resetSuccess');btn.disabled=true;btn.textContent=t('resetSending');suc.style.display='none';try{await fetch('/api/auth/request-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('resetEmail').value})});suc.textContent=t('resetOk');suc.style.display='block';document.getElementById('resetEmail').value='';}catch(e){suc.textContent=t('network');suc.style.display='block';}finally{btn.disabled=false;btn.textContent=t('resetSend');}}
+async function joinWaitlist(){const btn=document.getElementById('btnWaitlist');const email=document.getElementById('waitlistEmail').value;const msg=document.getElementById('waitlistMsg');btn.disabled=true;msg.style.display='none';msg.className='';try{const res=await fetch('/api/auth/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const d=await res.json();if(res.ok){msg.textContent=t('waitOk');msg.className='success';msg.style.display='block';document.getElementById('waitlistEmail').value='';}else{msg.textContent=d.error||t('waitErr');msg.className='fail';msg.style.display='block';}}catch(e){msg.textContent=t('network');msg.className='fail';msg.style.display='block';}finally{btn.disabled=false;btn.textContent=t('waitJoin');}}
+(function initLang(){let v='fr';try{v=localStorage.getItem('px_ui_lang')||v;}catch(e){}if(v!=='fr'&&v!=='en'){v=(navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en';}setLang(v);})();
+</script>
+</body>
+</html>
