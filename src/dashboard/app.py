@@ -5868,5 +5868,11 @@ if __name__ == "__main__":
 
     if port != requested_port:
         print(f"[warn] Port {requested_port} busy, fallback to {port}")
+    if os.environ.get("PITCH_COACH_DB", "local").strip().lower() != "supabase":
+        from src.dashboard.local_db import ensure_local_db
+        local_db = ensure_local_db()
+        print(f"  Local database -> {local_db.path}")
+        if local_db.invite_code:
+            print(f"  Activation code -> {local_db.invite_code}")
     print(f"\n  Project X Dashboard -> http://127.0.0.1:{port}\n")
     socketio.run(app, host="0.0.0.0", port=port, debug=False)

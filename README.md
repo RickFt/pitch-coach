@@ -40,12 +40,11 @@ The dashboard listens on [http://127.0.0.1:5050](http://127.0.0.1:5050).
 
 `.env` stays on your machine. `.env.example` contains examples only.
 
-For a real session:
+Starting the app creates a local SQLite database at `data/pitch_coach.db`. Accounts, sessions, and history stay in that file. The terminal prints an activation code, also saved in `data/pitch_coach.invite`. Use it to register. Nothing is hosted, and nothing has to stay online.
 
-- an OpenAI key, for transcription, written feedback, and voice
-- a Supabase project, for accounts and history. The schema is [`supabase.sql`](supabase.sql)
+An OpenAI key is needed for transcription, written feedback, and voice. Without it the server still starts, and the local score still runs on pasted text.
 
-Without those two keys the server can start, but coaching and accounts do not respond.
+A hosted Supabase project is optional. Set `PITCH_COACH_DB=supabase` plus `SUPABASE_URL` and `SUPABASE_KEY` to use one. The schema is [`supabase.sql`](supabase.sql).
 
 ## Reuse the engine
 

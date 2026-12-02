@@ -32,15 +32,23 @@ _local = threading.local()
 
 # ──────────────────────────── connection ─────────────────────────────────────
 
-def get_db() -> Client:
-    """Return a thread-local Supabase Client."""
-    if not hasattr(_local, "conn") or _local.conn is None:
-        url = os.environ.get("SUPABASE_URL")
-        key = os.environ.get("SUPABASE_KEY")
-        if not url or not key:
-            raise ValueError("SUPABASE_URL and SUPABASE_KEY must be set in .env")
-        _local.conn = create_client(url, key)
-    return _local.conn
+def get_db():
+    """Return the database used by the dashboard.
+
+    The default is a SQLite file created on first use. Set PITCH_COACH_DB=supabase
+    to keep the hosted client instead.
+    """
+    mode = os.environ.get("PITCH_COACH_DB", "local").strip().lower()
+    if mode == "supabase":
+        if not hasattr(_local, "conn") or _local.conn is None:
+            url = os.environ.get("SUPABASE_URL")
+            key = os.environ.get("SUPABASE_KEY")
+            if not url or not key:
+                raise ValueError("SUPABASE_URL and SUPABASE_KEY must be set in .env")
+            _local.conn = create_client(url, key)
+        return _local.conn
+    from src.dashboard.local_db import ensure_local_db
+    return ensure_local_db()
 
 # ──────────────────────────── sync ───────────────────────────────────────────
 

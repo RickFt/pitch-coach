@@ -67,7 +67,7 @@ A live session goes through:
 
 The live path adds WebRTC signaling, frames for posture, and a jury state. Those routes live in the same blueprint.
 
-Accounts and history go through Supabase. The schema is `supabase.sql`. Media files can stay local or go to S3.
+Accounts and history are stored in a local SQLite database, `data/pitch_coach.db`, created the first time the app starts. A hosted Supabase project remains available by setting `PITCH_COACH_DB=supabase`. The schema is `supabase.sql`. Media files can stay local or go to S3.
 
 ## What stays outside
 

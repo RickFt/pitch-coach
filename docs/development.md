@@ -44,7 +44,7 @@ The other tests in `tests/` touch the application, video, or heavy libraries. Ru
 python -m src.dashboard.app
 ```
 
-The dashboard listens on port 5050, or on the next free port if that one is taken.
+The dashboard listens on port 5050, or on the next free port if that one is taken. The first launch creates `data/pitch_coach.db` and prints an activation code for registration.
 
 ## What does not get committed
 
