@@ -13,7 +13,7 @@ gevent-websocket>=0.10.1
 # ─── Data / ML ────────────────────────────────────────────────────────────────
 numpy>=1.26.0
 scikit-learn>=1.5.0
-sentence-transformers>=3.0.1
+sentence-transformers>=6.3.0
 
 # ─── Audio / video processing (local nonverbal analysis) ─────────────────────
 opencv-python-headless>=4.10.0
