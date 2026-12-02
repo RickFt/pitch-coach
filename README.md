@@ -1,33 +1,70 @@
 # Pitch Coach
 
-Moteur open source pour analyser un oral : le fond, le ton, le débit et la structure. La première verticale est le pitch investisseur. Le même moteur peut servir à d’autres projets.
+Moteur open source pour relire un oral.
 
-## Démarrage
+Il regarde le fond et la forme : problème, solution, marché, demande, ton, débit, structure. Le premier usage est le pitch investisseur. Le code est prévu pour être repris dans un autre produit.
+
+Dans le code et dans quelques écrans, le nom interne est encore **Project X**. Le dépôt public, lui, s’appelle Pitch Coach.
+
+## Lancer
+
+Python 3.11 ou plus récent.
 
 ```bash
 python -m venv .venv
+```
+
+Windows :
+
+```powershell
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 python -m src.dashboard.app
 ```
 
-Le tableau de bord écoute sur `http://127.0.0.1:5050`.
+macOS et Linux :
 
-Renseigne `.env` en local. Ce fichier n’est pas versionné. `.env.example` ne contient que des valeurs d’exemple.
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python -m src.dashboard.app
+```
 
-## Ce que contient ce dépôt
+Le tableau de bord écoute sur [http://127.0.0.1:5050](http://127.0.0.1:5050).
 
-- `src/` : modèle audio et vidéo, domaine du coach, évaluation, tableau de bord
-- `configs/` : configuration d’entraînement
-- `scripts/` : préparation des données et entraînement
-- `tests/` : tests
-- `supabase.sql` : schéma de base
+## Configuration
 
-Les données d’entraînement, les checkpoints et les poids de modèles restent en dehors du dépôt (`data/`, `models/`, `checkpoints/`).
+`.env` reste sur ta machine. `.env.example` ne contient que des exemples.
 
-La génération vidéo peut s’appuyer sur Wav2Lip ou SadTalker. Ces projets ne sont pas inclus : installe-les à part si tu en as besoin.
+Pour une session réelle, il faut :
+
+- une clé OpenAI, pour la transcription, le retour écrit et la voix
+- un projet Supabase, pour les comptes et l’historique. Le schéma est dans `supabase.sql`
+
+Sans ces deux clés, le serveur peut démarrer, mais le coaching et les comptes ne répondent pas.
+
+## Ce qui est dans le dépôt
+
+| Dossier | Rôle |
+| --- | --- |
+| `src/domain` | Rubriques, score, session de coaching |
+| `src/av_model` | Modèle audio et vidéo |
+| `src/evaluation` | Moteur d’évaluation |
+| `src/dashboard` | Application web et API |
+| `configs` | Entraînement |
+| `scripts` | Données, qualité, entraînement |
+| `tests` | Tests |
+
+## Ce qui n’y est pas
+
+Les données d’entraînement, les checkpoints et les poids restent locaux (`data/`, `models/`, `checkpoints/`). Les clés aussi.
+
+Wav2Lip et SadTalker ne sont pas inclus. Installe-les à part seulement si tu génères la vidéo du coach.
+
+Les notes dans `docs/` viennent du travail de construction. Elles décrivent la direction du moteur, pas un mode d’emploi figé.
 
 ## Licence
 
-MIT. Voir [LICENSE](LICENSE).
+[MIT](LICENSE).
