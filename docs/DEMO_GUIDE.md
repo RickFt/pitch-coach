@@ -1,6 +1,6 @@
-# Project X — Guide de Démonstration
+# Guide de démonstration
 
-Bienvenue dans le guide de démonstration du Pipeline Project X. Ce document décrit comment exécuter, interpréter et présenter les résultats du système de coaching vidéo IA.
+Le mode d’emploi d’installation est le [README](../README.md). Cette page décrit comment lancer un cycle de qualité et lire le tableau de bord. Dans le texte d’origine, le projet s’appelle encore Project X.
 
 ## Vue d'ensemble
 

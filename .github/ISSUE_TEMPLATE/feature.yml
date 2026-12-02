@@ -1,0 +1,18 @@
+name: Idée
+description: Une évolution du moteur, de l’API ou de la documentation.
+title: "Idée: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Le besoin
+      description: Quelle situation le moteur ne couvre pas encore.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: La proposition
+    validations:
+      required: true

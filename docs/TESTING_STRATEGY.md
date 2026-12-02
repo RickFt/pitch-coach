@@ -1,3 +1,7 @@
+# Stratégie de tests
+
+La suite lancée en intégration continue est décrite dans [le guide de développement](development.md). Le texte ci-dessous explique pourquoi les tests média ne comparent pas des fichiers binaires. Le nom interne du projet y reste Project X.
+
 # Testing strategy for Project X
 
 This project is not a classic CRUD app. It is a multimodal pipeline with 3 fragile zones:

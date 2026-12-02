@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question de sécurité
+    url: https://github.com/RickFt/pitch-coach/security/policy
+    about: Une faille ou une clé exposée se signale en privé, pas dans une issue.

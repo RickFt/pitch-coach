@@ -1,0 +1,29 @@
+name: Bug
+description: Un comportement du moteur ou de l’application ne correspond pas à ce qui est décrit.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Comportement attendu
+    validations:
+      required: true
+  - type: textarea
+    id: observe
+    attributes:
+      label: Comportement observé
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Comment le reproduire
+      description: Commandes, route, ou extrait. Sans clé et sans enregistrement de quelqu’un d’autre.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de Python
+      placeholder: "3.12"
