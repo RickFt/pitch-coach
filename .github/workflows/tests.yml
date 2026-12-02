@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the lightweight test tools
+        run: pip install pytest pyyaml ruff
+      - name: Check the engine for definite bugs
+        run: ruff check pitch_coach src/domain tests/test_engine_contract.py
+      - name: Run the public test suite
+        run: >
+          python -m pytest
+          tests/test_domain_layer.py
+          tests/test_engine_contract.py
+          tests/test_cloud_storage.py
+          tests/test_training_config.py
+          tests/test_manifests.py
+          tests/test_quality_gate.py
+          tests/test_external_code_safety_scan.py
+          tests/test_external_knowledge_intake.py
+          tests/test_coach_live_summary.py
+          tests/test_evaluate_lipsync.py
+          -q

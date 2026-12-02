@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Politique de confidentialité — Project X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f7f4ef;--surface:#fff;--line:rgba(214,206,190,.9);--text:#132127;--muted:#52686f;--teal:#17353b;--amber:#dd5a2f;--max:800px}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",sans-serif;font-size:15px;line-height:1.7}
+body{display:flex;flex-direction:column}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(247,244,239,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{width:min(1240px,calc(100% - 40px));margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 0}
+.brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;font-family:"Syne",sans-serif;font-weight:800;font-size:13px;letter-spacing:.06em;flex-shrink:0}
+.brand-name{font-family:"Syne",sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.topbar-right{margin-left:auto;display:flex;gap:10px}
+.btn-sm{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;font-family:"Space Grotesk",sans-serif;color:var(--muted);background:rgba(255,255,255,.7);text-decoration:none;transition:all .15s}
+.btn-sm:hover{color:var(--text);background:#fff;text-decoration:none}
+/* Content */
+.page{flex:1;width:min(var(--max),calc(100% - 40px));margin:48px auto 64px}
+.page-header{margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.page-kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:12px;font-family:"Space Grotesk",sans-serif}
+.page-title{font-family:"Syne",sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;text-transform:uppercase;color:var(--teal);line-height:1.05;margin-bottom:12px}
+.page-date{font-size:12px;color:var(--muted);font-family:"Space Grotesk",sans-serif}
+.content{display:flex;flex-direction:column;gap:28px}
+h2{font-family:"Syne",sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;margin-top:8px}
+p{color:var(--muted);margin-bottom:8px}
+ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+ul li{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}
+ul li::before{content:"—";color:var(--amber);flex-shrink:0;font-weight:700;margin-top:1px}
+.section-block{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+.highlight-box{background:rgba(23,53,59,.05);border:1px solid rgba(23,53,59,.1);border-radius:12px;padding:16px 20px;margin:8px 0}
+.highlight-box p{color:var(--text);font-weight:500;margin:0}
+/* Footer */
+footer{padding:20px 0 28px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);font-family:"Space Grotesk",sans-serif}
+.footer-inner{width:min(1240px,calc(100% - 40px));margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:16px}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-links a{color:var(--muted);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+      <div class="brand-mark">PX</div>
+      <span class="brand-name">Project X</span>
+    </a>
+    <div class="topbar-right">
+      <a class="btn-sm" href="/">Accueil</a>
+      <a class="btn-sm" href="/login">Connexion</a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-kicker">Légal</div>
+    <h1 class="page-title">Politique de<br>confidentialité</h1>
+    <p class="page-date">Dernière mise à jour : 28 avril 2026</p>
+  </div>
+
+  <div class="content">
+    <div class="section-block">
+      <div class="highlight-box">
+        <p>Project X est conçu avec la confidentialité comme principe fondamental, pas comme option. Vos données d'entraînement restent sur votre appareil par défaut.</p>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2>1. Qui sommes-nous</h2>
+      <p>Project X est une plateforme de coaching live adaptatif (ci-après "le Service"), éditée à titre expérimental et en accès restreint (bêta fermée). Le Service est accessible via invitation uniquement.</p>
+      <p>Contact : <a href="mailto:contact@getrickup.com">contact@getrickup.com</a></p>
+    </div>
+
+    <div class="section-block">
+      <h2>2. Données collectées</h2>
+      <p>Dans le cadre du Service, nous collectons :</p>
+      <ul>
+        <li><strong>Données de compte :</strong> adresse email, nom complet, mot de passe (haché), plan d'abonnement</li>
+        <li><strong>Données de session :</strong> transcriptions vocales, scores d'analyse, rapports de session — stockés localement ou en base de données selon votre configuration</li>
+        <li><strong>Données d'usage :</strong> onglets consultés, fonctionnalités utilisées — à des fins d'amélioration du produit uniquement</li>
+        <li><strong>Données de contact :</strong> email de la liste d'attente, le cas échéant</li>
+      </ul>
+      <p>Nous ne collectons <strong>pas</strong> : données biométriques permanentes, enregistrements vidéo côté serveur sans consentement explicite, données de géolocalisation précise.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>3. Utilisation de vos données</h2>
+      <p>Vos données sont utilisées pour :</p>
+      <ul>
+        <li>Fournir et améliorer le Service de coaching</li>
+        <li>Gérer votre compte et votre accès</li>
+        <li>Vous envoyer des notifications liées à votre compte (code d'invitation, mises à jour importantes)</li>
+        <li>Analyser l'usage agrégé pour améliorer le produit</li>
+      </ul>
+      <p>Vos données de session <strong>ne sont pas utilisées</strong> pour entraîner nos modèles d'IA sans votre consentement explicite (option activable dans les paramètres).</p>
+    </div>
+
+    <div class="section-block">
+      <h2>4. Base légale du traitement (RGPD)</h2>
+      <ul>
+        <li><strong>Exécution du contrat</strong> — traitement nécessaire pour fournir le Service auquel vous avez souscrit</li>
+        <li><strong>Intérêt légitime</strong> — amélioration du produit, sécurité, prévention de la fraude</li>
+        <li><strong>Consentement</strong> — pour les traitements optionnels (ex : contribution aux données d'entraînement)</li>
+      </ul>
+    </div>
+
+    <div class="section-block">
+      <h2>5. Conservation des données</h2>
+      <ul>
+        <li>Données de compte : conservées pendant la durée du compte + 30 jours après suppression</li>
+        <li>Sessions d'entraînement : 12 mois glissants, sauf suppression manuelle</li>
+        <li>Logs techniques : 90 jours maximum</li>
+        <li>Emails de la waitlist : jusqu'à 6 mois après la fermeture de la bêta</li>
+      </ul>
+    </div>
+
+    <div class="section-block">
+      <h2>6. Vos droits</h2>
+      <p>Conformément au RGPD, vous disposez des droits suivants :</p>
+      <ul>
+        <li><strong>Accès</strong> — obtenir une copie de vos données personnelles</li>
+        <li><strong>Rectification</strong> — corriger des données inexactes</li>
+        <li><strong>Effacement</strong> — demander la suppression de votre compte et de vos données</li>
+        <li><strong>Portabilité</strong> — recevoir vos données dans un format structuré</li>
+        <li><strong>Opposition</strong> — vous opposer à certains traitements</li>
+        <li><strong>Limitation</strong> — demander la limitation du traitement</li>
+      </ul>
+      <p>Pour exercer vos droits : <a href="mailto:contact@getrickup.com">contact@getrickup.com</a>. Nous répondons dans un délai de 30 jours.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>7. Sécurité</h2>
+      <ul>
+        <li>Mots de passe hachés avec un sel unique (SHA-256 + sel)</li>
+        <li>Communications HTTPS uniquement</li>
+        <li>Isolation des données par utilisateur en base</li>
+        <li>Accès admin restreint et journalisé</li>
+        <li>Aucune revente de données à des tiers</li>
+      </ul>
+    </div>
+
+    <div class="section-block">
+      <h2>8. Cookies</h2>
+      <p>Project X utilise uniquement des cookies strictement nécessaires au fonctionnement du Service (session d'authentification). Aucun cookie publicitaire ou de tracking tiers. Voir notre <a href="/cookies">Politique cookies</a> pour les détails.</p>
+    </div>
+
+    <div class="section-block">
+      <h2>9. Modifications</h2>
+      <p>Cette politique peut être mise à jour. En cas de modification substantielle, nous vous notifierons par email. La date de dernière mise à jour est indiquée en haut de page.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 Project X · Tous droits réservés</span>
+    <div class="footer-links">
+      <a href="/privacy">Confidentialité</a>
+      <a href="/terms">CGU</a>
+      <a href="/legal">Mentions légales</a>
+      <a href="/cookies">Cookies</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

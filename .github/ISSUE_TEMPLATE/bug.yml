@@ -1,0 +1,29 @@
+name: Bug
+description: A behavior of the engine or the application does not match what is described.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observe
+    attributes:
+      label: Observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Commands, route, or excerpt. No key, and no recording of someone else.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Python version
+      placeholder: "3.12"

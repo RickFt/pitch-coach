@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pitch-coach"
+version = "0.1.1"
+description = "Open-source engine that reviews a spoken presentation: substance, tone, pace, structure."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Ricky Fingoue Tanko" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pyyaml>=6.0.1",
+  "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pitch_coach*", "src*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["pitch_coach", "src/domain"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "B"]

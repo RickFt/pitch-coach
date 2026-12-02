@@ -1,0 +1,18 @@
+name: Idea
+description: A change to the engine, the API, or the documentation.
+title: "Idea: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: The need
+      description: Which situation the engine does not cover yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: The proposal
+    validations:
+      required: true

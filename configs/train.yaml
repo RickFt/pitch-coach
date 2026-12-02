@@ -1,0 +1,106 @@
+seed: 42
+device: cuda
+
+paths:
+  train_manifest: data/manifests/train_manifest.jsonl
+  val_manifest: data/manifests/val_manifest.jsonl
+  checkpoints_dir: checkpoints
+
+training:
+  batch_size: 2
+  num_workers: 0
+  epochs: 10
+  lr: 0.0003
+  weight_decay: 0.0001
+  grad_clip_norm: 1.0
+  log_every: 10
+  lr_decay_factor: 0.5
+  lr_decay_patience: 2
+  min_lr: 1.0e-6
+  early_stopping_patience: 5
+
+reproducibility:
+  deterministic: true
+
+loss:
+  regression: huber
+  huber_delta: 1.0
+  label_smoothing: 0.02
+  # pos_weight: upweights positive class in BCE to compensate for ~8% positive rate (imbalance ~11:1).
+  # Rule of thumb: pos_weight ≈ (1 - pos_rate) / pos_rate. Set to null to disable.
+  pos_weight: 11.0
+
+evaluation:
+  classification_threshold: 0.5
+  selection_weights:
+    general_mae: 0.4
+    vertical_mae: 0.4
+    general_f1: 0.1
+    vertical_f1: 0.1
+    general_pearson: 0.0
+    vertical_pearson: 0.0
+
+loss_weights:
+  general_reg: 1.0
+  general_cls: 1.0
+  vertical_reg: 1.0
+  vertical_cls: 1.0
+
+modalities:
+  sample_rate: 16000
+  audio_seconds: 12
+  n_mels: 80
+  video_fps: 10
+  video_seconds: 12
+  video_size: 160
+  num_chunks: 5   # 5 × 12s = 60s couverture. Pour un pitch de 5min: num_chunks: 25
+
+model:
+  audio_hidden: 192
+  video_hidden: 192
+  fusion_hidden: 256
+  num_heads: 8
+  num_layers_audio: 2
+  num_layers_video: 2
+  num_layers_fusion: 2
+  num_layers_segment: 2   # SegmentAggregator: agrège les num_chunks repr. chunk-level
+  dropout: 0.1
+
+coach_stack:
+  llm_engine: ollama
+  ollama_model: llama3.1:8b
+  tts_engine: piper
+  piper_exe: data/models/piper/piper/piper.exe
+  piper_model_path: data/models/piper/fr_FR-siwis-medium.onnx
+  tts_locale: fr-FR
+  tts_gender: female
+  lipsync_engine: ffmpeg
+  avatar_path: data/assets/coach_base_video.mp4
+
+scoring:
+  content_scoring_mode: hybrid
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  embedding_local_only: false
+
+labels:
+  verticals:
+    - investor_pitch
+    - job_interview
+    - student_oral
+
+  general_score_names:
+    - clarity
+    - structure
+    - impact
+    - confidence
+
+  general_tag_names:
+    - fast_speech
+    - filler_words
+    - poor_eye_contact
+    - closed_posture
+
+  vertical_tag_names:
+    - off_topic
+    - weak_argument
+    - low_persuasion

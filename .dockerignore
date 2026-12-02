@@ -1,0 +1,59 @@
+# Same as .gitignore
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+.env
+.env.*
+
+# Tests and configs
+.pytest_cache/
+tests/
+pytest.ini
+
+# Heavy external ML Repos (Local inference only)
+SadTalker/
+Wav2Lip/
+syncnet_python/
+external/
+
+# Large data / model files
+data/
+models/
+results/
+checkpoints/
+
+# Logs & temp files
+*.log
+*.tmp
+tmp_*.txt
+
+# Media outputs (runtime-generated only — static landing videos are in src/dashboard/static/)
+data/**/*.mp4
+data/**/*.wav
+data/**/*.mp3
+data/**/*.webm
+*.wav
+*.mp3
+*.webm
+# Exclude large video files from Neoma resources (serve via Supabase Storage or CDN)
+NEOMA_Venture_LAB/**/*.mp4
+
+# Misc
+.DS_Store
+.vscode/
+.idea/
+.git/
+.github/
+.claude/
+claw-code/
+docs/
+*.md
+
+# Build/deploy artifacts and local dumps
+*.ipynb
+*.csv
+*.parquet
+*.zip
+*.tar
+*.tar.gz

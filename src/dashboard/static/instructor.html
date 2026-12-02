@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project X — Espace Instructeur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f4ef;--surface:#fff;--line:rgba(214,206,190,.9);
+  --text:#132127;--muted:#52686f;--teal:#17353b;--amber:#dd5a2f;--max:1360px;
+  --good:#1b8f5f;--warn:#ca7f20;--bad:#ca3f3f;--blue:#2a6f93;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"Space Grotesk",sans-serif;font-size:14px}
+body{display:flex;flex-direction:column}
+
+/* ── Topbar ── */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(247,244,239,.93);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{width:min(var(--max),calc(100% - 40px));margin:0 auto;display:flex;align-items:center;gap:16px;padding:13px 0}
+.brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;font-family:"Syne",sans-serif;font-weight:800;font-size:13px;flex-shrink:0}
+.topbar h1{font-family:"Syne",sans-serif;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.badge-inst{background:rgba(42,111,147,.1);color:var(--blue);border:1px solid rgba(42,111,147,.22);border-radius:999px;padding:3px 11px;font-size:11px;font-weight:700}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s;font-family:inherit;background:var(--surface);color:var(--text);text-decoration:none}
+.btn:hover{transform:translateY(-1px);box-shadow:0 3px 12px rgba(0,0,0,.07)}
+.btn-primary{background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(23,53,59,.18)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn-ghost:hover{background:rgba(23,53,59,.06);color:var(--text)}
+.btn-danger{background:rgba(202,63,63,.08);color:var(--bad);border-color:rgba(202,63,63,.2)}
+
+/* ── Layout ── */
+.page{width:min(var(--max),calc(100% - 40px));margin:28px auto;flex:1;display:flex;flex-direction:column;gap:20px}
+.main-grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.main-grid{grid-template-columns:1fr}}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card-head h2{font-family:"Syne",sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+.card-body{overflow:auto}
+
+/* ── Session list ── */
+.session-list{display:flex;flex-direction:column}
+.session-row{padding:13px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s;display:flex;flex-direction:column;gap:4px}
+.session-row:last-child{border-bottom:none}
+.session-row:hover{background:rgba(23,53,59,.04)}
+.session-row.active{background:rgba(23,53,59,.07);border-left:3px solid var(--teal)}
+.session-learner{font-weight:600;font-size:13px;color:var(--text)}
+.session-meta{font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.session-score{font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px}
+.score-good{background:rgba(27,143,95,.12);color:var(--good)}
+.score-warn{background:rgba(202,127,32,.1);color:var(--warn)}
+.score-bad{background:rgba(202,63,63,.08);color:var(--bad)}
+.badge-reviewed{background:rgba(27,143,95,.1);color:var(--good);border:1px solid rgba(27,143,95,.2);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+.badge-pending{background:rgba(202,127,32,.08);color:var(--warn);border:1px solid rgba(202,127,32,.2);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700}
+
+/* ── Detail panel ── */
+.detail-panel{display:flex;flex-direction:column;gap:16px}
+.empty-state{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px}
+.detail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.detail-learner{font-family:"Syne",sans-serif;font-size:20px;font-weight:700}
+.detail-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.score-big{font-size:26px;font-weight:800;padding:6px 16px;border-radius:14px}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:4px;padding:4px;background:rgba(23,53,59,.05);border-radius:999px;width:fit-content}
+.tab{padding:7px 16px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;border:none;background:transparent;color:var(--muted);font-family:inherit}
+.tab.active{background:var(--surface);color:var(--teal);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── Dim bars ── */
+.dim-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dim-label{font-size:12px;font-weight:600;color:var(--muted);width:110px;flex-shrink:0;text-transform:capitalize}
+.dim-bar-wrap{flex:1;height:7px;border-radius:999px;background:rgba(23,53,59,.08);overflow:hidden}
+.dim-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#17353b,#1b8f5f);transition:width .5s}
+.dim-val{font-size:11px;font-weight:700;color:var(--muted);width:36px;text-align:right}
+
+/* ── Transcript ── */
+.turn{display:flex;flex-direction:column;gap:3px;margin-bottom:14px}
+.turn-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.turn-role.coach{color:var(--blue)}
+.turn-role.user{color:var(--teal)}
+.turn-text{font-size:13px;line-height:1.6;color:var(--text);background:rgba(23,53,59,.04);padding:10px 14px;border-radius:10px}
+.turn-text.coach{border-left:3px solid var(--blue)}
+.turn-text.user{border-left:3px solid var(--teal)}
+
+/* ── Review form ── */
+.form-section{margin-bottom:18px}
+.form-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:6px}
+.form-textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;font-family:inherit;resize:vertical;background:var(--surface);color:var(--text);transition:border-color .15s}
+.form-textarea:focus{outline:none;border-color:var(--teal)}
+.star-row{display:flex;gap:6px;margin-bottom:4px}
+.star{font-size:24px;cursor:pointer;color:rgba(23,53,59,.15);transition:color .1s;line-height:1}
+.star.active,.star:hover{color:#f59e0b}
+.ts-note-row{display:flex;gap:8px;margin-bottom:8px}
+.ts-input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;font-family:inherit;background:var(--surface);color:var(--text)}
+.ts-input:focus{outline:none;border-color:var(--teal)}
+.ts-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.ts-item{display:flex;gap:8px;align-items:flex-start;font-size:12px;background:rgba(23,53,59,.04);padding:7px 10px;border-radius:8px}
+.ts-time{font-weight:700;color:var(--teal);flex-shrink:0}
+.ts-del{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;line-height:1;padding:0}
+.flash{padding:10px 16px;border-radius:10px;font-size:12px;font-weight:600;margin-bottom:12px;display:none}
+.flash.ok{background:rgba(27,143,95,.09);color:var(--good);border:1px solid rgba(27,143,95,.2)}
+.flash.err{background:rgba(202,63,63,.06);color:var(--bad);border:1px solid rgba(202,63,63,.2)}
+
+/* ── Filters ── */
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+.filter-select{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;background:var(--surface);color:var(--text)}
+.filter-select:focus{outline:none;border-color:var(--teal)}
+
+/* ── Verdict badge ── */
+.verdict-badge{padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.verdict-pass{background:rgba(27,143,95,.1);color:var(--good)}
+.verdict-fail{background:rgba(202,63,63,.06);color:var(--bad)}
+.verdict-retry{background:rgba(202,127,32,.08);color:var(--warn)}
+
+/* ── Pagination ── */
+.pagination{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.lbl{font-size:11px;color:var(--muted);font-weight:500;margin-top:3px}
+.val{font-size:26px;font-weight:800;font-family:"Syne",sans-serif}
+
+/* ── Footer ── */
+footer{padding:24px 0 18px;border-top:1px solid var(--line);margin-top:auto}
+.footer-inner{width:min(var(--max),calc(100% - 40px));margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.footer-brand{font-size:11px;color:var(--muted)}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-links a{font-size:11px;color:var(--muted);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mark">PX</div>
+    <h1>Espace Instructeur</h1>
+    <div class="topbar-right">
+      <span class="badge-inst" id="instrEmail">…</span>
+      <a class="btn btn-sm" href="/dashboard">Tableau de bord</a>
+      <a class="btn btn-sm btn-danger" href="/" onclick="logout(event)">Déconnexion</a>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <!-- Filters + list | Detail panel -->
+  <div class="main-grid">
+
+    <!-- Left: session list -->
+    <div>
+      <div class="card" style="position:sticky;top:70px">
+        <div class="card-head">
+          <h2>Sessions à reviewer</h2>
+          <button class="btn btn-sm btn-ghost" onclick="loadSessions()">↻</button>
+        </div>
+        <div class="filter-row">
+          <select class="filter-select" id="filterCohort" onchange="loadSessions()">
+            <option value="">Toutes les cohortes</option>
+          </select>
+          <select class="filter-select" id="filterReview" onchange="filterSessions()">
+            <option value="">Tous</option>
+            <option value="pending">⏳ À reviewer</option>
+            <option value="reviewed">✓ Reviewées</option>
+          </select>
+        </div>
+        <div class="card-body" style="max-height:calc(100vh - 240px);overflow-y:auto">
+          <div class="session-list" id="sessionList">
+            <div class="empty">Chargement…</div>
+          </div>
+        </div>
+        <div class="pagination" id="paginationRow" style="display:none">
+          <button class="btn btn-sm btn-ghost" id="btnPrev" onclick="changePage(-1)">← Précédent</button>
+          <span id="pageInfo">Page 1</span>
+          <button class="btn btn-sm btn-ghost" id="btnNext" onclick="changePage(1)">Suivant →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: detail panel -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="card">
+        <div class="empty-state">
+          <div style="font-size:32px;margin-bottom:12px">📋</div>
+          Sélectionne une session à gauche pour la reviewer
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">Project X · Espace Instructeur</div>
+    <div class="footer-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/terms">Conditions</a>
+      <a href="/privacy">Confidentialite</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+let _allSessions = [];
+let _currentPage = 1;
+let _currentSessionId = null;
+let _reviewRating = 0;
+let _tsNotes = [];
+
+// ── Init ──────────────────────────────────────────────────────────────────
+async function checkAuth() {
+  const res = await fetch('/api/auth/me');
+  if (!res.ok) { window.location.href = '/login'; return; }
+  const { user } = await res.json();
+  if (!['instructor','admin'].includes(user.role)) { window.location.href = '/dashboard'; return; }
+  document.getElementById('instrEmail').textContent = user.full_name || user.email;
+}
+
+async function loadCohorts() {
+  const res = await fetch('/api/instructor/cohorts');
+  if (!res.ok) return;
+  const { cohorts } = await res.json();
+  const sel = document.getElementById('filterCohort');
+  sel.innerHTML = '<option value="">Toutes les cohortes</option>' + (cohorts||[]).map(c =>
+    `<option value="${esc(c.id)}">${esc(c.name)}${c.institution_name ? ' – ' + esc(c.institution_name) : ''}</option>`
+  ).join('');
+}
+
+async function loadSessions() {
+  const cohortId = document.getElementById('filterCohort').value;
+  let url = `/api/instructor/sessions?page=${_currentPage}`;
+  if (cohortId) url += `&cohort_id=${encodeURIComponent(cohortId)}`;
+  const res = await fetch(url);
+  if (!res.ok) { document.getElementById('sessionList').innerHTML = '<div class="empty">Erreur de chargement</div>'; return; }
+  const { sessions } = await res.json();
+  _allSessions = sessions || [];
+  filterSessions();
+}
+
+function filterSessions() {
+  const filter = document.getElementById('filterReview').value;
+  let list = _allSessions;
+  if (filter === 'pending') list = list.filter(s => !s.has_review);
+  if (filter === 'reviewed') list = list.filter(s => s.has_review);
+  renderSessionList(list);
+}
+
+function renderSessionList(list) {
+  const el = document.getElementById('sessionList');
+  if (!list.length) { el.innerHTML = '<div class="empty">Aucune session</div>'; return; }
+  el.innerHTML = list.map(s => {
+    const scoreClass = s.final_score >= 70 ? 'score-good' : s.final_score >= 50 ? 'score-warn' : 'score-bad';
+    return `<div class="session-row${s.session_id === _currentSessionId ? ' active' : ''}" onclick="openSession('${esc(s.session_id)}')">
+      <div class="session-learner">${esc(s.learner_name)}</div>
+      <div class="session-meta">
+        <span>${fmtDate(s.finalized_at||s.created_at)}</span>
+        ${s.jury_target ? `<span style="color:var(--blue);font-weight:600">${esc(s.jury_target)}</span>` : ''}
+        ${s.final_score != null ? `<span class="session-score ${scoreClass}">${Math.round(s.final_score)}/100</span>` : ''}
+        ${s.has_review ? `<span class="badge-reviewed">✓ Reviewée${s.review_rating ? ' '+stars(s.review_rating) : ''}</span>` : '<span class="badge-pending">⏳ En attente</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function stars(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
+
+function changePage(dir) {
+  _currentPage = Math.max(1, _currentPage + dir);
+  loadSessions();
+}
+
+// ── Open session ──────────────────────────────────────────────────────────
+async function openSession(sessionId) {
+  _currentSessionId = sessionId;
+  filterSessions(); // re-render to highlight active
+  const panel = document.getElementById('detailPanel');
+  panel.innerHTML = '<div class="card"><div class="empty">Chargement…</div></div>';
+
+  const [detailRes, reviewRes] = await Promise.all([
+    fetch(`/api/instructor/sessions/${encodeURIComponent(sessionId)}`),
+    fetch(`/api/instructor/sessions/${encodeURIComponent(sessionId)}/review`),
+  ]);
+  if (!detailRes.ok) { panel.innerHTML = '<div class="card"><div class="empty">Erreur de chargement</div></div>'; return; }
+  const { session: sess, learner, cohort } = await detailRes.json();
+  const { review } = reviewRes.ok ? await reviewRes.json() : { review: null };
+
+  _reviewRating = review?.rating || 0;
+  _tsNotes = review?.timestamp_notes || [];
+
+  const summary = sess.summary || {};
+  const scores = sess.scores || {};
+  const turns = sess.turns || [];
+  const verdict = summary.exam_verdict || {};
+  const finalScore = sess.final_score ?? scores.rubric_weighted_score ?? null;
+  const scoreClass = finalScore >= 70 ? 'score-good' : finalScore >= 50 ? 'score-warn' : 'score-bad';
+  const verdictLabel = verdict.label || '';
+  const verdictClass = verdictLabel.toLowerCase().includes('pass') ? 'verdict-pass' : verdictLabel.toLowerCase().includes('fail') ? 'verdict-fail' : 'verdict-retry';
+
+  const dims = ['structure','clarity','impact','objections','presence','closing'];
+  const dimLabels = {'structure':'Structure','clarity':'Clarté','impact':'Impact','objections':'Objections','presence':'Présence','closing':'Closing'};
+
+  panel.innerHTML = `
+    <div class="card">
+      <div style="padding:20px 24px">
+        <div class="detail-header">
+          <div>
+            <div class="detail-learner">${esc(learner.full_name || learner.email || '—')}</div>
+            <div class="detail-meta">
+              <span>${esc(learner.email||'')}</span>
+              ${cohort.name ? `<span>Cohorte : <strong>${esc(cohort.name)}</strong></span>` : ''}
+              ${sess.jury_target ? `<span>Jury : <strong style="color:var(--blue)">${esc(sess.jury_target)}</strong></span>` : ''}
+              <span>${fmtDate(sess.finalized_at||sess.created_at)}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            ${finalScore != null ? `<div class="score-big ${scoreClass}">${Math.round(finalScore)}<span style="font-size:14px;opacity:.6">/100</span></div>` : ''}
+            ${verdictLabel ? `<span class="verdict-badge ${verdictClass}">${esc(verdictLabel)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="padding:14px 20px;border-bottom:1px solid var(--line)">
+        <div class="tabs" id="detailTabs">
+          <button class="tab active" onclick="switchTab(0)">Résumé</button>
+          <button class="tab" onclick="switchTab(1)">Transcript</button>
+          <button class="tab" onclick="switchTab(2)">Mon feedback</button>
+        </div>
+      </div>
+
+      <!-- Tab 0: Summary -->
+      <div class="tab-panel active" id="tabSummary" style="padding:20px 24px">
+        <div style="margin-bottom:20px">
+          ${verdict.message ? `<p style="font-size:13px;line-height:1.7;color:var(--text);background:rgba(23,53,59,.04);padding:14px;border-radius:10px;border-left:3px solid var(--teal)">${esc(verdict.message)}</p>` : ''}
+        </div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:12px">Dimensions</div>
+        ${dims.map(d => {
+          const v = summary[`dim_${d}`] ?? summary[d] ?? null;
+          return v != null ? `<div class="dim-row">
+            <div class="dim-label">${dimLabels[d]||d}</div>
+            <div class="dim-bar-wrap"><div class="dim-bar" style="width:${Math.min(100,v)}%"></div></div>
+            <div class="dim-val">${Math.round(v)}</div>
+          </div>` : '';
+        }).join('')}
+      </div>
+
+      <!-- Tab 1: Transcript -->
+      <div class="tab-panel" id="tabTranscript" style="padding:20px 24px;max-height:60vh;overflow-y:auto">
+        ${turns.length ? turns.map(t => {
+          const role = t.role || (t.speaker === 'coach' ? 'coach' : 'user');
+          const text = t.text || t.content || t.transcript || '';
+          return `<div class="turn">
+            <div class="turn-role ${role}">${role === 'coach' ? '🤖 Coach' : '🎤 Apprenant'}</div>
+            <div class="turn-text ${role}">${esc(text)}</div>
+          </div>`;
+        }).join('') : '<div class="empty">Aucun transcript disponible</div>'}
+      </div>
+
+      <!-- Tab 2: Feedback form -->
+      <div class="tab-panel" id="tabFeedback" style="padding:20px 24px">
+        <div class="flash" id="reviewFlash"></div>
+
+        <div class="form-section">
+          <div class="form-label">Note globale</div>
+          <div class="star-row" id="starRow">
+            ${[1,2,3,4,5].map(i => `<span class="star${i <= _reviewRating ? ' active' : ''}" onclick="setRating(${i})" onmouseover="hoverRating(${i})" onmouseout="resetHover()">★</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label" for="reviewStrengths">Points forts</label>
+          <textarea class="form-textarea" id="reviewStrengths" placeholder="Ce qui a bien fonctionné…">${esc(review?.strengths||'')}</textarea>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label" for="reviewImprovements">Axes d'amélioration</label>
+          <textarea class="form-textarea" id="reviewImprovements" placeholder="Ce qui peut être amélioré…">${esc(review?.improvements||'')}</textarea>
+        </div>
+
+        <div class="form-section">
+          <label class="form-label" for="reviewFeedback">Feedback global</label>
+          <textarea class="form-textarea" id="reviewFeedback" style="min-height:100px" placeholder="Commentaire général sur la session…">${esc(review?.feedback_text||'')}</textarea>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">Notes horodatées <span style="font-weight:400;text-transform:none;letter-spacing:0">(ex: 1:30 → bonne accroche)</span></div>
+          <div class="ts-note-row">
+            <input class="ts-input" id="tsTime" placeholder="1:30" style="width:70px;flex:none">
+            <input class="ts-input" id="tsNote" placeholder="Note sur ce moment…">
+            <button class="btn btn-sm btn-primary" onclick="addTsNote()">+ Ajouter</button>
+          </div>
+          <div class="ts-list" id="tsList"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveReview('${esc(sessionId)}')">Enregistrer le feedback</button>
+      </div>
+    </div>
+  `;
+
+  renderTsNotes();
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+function switchTab(idx) {
+  const panels = ['tabSummary','tabTranscript','tabFeedback'];
+  const tabs = document.getElementById('detailTabs')?.querySelectorAll('.tab');
+  panels.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (el) el.className = 'tab-panel' + (i === idx ? ' active' : '');
+  });
+  tabs?.forEach((t,i) => t.className = 'tab' + (i === idx ? ' active' : ''));
+}
+
+// ── Star rating ───────────────────────────────────────────────────────────
+function setRating(n) {
+  _reviewRating = n;
+  renderStars(n);
+}
+function hoverRating(n) { renderStars(n); }
+function resetHover() { renderStars(_reviewRating); }
+function renderStars(n) {
+  const row = document.getElementById('starRow');
+  if (!row) return;
+  row.querySelectorAll('.star').forEach((s, i) => {
+    s.className = 'star' + (i < n ? ' active' : '');
+  });
+}
+
+// ── Timestamp notes ───────────────────────────────────────────────────────
+function addTsNote() {
+  const t = document.getElementById('tsTime').value.trim();
+  const n = document.getElementById('tsNote').value.trim();
+  if (!t || !n) return;
+  _tsNotes.push({ t, note: n });
+  document.getElementById('tsTime').value = '';
+  document.getElementById('tsNote').value = '';
+  renderTsNotes();
+}
+function removeTsNote(idx) {
+  _tsNotes.splice(idx, 1);
+  renderTsNotes();
+}
+function renderTsNotes() {
+  const el = document.getElementById('tsList');
+  if (!el) return;
+  el.innerHTML = _tsNotes.map((n, i) => `<div class="ts-item">
+    <span class="ts-time">${esc(n.t)}</span>
+    <span>${esc(n.note)}</span>
+    <button class="ts-del" onclick="removeTsNote(${i})">✕</button>
+  </div>`).join('');
+}
+
+// ── Save review ───────────────────────────────────────────────────────────
+async function saveReview(sessionId) {
+  const payload = {
+    rating: _reviewRating || null,
+    strengths: document.getElementById('reviewStrengths')?.value.trim() || null,
+    improvements: document.getElementById('reviewImprovements')?.value.trim() || null,
+    feedback_text: document.getElementById('reviewFeedback')?.value.trim() || null,
+    timestamp_notes: _tsNotes,
+  };
+  const res = await fetch(`/api/instructor/sessions/${encodeURIComponent(sessionId)}/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  const flash = document.getElementById('reviewFlash');
+  if (res.ok) {
+    showFlash(flash, '✓ Feedback enregistré', true);
+    // Update list badge
+    const row = _allSessions.find(s => s.session_id === sessionId);
+    if (row) { row.has_review = true; row.review_rating = payload.rating; }
+    filterSessions();
+  } else {
+    showFlash(flash, data.error || 'Erreur', false);
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function showFlash(el, msg, ok) {
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'flash ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+function esc(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(s) { if (!s) return '—'; try { return new Date(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}); } catch { return s; } }
+async function logout(e) { e.preventDefault(); await fetch('/api/auth/logout',{method:'POST'}); window.location.href='/'; }
+
+// Init
+checkAuth().then(() => { loadCohorts(); loadSessions(); });
+</script>
+</body>
+</html>

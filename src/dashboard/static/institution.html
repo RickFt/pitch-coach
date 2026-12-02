@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project X — Espace Institution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f4ef;--surface:#fff;--line:rgba(214,206,190,.9);
+  --text:#132127;--muted:#52686f;--teal:#17353b;--amber:#dd5a2f;--max:1280px;
+  --good:#1b8f5f;--warn:#ca7f20;--bad:#ca3f3f;--blue:#2a6f93;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"Space Grotesk",sans-serif;font-size:14px}
+body{display:flex;flex-direction:column}
+
+/* ── Topbar ─────────────────────────────────────────────────────────────── */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(247,244,239,.93);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{width:min(var(--max),calc(100% - 40px));margin:0 auto;display:flex;align-items:center;gap:20px;padding:14px 0}
+.brand-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;font-family:"Syne",sans-serif;font-weight:800;font-size:14px;letter-spacing:.06em;flex-shrink:0}
+.topbar h1{font-family:"Syne",sans-serif;font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.badge-inst{background:rgba(42,111,147,.12);color:var(--blue);border:1px solid rgba(42,111,147,.25);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s;font-family:inherit;background:var(--surface);color:var(--text);text-decoration:none}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.btn-primary{background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border-color:transparent;box-shadow:0 4px 16px rgba(23,53,59,.2)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn-ghost:hover{background:rgba(23,53,59,.06);color:var(--text)}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.page{width:min(var(--max),calc(100% - 40px));margin:32px auto;flex:1;display:grid;gap:24px}
+.two-col{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+@media(max-width:860px){.two-col{grid-template-columns:1fr}}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.card-head h2{font-family:"Syne",sans-serif;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.card-body{padding:0}
+.card-pad{padding:20px 22px}
+
+/* ── Stats row ───────────────────────────────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 26px}
+.stat-card .val{font-family:"Syne",sans-serif;font-size:32px;font-weight:800;color:var(--teal);margin-bottom:4px}
+.stat-card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Sidebar cohort list ─────────────────────────────────────────────────── */
+.cohort-list{display:flex;flex-direction:column;gap:0}
+.cohort-item{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid rgba(214,206,190,.5);cursor:pointer;transition:background .15s}
+.cohort-item:last-child{border-bottom:none}
+.cohort-item:hover{background:rgba(247,244,239,.8)}
+.cohort-item.active{background:rgba(23,53,59,.06)}
+.cohort-item.active .cohort-name{color:var(--teal);font-weight:700}
+.cohort-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.cohort-name{font-size:13px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cohort-count{font-size:11px;color:var(--muted);flex-shrink:0}
+.cohort-empty{padding:32px 18px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ── Table ───────────────────────────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;padding:11px 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);background:rgba(247,244,239,.5)}
+td{padding:13px 18px;border-bottom:1px solid rgba(214,206,190,.4);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(247,244,239,.6)}
+.learner-name{font-weight:600;color:var(--text)}
+.learner-email{font-size:12px;color:var(--muted)}
+
+/* ── Score bar ───────────────────────────────────────────────────────────── */
+.score-bar-wrap{display:flex;align-items:center;gap:8px;min-width:120px}
+.score-bar-track{flex:1;height:6px;border-radius:3px;background:rgba(214,206,190,.6);overflow:hidden}
+.score-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#1b8f5f,#17353b);transition:width .4s ease}
+.score-bar-fill.warn{background:linear-gradient(90deg,#ca7f20,#dd5a2f)}
+.score-bar-fill.bad{background:linear-gradient(90deg,#ca3f3f,#dd5a2f)}
+.score-val{font-size:12px;font-weight:700;color:var(--text);min-width:28px;text-align:right}
+
+/* ── Badges ──────────────────────────────────────────────────────────────── */
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge-ok{background:rgba(27,143,95,.1);color:var(--good)}
+.badge-warn{background:rgba(202,127,32,.1);color:var(--warn)}
+.badge-muted{background:rgba(82,104,111,.1);color:var(--muted)}
+.badge-trophy{background:rgba(221,90,47,.1);color:var(--amber)}
+
+/* ── Heatmap ─────────────────────────────────────────────────────────────── */
+.heatmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px 22px}
+@media(max-width:600px){.heatmap-grid{grid-template-columns:repeat(2,1fr)}}
+.heatmap-cell{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;transition:background .2s}
+.heatmap-cell .dim-score{font-family:"Syne",sans-serif;font-size:28px;font-weight:800;margin-bottom:4px}
+.heatmap-cell .dim-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.heatmap-cell.hot{background:rgba(202,63,63,.06);border-color:rgba(202,63,63,.2)}
+.heatmap-cell.hot .dim-score{color:var(--bad)}
+.heatmap-cell.warm{background:rgba(202,127,32,.06);border-color:rgba(202,127,32,.2)}
+.heatmap-cell.warm .dim-score{color:var(--warn)}
+.heatmap-cell.cool{background:rgba(27,143,95,.06);border-color:rgba(27,143,95,.2)}
+.heatmap-cell.cool .dim-score{color:var(--good)}
+
+/* ── Weekly focus banner ─────────────────────────────────────────────────── */
+.focus-banner{background:linear-gradient(135deg,rgba(23,53,59,.06),rgba(27,143,95,.06));border:1px solid rgba(23,53,59,.15);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px}
+.focus-icon{font-size:22px}
+.focus-text{flex:1}
+.focus-text strong{display:block;font-size:13px;font-weight:700;color:var(--teal)}
+.focus-text span{font-size:12px;color:var(--muted)}
+
+/* ── Empty states ────────────────────────────────────────────────────────── */
+.empty{padding:48px 24px;text-align:center;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty p{font-size:14px}
+
+/* ── Spinner ─────────────────────────────────────────────────────────────── */
+.spinner{width:28px;height:28px;border:3px solid rgba(23,53,59,.12);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;margin:32px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Toast ───────────────────────────────────────────────────────────────── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--teal);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── Tabs ────────────────────────────────────────────────────────────────── */
+.tabs{display:flex;gap:4px;padding:16px 22px 0}
+.tab{padding:8px 16px;border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:none;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s}
+.tab.active{background:var(--surface);border-color:var(--line);color:var(--text)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.sched-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sched-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(247,244,239,.35)}
+.sched-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.sched-input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:13px;background:var(--surface);color:var(--text)}
+.sched-input:focus{outline:none;border-color:var(--teal)}
+.sched-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sched-list{display:grid;gap:8px;margin-top:10px}
+.sched-item{border:1px solid rgba(214,206,190,.8);border-radius:10px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.sched-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.sched-status{font-size:10px;font-weight:700;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+.sched-status.open{background:rgba(27,143,95,.1);color:var(--good)}
+.sched-status.closed{background:rgba(82,104,111,.12);color:var(--muted)}
+.sched-status.cancelled{background:rgba(202,63,63,.1);color:var(--bad)}
+.sched-status.booked{background:rgba(42,111,147,.1);color:var(--blue)}
+.sched-status.completed{background:rgba(27,143,95,.1);color:var(--good)}
+.sched-status.no_show{background:rgba(202,127,32,.1);color:var(--warn)}
+.sched-status.cancelled-booking{background:rgba(202,63,63,.1);color:var(--bad)}
+@media(max-width:860px){.sched-grid{grid-template-columns:1fr}}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+footer{padding:24px 0 18px;border-top:1px solid var(--line);margin-top:auto}
+.footer-inner{width:min(var(--max),calc(100% - 40px));margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.footer-brand{font-size:11px;color:var(--muted)}
+.footer-links{display:flex;gap:14px;flex-wrap:wrap}
+.footer-links a{font-size:11px;color:var(--muted);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ── Topbar ─────────────────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mark">PX</div>
+    <h1>Espace Institution</h1>
+    <div class="topbar-right">
+      <span class="badge-inst" id="instName">—</span>
+      <a href="/dashboard" class="btn btn-sm">Dashboard</a>
+      <button class="btn btn-sm" id="btnLogout">Déconnexion</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main ───────────────────────────────────────────────────────────────── -->
+<main class="page">
+
+  <!-- Stats row -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="val" id="statCohortes">—</div><div class="lbl">Cohortes</div></div>
+    <div class="stat-card"><div class="val" id="statApprenants">—</div><div class="lbl">Apprenants</div></div>
+    <div class="stat-card"><div class="val" id="statSessions">—</div><div class="lbl">Sessions complétées</div></div>
+    <div class="stat-card"><div class="val" id="statAvgScore">—</div><div class="lbl">Score moyen</div></div>
+  </div>
+
+  <!-- Two-col: sidebar + detail -->
+  <div class="two-col">
+
+    <!-- Sidebar: cohort list -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Cohortes</h2>
+      </div>
+      <div class="card-body" id="cohortList"><div class="spinner"></div></div>
+    </div>
+
+    <!-- Main detail panel -->
+    <div class="card" id="detailPanel">
+      <div class="empty">
+        <div class="empty-icon">🏫</div>
+        <p>Sélectionnez une cohorte pour afficher les données.</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">Project X · Espace Institution</div>
+    <div class="footer-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/terms">Conditions</a>
+      <a href="/privacy">Confidentialite</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── State ──────────────────────────────────────────────────────────────── */
+let cohorts = [];
+let activeCohort = null;
+let activeTab = 'learners';
+let _planningLoadedCohort = null;
+
+/* ── Utils ──────────────────────────────────────────────────────────────── */
+function showToast(msg, ms = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function scoreColor(s) {
+  if (s >= 70) return 'cool';
+  if (s >= 45) return 'warm';
+  return 'hot';
+}
+
+function scoreBarClass(s) {
+  if (s >= 70) return '';
+  if (s >= 45) return 'warn';
+  return 'bad';
+}
+
+function barHtml(score) {
+  const pct = Math.min(100, Math.max(0, score));
+  const cls = scoreBarClass(pct);
+  return `<div class="score-bar-wrap">
+    <div class="score-bar-track"><div class="score-bar-fill ${cls}" style="width:${pct}%"></div></div>
+    <div class="score-val">${pct.toFixed(0)}</div>
+  </div>`;
+}
+
+function dimLabel(key) {
+  const map = { structure:'Structure', clarity:'Clarté', impact:'Impact',
+                objections:'Objections', presence:'Présence', closing:'Conclusion' };
+  return map[key] || key;
+}
+
+/* ── Auth ────────────────────────────────────────────────────────────────── */
+document.getElementById('btnLogout').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.href = '/login';
+});
+
+/* ── Load institution profile ────────────────────────────────────────────── */
+async function loadProfile() {
+  try {
+    const r = await fetch('/api/institution/me');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.institution) {
+      document.getElementById('instName').textContent = d.institution.name || 'Institution';
+    }
+  } catch (e) {}
+}
+
+/* ── Load cohorts ────────────────────────────────────────────────────────── */
+async function loadCohorts() {
+  const box = document.getElementById('cohortList');
+  try {
+    const r = await fetch('/api/institution/cohorts');
+    const d = await r.json();
+    cohorts = d.cohorts || [];
+    document.getElementById('statCohortes').textContent = cohorts.length;
+
+    if (!cohorts.length) {
+      box.innerHTML = '<div class="cohort-empty">Aucune cohorte pour le moment.</div>';
+      return;
+    }
+
+    box.innerHTML = cohorts.map((c, i) => `
+      <div class="cohort-item" data-id="${c.id}" data-i="${i}">
+        <div class="cohort-dot"></div>
+        <div class="cohort-name">${esc(c.name)}</div>
+        <div class="cohort-count">${c.jury_target || 'investor'}</div>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('.cohort-item').forEach(el => {
+      el.addEventListener('click', () => selectCohort(el.dataset.id, parseInt(el.dataset.i)));
+    });
+
+    // Auto-select first
+    if (cohorts.length) selectCohort(cohorts[0].id, 0);
+  } catch (e) {
+    box.innerHTML = '<div class="cohort-empty">Erreur de chargement.</div>';
+  }
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function _fmtDateTime(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString('fr-FR', {
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+    });
+  } catch (e) {
+    return String(iso);
+  }
+}
+
+async function loadPlanningForActiveCohort(force = false) {
+  if (!activeCohort?.id) return;
+  if (!force && _planningLoadedCohort === activeCohort.id) return;
+  _planningLoadedCohort = activeCohort.id;
+
+  const slotsWrap = document.getElementById('planningSlotsList');
+  const bookingsWrap = document.getElementById('planningBookingsList');
+  if (!slotsWrap || !bookingsWrap) return;
+  slotsWrap.innerHTML = '<div class="cohort-empty">Chargement des créneaux…</div>';
+  bookingsWrap.innerHTML = '<div class="cohort-empty">Chargement des réservations…</div>';
+
+  try {
+    const [sRes, bRes] = await Promise.all([
+      fetch(`/api/institution/schedule/slots?cohort_id=${encodeURIComponent(activeCohort.id)}&only_open=0`),
+      fetch('/api/institution/schedule/bookings?status=booked')
+    ]);
+    const sData = await sRes.json();
+    const bData = await bRes.json();
+    if (!sRes.ok) throw new Error(sData.error || 'Erreur slots');
+    if (!bRes.ok) throw new Error(bData.error || 'Erreur bookings');
+
+    const slots = sData.slots || [];
+    const bookings = (bData.bookings || []).filter(b => String(b.cohort_id || '') === String(activeCohort.id || ''));
+
+    slotsWrap.innerHTML = slots.length ? slots.map(s => {
+      const statusCls = String(s.status || 'open').toLowerCase();
+      return `<div class="sched-item">
+        <div>
+          <div style="font-weight:700;color:var(--text)">${_fmtDateTime(s.start_at)} → ${_fmtDateTime(s.end_at)}</div>
+          <div class="sched-meta">
+            <span>Capacité: <strong>${s.capacity || 1}</strong></span>
+            <span>Réservé: <strong>${s.booked_count || 0}</strong></span>
+            ${s.meeting_url ? '<span>Lien visio configuré</span>' : '<span>Pas de lien visio</span>'}
+          </div>
+          ${s.notes ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(s.notes)}</div>` : ''}
+        </div>
+        <div class="sched-actions">
+          <span class="sched-status ${statusCls}">${esc(s.status || 'open')}</span>
+          ${statusCls === 'open'
+            ? `<button class="btn btn-sm" onclick="setSlotStatus('${esc(s.id)}','closed')">Clore</button><button class="btn btn-sm" onclick="setSlotStatus('${esc(s.id)}','cancelled')">Annuler</button>`
+            : `<button class="btn btn-sm" onclick="setSlotStatus('${esc(s.id)}','open')">Réouvrir</button>`}
+        </div>
+      </div>`;
+    }).join('') : '<div class="cohort-empty">Aucun créneau pour cette cohorte.</div>';
+
+    bookingsWrap.innerHTML = bookings.length ? bookings.map(b => {
+      const slot = b.slot || {};
+      const learner = b.learner || {};
+      const st = String(b.status || '').toLowerCase();
+      const statusCls = st === 'cancelled' ? 'cancelled-booking' : st;
+      return `<div class="sched-item">
+        <div>
+          <div style="font-weight:700;color:var(--text)">${esc(learner.full_name || learner.email || 'Apprenant')}</div>
+          <div class="sched-meta">
+            <span>${_fmtDateTime(slot.start_at)} → ${_fmtDateTime(slot.end_at)}</span>
+            <span>Statut: <span class="sched-status ${statusCls}">${esc(st || 'booked')}</span></span>
+          </div>
+        </div>
+        <div class="sched-actions">
+          ${st === 'booked' ? `<button class="btn btn-sm" onclick="setBookingStatus('${esc(b.id)}','completed')">Marquer terminé</button><button class="btn btn-sm" onclick="setBookingStatus('${esc(b.id)}','no_show')">No show</button>` : ''}
+        </div>
+      </div>`;
+    }).join('') : '<div class="cohort-empty">Aucune réservation active.</div>';
+  } catch (e) {
+    slotsWrap.innerHTML = '<div class="cohort-empty">Erreur de chargement des créneaux.</div>';
+    bookingsWrap.innerHTML = '<div class="cohort-empty">Erreur de chargement des réservations.</div>';
+  }
+}
+
+async function createPlanningSlot() {
+  if (!activeCohort?.id) return;
+  const startAt = document.getElementById('planningStartAt')?.value;
+  const endAt = document.getElementById('planningEndAt')?.value;
+  const cap = parseInt(document.getElementById('planningCapacity')?.value || '1', 10);
+  const meetingUrl = document.getElementById('planningMeetingUrl')?.value?.trim() || '';
+  const notes = document.getElementById('planningNotes')?.value?.trim() || '';
+  if (!startAt || !endAt) {
+    showToast('Date de début et de fin requises');
+    return;
+  }
+  try {
+    const res = await fetch('/api/institution/schedule/slots', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cohort_id: activeCohort.id,
+        start_at: new Date(startAt).toISOString(),
+        end_at: new Date(endAt).toISOString(),
+        capacity: cap,
+        meeting_url: meetingUrl || null,
+        notes: notes || null,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris',
+        location_type: 'online'
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur création créneau');
+    showToast('Créneau créé ✓');
+    document.getElementById('planningNotes').value = '';
+    await loadPlanningForActiveCohort(true);
+  } catch (e) {
+    showToast(e.message || 'Erreur création créneau');
+  }
+}
+
+async function setSlotStatus(slotId, status) {
+  try {
+    const res = await fetch(`/api/institution/schedule/slots/${encodeURIComponent(slotId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur mise à jour');
+    showToast('Statut créneau mis à jour');
+    await loadPlanningForActiveCohort(true);
+  } catch (e) {
+    showToast(e.message || 'Erreur mise à jour créneau');
+  }
+}
+
+async function setBookingStatus(bookingId, status) {
+  try {
+    const res = await fetch(`/api/institution/schedule/bookings/${encodeURIComponent(bookingId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur mise à jour réservation');
+    showToast('Réservation mise à jour');
+    await loadPlanningForActiveCohort(true);
+  } catch (e) {
+    showToast(e.message || 'Erreur mise à jour réservation');
+  }
+}
+
+/* ── Select cohort ───────────────────────────────────────────────────────── */
+async function selectCohort(id, idx) {
+  activeCohort = cohorts[idx];
+  // Update sidebar active state
+  document.querySelectorAll('.cohort-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+
+  const panel = document.getElementById('detailPanel');
+  panel.innerHTML = '<div class="spinner"></div>';
+  activeTab = 'learners';
+
+  // Load both in parallel
+  const [learnRes, heatRes] = await Promise.all([
+    fetch(`/api/institution/cohorts/${id}/learners`),
+    fetch(`/api/institution/cohorts/${id}/heatmap`),
+  ]);
+  const learnData = await learnRes.json();
+  const heatData = await heatRes.json();
+
+  renderDetail(learnData, heatData);
+}
+
+/* ── Render detail panel ─────────────────────────────────────────────────── */
+function renderDetail(learnData, heatData) {
+  const cohort = learnData.cohort || {};
+  const learners = learnData.learners || [];
+  const heatmap = heatData.heatmap || {};
+  const weakest = heatData.weakest_dimension;
+
+  // Update global stats
+  const totalSessions = learners.reduce((s, l) => s + (l.sessions_total || 0), 0);
+  const avgScore = learners.length
+    ? (learners.reduce((s, l) => s + (l.avg_score || 0), 0) / learners.length).toFixed(1)
+    : '—';
+  document.getElementById('statApprenants').textContent = learners.length;
+  document.getElementById('statSessions').textContent = totalSessions;
+  document.getElementById('statAvgScore').textContent = avgScore;
+
+  // Weekly focus banner
+  const focusBanner = cohort.weekly_focus
+    ? `<div class="focus-banner" style="margin:16px 22px 0">
+        <div class="focus-icon">🎯</div>
+        <div class="focus-text">
+          <strong>Objectif de la semaine</strong>
+          <span>Dimension à travailler : <b>${dimLabel(cohort.weekly_focus)}</b></span>
+        </div>
+      </div>`
+    : '';
+
+  // Tabs
+  const tabsHtml = `
+    <div class="tabs">
+      <div class="tab active" data-tab="learners">Apprenants (${learners.length})</div>
+      <div class="tab" data-tab="heatmap">Heatmap collective</div>
+      <div class="tab" data-tab="settings">Paramètres</div>
+      <div class="tab" data-tab="planning">Planning live</div>
+    </div>`;
+
+  // Learners table
+  const learnersTab = learners.length === 0
+    ? `<div class="empty"><div class="empty-icon">👥</div><p>Aucun apprenant dans cette cohorte.</p></div>`
+    : `<div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Apprenant</th><th>Sessions</th>
+          <th>Score moyen</th><th>Meilleur</th><th>Cette semaine</th><th>Badge</th>
+        </tr></thead>
+        <tbody>
+          ${learners.map((l, i) => `
+            <tr>
+              <td style="color:var(--muted);font-size:12px">${i + 1}</td>
+              <td>
+                <div class="learner-name">${esc(l.full_name)}</div>
+                <div class="learner-email">${esc(l.email)}</div>
+              </td>
+              <td style="font-weight:600">${l.sessions_total}</td>
+              <td>${barHtml(l.avg_score)}</td>
+              <td style="font-weight:700;color:var(--teal)">${(l.best_score || 0).toFixed(0)}</td>
+              <td>
+                ${l.sessions_this_week > 0
+                  ? `<span class="badge badge-ok">+${l.sessions_this_week} ce sem.</span>`
+                  : `<span class="badge badge-muted">Inactif</span>`}
+              </td>
+              <td>
+                ${l.badge
+                  ? `<span class="badge badge-trophy">🏆 ${(l.badge.score||0).toFixed(0)}</span>`
+                  : `<span class="badge badge-muted">—</span>`}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="padding:14px 22px;display:flex;justify-content:flex-end">
+      <button class="btn btn-sm" id="btnExport">⬇ Exporter CSV</button>
+    </div>`;
+
+  // Heatmap tab
+  const heatmapTab = `
+    <div style="padding:16px 22px 8px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;color:var(--muted)">${heatData.learner_count || 0} apprenants · Score global moyen : <strong>${heatData.avg_overall || '—'}</strong></span>
+        ${weakest ? `<span class="badge badge-warn">⚠ Point faible : ${dimLabel(weakest)}</span>` : ''}
+      </div>
+    </div>
+    <div class="heatmap-grid">
+      ${Object.entries(heatmap).map(([dim, score]) => `
+        <div class="heatmap-cell ${scoreColor(score)}">
+          <div class="dim-score">${score}</div>
+          <div class="dim-label">${dimLabel(dim)}</div>
+        </div>
+      `).join('')}
+    </div>`;
+
+  // Settings tab
+  const settingsTab = `
+    <div class="card-pad" style="display:grid;gap:16px;max-width:480px">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:6px">Dimension à travailler (semaine)</label>
+        <select id="focusSelect" style="width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13px;background:var(--bg);color:var(--text)">
+          <option value="">— Aucune —</option>
+          ${['structure','clarity','impact','objections','presence','closing'].map(d =>
+            `<option value="${d}" ${cohort.weekly_focus===d?'selected':''}>${dimLabel(d)}</option>`
+          ).join('')}
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:6px">Seuil de validation (score)</label>
+        <input type="number" id="threshInput" value="${cohort.score_threshold || 70}" min="0" max="100"
+          style="width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13px;background:var(--bg);color:var(--text)">
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnSaveSettings" style="width:fit-content">Enregistrer</button>
+    </div>`;
+
+  const planningTab = `
+    <div class="card-pad" style="display:grid;gap:16px">
+      <div class="sched-box">
+        <div class="sched-title">Créer un créneau live</div>
+        <div class="sched-grid" style="margin-bottom:10px">
+          <div>
+            <label class="sched-title" style="margin-bottom:4px">Début</label>
+            <input id="planningStartAt" type="datetime-local" class="sched-input">
+          </div>
+          <div>
+            <label class="sched-title" style="margin-bottom:4px">Fin</label>
+            <input id="planningEndAt" type="datetime-local" class="sched-input">
+          </div>
+          <div>
+            <label class="sched-title" style="margin-bottom:4px">Capacité</label>
+            <input id="planningCapacity" type="number" min="1" max="200" value="1" class="sched-input">
+          </div>
+          <div>
+            <label class="sched-title" style="margin-bottom:4px">Lien visio</label>
+            <input id="planningMeetingUrl" type="url" placeholder="https://meet..." class="sched-input">
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <label class="sched-title" style="margin-bottom:4px">Notes</label>
+          <textarea id="planningNotes" class="sched-input" rows="2" placeholder="Consignes pour l'apprenant"></textarea>
+        </div>
+        <div class="sched-actions">
+          <button class="btn btn-primary btn-sm" id="planningCreateBtn">Créer le créneau</button>
+          <button class="btn btn-sm" id="planningRefreshBtn">Rafraîchir</button>
+        </div>
+      </div>
+      <div class="sched-box">
+        <div class="sched-title">Créneaux de la cohorte</div>
+        <div id="planningSlotsList" class="sched-list"></div>
+      </div>
+      <div class="sched-box">
+        <div class="sched-title">Réservations apprenants</div>
+        <div id="planningBookingsList" class="sched-list"></div>
+      </div>
+    </div>`;
+
+  // Assemble panel
+  const panel = document.getElementById('detailPanel');
+  panel.innerHTML = `
+    <div class="card-head">
+      <h2>${esc(cohort.name || 'Cohorte')}</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-muted">${esc(cohort.jury_target || 'investor')}</span>
+        ${cohort.start_date ? `<span style="font-size:12px;color:var(--muted)">${cohort.start_date} → ${cohort.end_date || '…'}</span>` : ''}
+      </div>
+    </div>
+    ${focusBanner}
+    ${tabsHtml}
+    <div class="tab-panel active" id="tabLearners">${learnersTab}</div>
+    <div class="tab-panel" id="tabHeatmap">${heatmapTab}</div>
+    <div class="tab-panel" id="tabSettings">${settingsTab}</div>
+    <div class="tab-panel" id="tabPlanning">${planningTab}</div>
+  `;
+
+  // Tab switching
+  panel.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      panel.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      panel.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      const key = tab.dataset.tab;
+      const target = { learners: 'tabLearners', heatmap: 'tabHeatmap', settings: 'tabSettings', planning: 'tabPlanning' }[key];
+      document.getElementById(target).classList.add('active');
+      if (key === 'planning') {
+        loadPlanningForActiveCohort(true);
+      }
+    });
+  });
+
+  // Export CSV
+  const btnExport = document.getElementById('btnExport');
+  if (btnExport) {
+    btnExport.addEventListener('click', () => {
+      window.location.href = `/api/institution/cohorts/${activeCohort.id}/export`;
+    });
+  }
+
+  // Save settings
+  const btnSave = document.getElementById('btnSaveSettings');
+  if (btnSave) {
+    btnSave.addEventListener('click', async () => {
+      const focus = document.getElementById('focusSelect').value;
+      const threshold = parseFloat(document.getElementById('threshInput').value) || 70;
+      try {
+        const r = await fetch(`/api/institution/cohorts/${activeCohort.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ weekly_focus: focus || null, score_threshold: threshold }),
+        });
+        if (r.ok) {
+          showToast('Paramètres enregistrés ✓');
+          // Update local state and re-select to refresh focus banner
+          activeCohort.weekly_focus = focus || null;
+          activeCohort.score_threshold = threshold;
+        } else {
+          showToast('Erreur lors de la sauvegarde');
+        }
+      } catch (e) {
+        showToast('Erreur réseau');
+      }
+    });
+  }
+
+  const planningCreateBtn = document.getElementById('planningCreateBtn');
+  if (planningCreateBtn) {
+    planningCreateBtn.addEventListener('click', createPlanningSlot);
+  }
+  const planningRefreshBtn = document.getElementById('planningRefreshBtn');
+  if (planningRefreshBtn) {
+    planningRefreshBtn.addEventListener('click', () => loadPlanningForActiveCohort(true));
+  }
+}
+
+/* ── Init ─────────────────────────────────────────────────────────────────── */
+(async () => {
+  await loadProfile();
+  await loadCohorts();
+})();
+</script>
+</body>
+</html>
