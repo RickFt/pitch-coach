@@ -1436,6 +1436,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       } else {
         _syncSessionLanguageSelect();
       }
+      if (typeof _applyOnboardingLang === 'function') _applyOnboardingLang();
     }
 
     function _setUiLang(lang) {
@@ -4293,118 +4294,100 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 <!-- ═══════════════════════════════════════════════════════════════════════════
      ONBOARDING MODAL
      Shown once after first login. 3 steps: welcome → data notice → profile.
+     Default language: EN (follows px_ui_lang).
      ═══════════════════════════════════════════════════════════════════════════ -->
 <div id="onboardingOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(13,27,30,.75);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px">
-  <div style="background:#f7f4ef;border-radius:28px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.3)">
+  <div style="background:#f7f4ef;border-radius:28px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.3);position:relative">
 
-    <!-- Progress strip -->
+    <div style="position:absolute;top:14px;right:14px;z-index:2;display:flex;gap:6px;background:rgba(255,255,255,.85);border:1px solid rgba(214,206,190,.9);border-radius:999px;padding:3px">
+      <button type="button" id="onbLangFr" onclick="_onbSetLang('fr')" style="border:none;background:transparent;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:#52686f">FR</button>
+      <button type="button" id="onbLangEn" onclick="_onbSetLang('en')" style="border:none;background:linear-gradient(135deg,#17353b,#1b8f5f);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;color:#fff">EN</button>
+    </div>
+
     <div style="height:3px;background:rgba(0,0,0,.08)">
       <div id="onbProgressBar" style="height:100%;background:linear-gradient(90deg,#17353b,#1b8f5f);width:33.3%;transition:width .5s cubic-bezier(.4,0,.2,1)"></div>
     </div>
 
-    <!-- ── Step 1 : Welcome ─────────────────────────────────────────────── -->
     <div id="onbStep1" style="padding:44px 40px 36px">
       <div style="width:52px;height:52px;background:linear-gradient(135deg,#17353b,#1b8f5f);border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:24px">
         <svg width="26" height="26" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
       </div>
-      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:#132127;margin-bottom:6px">Bienvenue, <span id="onbUserName">…</span> 👋</div>
-      <p style="font-size:14px;color:#52686f;line-height:1.65;margin:0 0 28px">
-        Project X est ton coach pitch IA multimodal. Il t'écoute, transcrit chaque mot, challenge tes arguments et te restitue un feedback structuré — <strong>à chaque répétition</strong>.
-      </p>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:#132127;margin-bottom:6px"><span id="onbWelcomePrefix">Welcome,</span> <span id="onbUserName">…</span> 👋</div>
+      <p id="onbWelcomeBody" style="font-size:14px;color:#52686f;line-height:1.65;margin:0 0 28px"></p>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:32px">
         <div style="background:#fff;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:16px 12px;text-align:center">
           <div style="font-size:22px;margin-bottom:6px">🎙️</div>
-          <div style="font-size:11px;font-weight:600;color:#132127;text-transform:uppercase;letter-spacing:.05em">Écoute live</div>
+          <div id="onbCardListen" style="font-size:11px;font-weight:600;color:#132127;text-transform:uppercase;letter-spacing:.05em">Live listen</div>
         </div>
         <div style="background:#fff;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:16px 12px;text-align:center">
           <div style="font-size:22px;margin-bottom:6px">🧠</div>
-          <div style="font-size:11px;font-weight:600;color:#132127;text-transform:uppercase;letter-spacing:.05em">Feedback IA</div>
+          <div id="onbCardFeedback" style="font-size:11px;font-weight:600;color:#132127;text-transform:uppercase;letter-spacing:.05em">AI feedback</div>
         </div>
         <div style="background:#fff;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:16px 12px;text-align:center">
           <div style="font-size:22px;margin-bottom:6px">📈</div>
-          <div style="font-size:11px;font-weight:600;color:#132127;text-transform:uppercase;letter-spacing:.05em">Progression</div>
+          <div id="onbCardProgress" style="font-size:11px;font-weight:600;color:#132127;text-transform:uppercase;letter-spacing:.05em">Progress</div>
         </div>
       </div>
-      <button onclick="_onbGoTo(2)" style="width:100%;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border:none;border-radius:14px;padding:16px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;letter-spacing:.04em">
-        Commencer la configuration →
-      </button>
+      <button id="onbBtnStart" onclick="_onbGoTo(2)" style="width:100%;background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border:none;border-radius:14px;padding:16px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;letter-spacing:.04em">Start setup →</button>
     </div>
 
-    <!-- ── Step 2 : Data consent ────────────────────────────────────────── -->
     <div id="onbStep2" style="display:none;padding:44px 40px 36px">
       <div style="width:52px;height:52px;background:#fff3cd;border:2px solid #f0a500;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;font-size:24px">⚡</div>
-      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#132127;margin-bottom:6px">Données & consentement · Data & consent</div>
-      <p style="font-size:14px;color:#52686f;line-height:1.65;margin:0 0 20px">
-        FR: Pour personnaliser et améliorer le coach, Project X analyse les données de session.<br>
-        EN: To personalize and improve coaching quality, Project X analyzes session data.
-      </p>
+      <div id="onbConsentTitle" style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#132127;margin-bottom:6px">Data & consent</div>
+      <p id="onbConsentBody" style="font-size:14px;color:#52686f;line-height:1.65;margin:0 0 20px"></p>
       <div style="background:#fff;border:1px solid rgba(214,206,190,.9);border-radius:16px;padding:20px;margin-bottom:20px">
         <div style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;align-items:flex-start;gap:12px">
             <div style="width:28px;height:28px;background:rgba(23,53,59,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">🎙️</div>
-            <div><div style="font-size:13px;font-weight:600;color:#132127">Audio de tes pitchs</div><div style="font-size:12px;color:#52686f">Enregistrements des sessions live</div></div>
+            <div><div id="onbDataAudioTitle" style="font-size:13px;font-weight:600;color:#132127">Pitch audio</div><div id="onbDataAudioDesc" style="font-size:12px;color:#52686f">Live session recordings</div></div>
           </div>
           <div style="display:flex;align-items:flex-start;gap:12px">
             <div style="width:28px;height:28px;background:rgba(23,53,59,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">📝</div>
-            <div><div style="font-size:13px;font-weight:600;color:#132127">Transcriptions & analyses</div><div style="font-size:12px;color:#52686f">Ce que tu as dit, les scores, le feedback</div></div>
+            <div><div id="onbDataTranscriptTitle" style="font-size:13px;font-weight:600;color:#132127">Transcripts & analyses</div><div id="onbDataTranscriptDesc" style="font-size:12px;color:#52686f">What you said, scores, feedback</div></div>
           </div>
           <div style="display:flex;align-items:flex-start;gap:12px">
             <div style="width:28px;height:28px;background:rgba(23,53,59,.08);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">📹</div>
-            <div><div style="font-size:13px;font-weight:600;color:#132127">Données vidéo (frames)</div><div style="font-size:12px;color:#52686f">Analyse de présence et de gestuelle</div></div>
+            <div><div id="onbDataVideoTitle" style="font-size:13px;font-weight:600;color:#132127">Video data (frames)</div><div id="onbDataVideoDesc" style="font-size:12px;color:#52686f">Presence and gesture analysis</div></div>
           </div>
         </div>
       </div>
-      <div style="background:rgba(23,53,59,.05);border-left:3px solid #17353b;border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:28px;font-size:13px;color:#132127;line-height:1.6">
-        <strong>FR:</strong> Ces données servent à fournir un feedback plus précis et à améliorer le coach. Tu peux modifier ce consentement dans Paramètres à tout moment.<br>
-        <strong>EN:</strong> This data is used to deliver better feedback and improve the coach. You can change this consent anytime in Settings.
-      </div>
+      <div id="onbConsentNote" style="background:rgba(23,53,59,.05);border-left:3px solid #17353b;border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:28px;font-size:13px;color:#132127;line-height:1.6"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <button onclick="_onbGoTo(1)" style="background:rgba(0,0,0,.05);color:#132127;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">
-          ← Retour
-        </button>
-        <button onclick="_onbGoTo(3)" style="background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer">
-          J'accepte / I agree →
-        </button>
+        <button id="onbBtnBack2" onclick="_onbGoTo(1)" style="background:rgba(0,0,0,.05);color:#132127;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">← Back</button>
+        <button id="onbBtnAgree" onclick="_onbGoTo(3)" style="background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer">I agree →</button>
       </div>
     </div>
 
-    <!-- ── Step 3 : Profile ─────────────────────────────────────────────── -->
     <div id="onbStep3" style="display:none;padding:44px 40px 36px">
-      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#132127;margin-bottom:6px">Ton profil</div>
-      <p style="font-size:14px;color:#52686f;line-height:1.65;margin:0 0 24px">
-        Quel est ton usage principal ? Le coach adaptera son mode de question par défaut.
-      </p>
+      <div id="onbProfileTitle" style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#132127;margin-bottom:6px">Your profile</div>
+      <p id="onbProfileBody" style="font-size:14px;color:#52686f;line-height:1.65;margin:0 0 24px"></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px" id="onbPersonaGrid">
         <button class="onb-persona-btn" data-persona="founder" onclick="_onbSelectPersona(this)" style="background:#fff;border:2px solid rgba(214,206,190,.9);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .2s">
           <div style="font-size:24px;margin-bottom:8px">🚀</div>
-          <div style="font-size:13px;font-weight:700;color:#132127">Founder</div>
-          <div style="font-size:11px;color:#52686f;margin-top:4px">Pitch investisseur</div>
+          <div class="onb-persona-title" data-key="founder" style="font-size:13px;font-weight:700;color:#132127">Founder</div>
+          <div class="onb-persona-sub" data-key="founder" style="font-size:11px;color:#52686f;margin-top:4px">Investor pitch</div>
         </button>
         <button class="onb-persona-btn" data-persona="researcher" onclick="_onbSelectPersona(this)" style="background:#fff;border:2px solid rgba(214,206,190,.9);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .2s">
           <div style="font-size:24px;margin-bottom:8px">🔬</div>
-          <div style="font-size:13px;font-weight:700;color:#132127">Chercheur</div>
-          <div style="font-size:11px;color:#52686f;margin-top:4px">Clarté narrative</div>
+          <div class="onb-persona-title" data-key="researcher" style="font-size:13px;font-weight:700;color:#132127">Researcher</div>
+          <div class="onb-persona-sub" data-key="researcher" style="font-size:11px;color:#52686f;margin-top:4px">Narrative clarity</div>
         </button>
         <button class="onb-persona-btn" data-persona="team" onclick="_onbSelectPersona(this)" style="background:#fff;border:2px solid rgba(214,206,190,.9);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .2s">
           <div style="font-size:24px;margin-bottom:8px">👥</div>
-          <div style="font-size:13px;font-weight:700;color:#132127">Équipe</div>
-          <div style="font-size:11px;color:#52686f;margin-top:4px">Présentation produit</div>
+          <div class="onb-persona-title" data-key="team" style="font-size:13px;font-weight:700;color:#132127">Team</div>
+          <div class="onb-persona-sub" data-key="team" style="font-size:11px;color:#52686f;margin-top:4px">Product presentation</div>
         </button>
         <button class="onb-persona-btn" data-persona="instructor" onclick="_onbSelectPersona(this)" style="background:#fff;border:2px solid rgba(214,206,190,.9);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;transition:all .2s">
           <div style="font-size:24px;margin-bottom:8px">🎓</div>
-          <div style="font-size:13px;font-weight:700;color:#132127">Instructeur</div>
-          <div style="font-size:11px;color:#52686f;margin-top:4px">Formation & coaching</div>
+          <div class="onb-persona-title" data-key="instructor" style="font-size:13px;font-weight:700;color:#132127">Instructor</div>
+          <div class="onb-persona-sub" data-key="instructor" style="font-size:11px;color:#52686f;margin-top:4px">Training & coaching</div>
         </button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <button onclick="_onbGoTo(2)" style="background:rgba(0,0,0,.05);color:#132127;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">
-          ← Retour
-        </button>
-        <button id="onbFinishBtn" onclick="_onbFinish()" style="background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;opacity:.5;pointer-events:none">
-          C'est parti 🚀
-        </button>
+        <button id="onbBtnBack3" onclick="_onbGoTo(2)" style="background:rgba(0,0,0,.05);color:#132127;border:1px solid rgba(214,206,190,.9);border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">← Back</button>
+        <button id="onbFinishBtn" onclick="_onbFinish()" style="background:linear-gradient(135deg,#17353b,#1b8f5f);color:#fff;border:none;border-radius:14px;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;opacity:.5;pointer-events:none">Let's go 🚀</button>
       </div>
-      <p style="text-align:center;font-size:11px;color:#52686f;margin:16px 0 0">Tu pourras modifier ton profil dans Paramètres.</p>
+      <p id="onbProfileNote" style="text-align:center;font-size:11px;color:#52686f;margin:16px 0 0"></p>
     </div>
 
   </div>
@@ -4422,20 +4405,137 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 // ── Onboarding logic ──────────────────────────────────────────────────────────
 let _onbCurrentStep = 1;
 let _onbPersona = null;
+const _onbTxt = {
+  en: {
+    welcomePrefix: 'Welcome,',
+    fallbackName: 'there',
+    welcomeBody: 'Project X is your multimodal AI pitch coach. It listens, transcribes every word, challenges your arguments, and returns structured feedback — <strong>every practice run</strong>.',
+    cardListen: 'Live listen', cardFeedback: 'AI feedback', cardProgress: 'Progress',
+    btnStart: 'Start setup →',
+    consentTitle: 'Data & consent',
+    consentBody: 'To personalize and improve coaching quality, Project X analyzes session data.',
+    dataAudioTitle: 'Pitch audio', dataAudioDesc: 'Live session recordings',
+    dataTranscriptTitle: 'Transcripts & analyses', dataTranscriptDesc: 'What you said, scores, feedback',
+    dataVideoTitle: 'Video data (frames)', dataVideoDesc: 'Presence and gesture analysis',
+    consentNote: 'This data is used to deliver better feedback and improve the coach. You can change this consent anytime in Settings.',
+    back: '← Back', agree: 'I agree →',
+    profileTitle: 'Your profile',
+    profileBody: 'What is your main use case? The coach will adapt its default questioning mode.',
+    persona: {
+      founder: { title: 'Founder', sub: 'Investor pitch' },
+      researcher: { title: 'Researcher', sub: 'Narrative clarity' },
+      team: { title: 'Team', sub: 'Product presentation' },
+      instructor: { title: 'Instructor', sub: 'Training & coaching' },
+    },
+    finish: "Let's go 🚀", finishing: '…',
+    profileNote: 'You can change your profile later in Settings.',
+  },
+  fr: {
+    welcomePrefix: 'Bienvenue,',
+    fallbackName: 'toi',
+    welcomeBody: "Project X est ton coach pitch IA multimodal. Il t'écoute, transcrit chaque mot, challenge tes arguments et te restitue un feedback structuré — <strong>à chaque répétition</strong>.",
+    cardListen: 'Écoute live', cardFeedback: 'Feedback IA', cardProgress: 'Progression',
+    btnStart: 'Commencer la configuration →',
+    consentTitle: 'Données & consentement',
+    consentBody: 'Pour personnaliser et améliorer le coach, Project X analyse les données de session.',
+    dataAudioTitle: 'Audio de tes pitchs', dataAudioDesc: 'Enregistrements des sessions live',
+    dataTranscriptTitle: 'Transcriptions & analyses', dataTranscriptDesc: 'Ce que tu as dit, les scores, le feedback',
+    dataVideoTitle: 'Données vidéo (frames)', dataVideoDesc: 'Analyse de présence et de gestuelle',
+    consentNote: 'Ces données servent à fournir un feedback plus précis et à améliorer le coach. Tu peux modifier ce consentement dans Paramètres à tout moment.',
+    back: '← Retour', agree: "J'accepte →",
+    profileTitle: 'Ton profil',
+    profileBody: 'Quel est ton usage principal ? Le coach adaptera son mode de question par défaut.',
+    persona: {
+      founder: { title: 'Founder', sub: 'Pitch investisseur' },
+      researcher: { title: 'Chercheur', sub: 'Clarté narrative' },
+      team: { title: 'Équipe', sub: 'Présentation produit' },
+      instructor: { title: 'Instructeur', sub: 'Formation & coaching' },
+    },
+    finish: "C'est parti 🚀", finishing: '…',
+    profileNote: 'Tu pourras modifier ton profil dans Paramètres.',
+  }
+};
+
+function _onbLang() {
+  return (typeof _uiLang !== 'undefined' && _uiLang === 'fr') ? 'fr' : 'en';
+}
+
+function _onbT(key) {
+  const pack = _onbTxt[_onbLang()] || _onbTxt.en;
+  return pack[key] || _onbTxt.en[key] || key;
+}
+
+function _applyOnboardingLang() {
+  const lang = _onbLang();
+  const t = _onbTxt[lang] || _onbTxt.en;
+  const set = (id, val, html) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (html) el.innerHTML = val; else el.textContent = val;
+  };
+  set('onbWelcomePrefix', t.welcomePrefix);
+  set('onbWelcomeBody', t.welcomeBody, true);
+  set('onbCardListen', t.cardListen);
+  set('onbCardFeedback', t.cardFeedback);
+  set('onbCardProgress', t.cardProgress);
+  set('onbBtnStart', t.btnStart);
+  set('onbConsentTitle', t.consentTitle);
+  set('onbConsentBody', t.consentBody);
+  set('onbDataAudioTitle', t.dataAudioTitle);
+  set('onbDataAudioDesc', t.dataAudioDesc);
+  set('onbDataTranscriptTitle', t.dataTranscriptTitle);
+  set('onbDataTranscriptDesc', t.dataTranscriptDesc);
+  set('onbDataVideoTitle', t.dataVideoTitle);
+  set('onbDataVideoDesc', t.dataVideoDesc);
+  set('onbConsentNote', t.consentNote);
+  set('onbBtnBack2', t.back);
+  set('onbBtnAgree', t.agree);
+  set('onbProfileTitle', t.profileTitle);
+  set('onbProfileBody', t.profileBody);
+  set('onbBtnBack3', t.back);
+  set('onbProfileNote', t.profileNote);
+  const finishBtn = document.getElementById('onbFinishBtn');
+  if (finishBtn && !finishBtn.disabled) finishBtn.textContent = t.finish;
+  document.querySelectorAll('.onb-persona-title').forEach((el) => {
+    const key = el.getAttribute('data-key');
+    if (key && t.persona[key]) el.textContent = t.persona[key].title;
+  });
+  document.querySelectorAll('.onb-persona-sub').forEach((el) => {
+    const key = el.getAttribute('data-key');
+    if (key && t.persona[key]) el.textContent = t.persona[key].sub;
+  });
+  const frBtn = document.getElementById('onbLangFr');
+  const enBtn = document.getElementById('onbLangEn');
+  if (frBtn && enBtn) {
+    const active = 'linear-gradient(135deg,#17353b,#1b8f5f)';
+    frBtn.style.background = lang === 'fr' ? active : 'transparent';
+    frBtn.style.color = lang === 'fr' ? '#fff' : '#52686f';
+    enBtn.style.background = lang === 'en' ? active : 'transparent';
+    enBtn.style.color = lang === 'en' ? '#fff' : '#52686f';
+  }
+}
+
+function _onbSetLang(lang) {
+  if (typeof _setUiLang === 'function') _setUiLang(lang);
+  else {
+    try { localStorage.setItem('px_ui_lang', lang === 'fr' ? 'fr' : 'en'); } catch (e) {}
+  }
+  _applyOnboardingLang();
+}
 
 function _showOnboarding(userName) {
   const el = document.getElementById('onboardingOverlay');
   if (el) {
     el.style.display = 'flex';
     const nameEl = document.getElementById('onbUserName');
-    if (nameEl) nameEl.textContent = userName || 'toi';
+    if (nameEl) nameEl.textContent = userName || _onbT('fallbackName');
+    _applyOnboardingLang();
   }
 }
 
 function _onbGoTo(step) {
   _onbCurrentStep = step;
-  const steps = [1, 2, 3];
-  steps.forEach(s => {
+  [1, 2, 3].forEach(s => {
     const el = document.getElementById('onbStep' + s);
     if (el) el.style.display = (s === step) ? '' : 'none';
   });
@@ -4451,12 +4551,13 @@ function _onbSelectPersona(btn) {
   if (finishBtn) {
     finishBtn.style.opacity = '1';
     finishBtn.style.pointerEvents = 'auto';
+    finishBtn.textContent = _onbT('finish');
   }
 }
 
 async function _onbFinish() {
   const finishBtn = document.getElementById('onbFinishBtn');
-  if (finishBtn) { finishBtn.textContent = '…'; finishBtn.disabled = true; }
+  if (finishBtn) { finishBtn.textContent = _onbT('finishing'); finishBtn.disabled = true; }
   try {
     await fetch('/api/auth/onboarding-complete', {
       method: 'POST',
@@ -4466,7 +4567,6 @@ async function _onbFinish() {
   } catch(e) { /* best effort */ }
   const overlay = document.getElementById('onboardingOverlay');
   if (overlay) overlay.style.display = 'none';
-  // Switch to Live tab so they can start immediately
   switchTab('live');
 }
 </script>
