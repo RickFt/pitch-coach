@@ -165,17 +165,13 @@ def api_register():
     pwd = data.get("password")
     full_name = data.get("full_name", "")
     iso = data.get("data_isolation", True)
-    invite_code = data.get("invite_code", "").strip()
     cohort_code = data.get("cohort_code", "").strip().upper()
 
-    if not email or not pwd or not invite_code:
-        return jsonify({"error": "Email, mot de passe et clé d'activation requis"}), 400
+    if not email or not pwd:
+        return jsonify({"error": "Email et mot de passe requis"}), 400
 
     try:
         db = get_db()
-        code_res = db.table("invitation_codes").select("*").eq("code", invite_code).is_("used_by", "null").execute()
-        if not code_res.data:
-            return jsonify({"error": "Clé d'activation invalide ou déjà utilisée."}), 403
 
         # Validate cohort code if provided
         cohort_id = None
@@ -200,11 +196,6 @@ def api_register():
         )
         if not user:
             return jsonify({"error": "Erreur lors de la création du compte"}), 400
-
-        # Mark invite code used
-        from datetime import datetime, timezone
-        now_str = datetime.now(timezone.utc).isoformat()
-        db.table("invitation_codes").update({"used_by": user["id"], "used_at": now_str}).eq("code", invite_code).execute()
 
         # Link user to cohort/institution if cohort_code provided
         assigned_role = session_role

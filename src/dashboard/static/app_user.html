@@ -365,19 +365,15 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
       <!-- App nav — quick access to key tabs -->
       <nav class="app-nav" id="appTopNav">
-        <button class="app-nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <button type="button" class="app-nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
           <span id="navLabelDashboard">Mon Parcours</span>
         </button>
-        <button class="app-nav-item" data-tab="live" onclick="switchTab('live')">
+        <button type="button" class="app-nav-item" data-tab="live" onclick="switchTab('live')">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
           <span id="navLabelLive">Session Live</span>
         </button>
-        <a class="app-nav-item" href="/livechat_call" title="Ouvrir l'appel live complet">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a2 2 0 011.93 1.48l.9 3.59a2 2 0 01-.96 2.24l-2.1 1.2a16.04 16.04 0 007.98 7.98l1.2-2.1a2 2 0 012.24-.96l3.59.9A2 2 0 0121 15.72V19a2 2 0 01-2 2h-1C9.16 21 3 14.84 3 7V5z"/></svg>
-          <span id="navLabelCall">Appel Live</span>
-        </a>
-        <button class="app-nav-item" data-tab="upload" onclick="switchTab('upload')">
+        <button type="button" class="app-nav-item" data-tab="upload" onclick="switchTab('upload')">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span id="navLabelAnalyze">Analyser</span>
         </button>
@@ -438,10 +434,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               Paramètres
             </button>
-            <a class="dropdown-item" href="/livechat_call" role="menuitem">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a2 2 0 011.93 1.48l.9 3.59a2 2 0 01-.96 2.24l-2.1 1.2a16.04 16.04 0 007.98 7.98l1.2-2.1a2 2 0 012.24-.96l3.59.9A2 2 0 0121 15.72V19a2 2 0 01-2 2h-1C9.16 21 3 14.84 3 7V5z"/></svg>
-              Appel live complet
-            </a>
             <a class="dropdown-item" href="/admin" id="adminMenuLink" style="display:none" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
               Administration
@@ -822,9 +814,15 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
               <p><span class="text-green-600">[--:--:--]</span> Prêt. Clique sur <strong>COMMENCER</strong> pour démarrer.</p>
             </div>
             <div id="liveReply" class="mt-4 hidden">
-              <div class="bg-brand-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-800 leading-relaxed">
-                <span class="text-xs text-brand-600 font-bold uppercase tracking-wider block mb-1">Réponse Coach</span>
-                <span id="liveReplyText"></span>
+              <div class="bg-brand-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-800 leading-relaxed space-y-2">
+                <span class="text-xs text-brand-600 font-bold uppercase tracking-wider block">Feedback Coach</span>
+                <div id="liveReplyAck" class="hidden font-medium text-gray-900"></div>
+                <div id="liveReplyCritique" class="hidden text-amber-900/90"></div>
+                <div id="liveReplyAdvice" class="hidden text-gray-600 text-xs"></div>
+                <div id="liveReplyQuestion" class="pt-1 border-t border-brand-100/80">
+                  <span class="text-[10px] uppercase tracking-wider text-brand-600 font-bold">Prochaine question</span>
+                  <div id="liveReplyText" class="mt-0.5"></div>
+                </div>
               </div>
             </div>
             <div id="liveTranscriptPanel" class="mt-4 hidden">
@@ -1218,7 +1216,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     let _uiLang = 'fr';
     const _uiTxt = {
       fr: {
-        navDashboard: 'Mon Parcours', navLive: 'Session Live', navCall: 'Appel Live', navAnalyze: 'Analyser',
+        navDashboard: 'Mon Parcours', navLive: 'Session Live', navAnalyze: 'Analyser',
         loadingSlots: 'Chargement des créneaux…', loadingBookings: 'Chargement de tes rendez-vous…',
         noBookedMeeting: 'Aucun rendez-vous réservé', noSessionYet: 'Aucune session encore',
         lastSessionPrefix: 'Dernière session : ', trendSuffix: 'pts sur les dernières sessions',
@@ -1226,7 +1224,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         page: 'Page', entries: 'entrées', correction: 'Correction', improved: 'Version améliorée', tip: 'Conseil'
       },
       en: {
-        navDashboard: 'My Journey', navLive: 'Live Session', navCall: 'Live Call', navAnalyze: 'Analyze',
+        navDashboard: 'My Journey', navLive: 'Live Session', navAnalyze: 'Analyze',
         loadingSlots: 'Loading slots…', loadingBookings: 'Loading your bookings…',
         noBookedMeeting: 'No booked meeting', noSessionYet: 'No sessions yet',
         lastSessionPrefix: 'Last session: ', trendSuffix: 'pts over recent sessions',
@@ -1251,7 +1249,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       const map = {
         navLabelDashboard: _tUi('navDashboard'),
         navLabelLive: _tUi('navLive'),
-        navLabelCall: _tUi('navCall'),
         navLabelAnalyze: _tUi('navAnalyze'),
       };
       Object.entries(map).forEach(([id, text]) => {
@@ -2084,7 +2081,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       function _getAiNumVoices() {
         return parseInt(document.getElementById('aiNumVoices')?.value || '1');
       }
-    }
+
       document.addEventListener('DOMContentLoaded', () => {
         // Handle AI num voices slider
         const slider = document.getElementById('aiNumVoices');
@@ -2094,6 +2091,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             if (display) display.textContent = e.target.value;
           });
         }
+      });
 
     // ── Web Speech Synthesis (verbal questions) ───────────────────
     function _speakText(text, onend) {
@@ -2151,7 +2149,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     const tabs = ['dashboard', 'live', 'upload', 'modules', 'history', 'stats', 'settings'];
     function switchTab(tabId) {
         tabs.forEach(t => {
-            document.getElementById('tab-' + t).classList.remove('active');
+            const tabNode = document.getElementById('tab-' + t);
+            if (tabNode) tabNode.classList.remove('active');
             const topBtn = document.querySelector(`#appTopNav [data-tab="${t}"]`);
             if(topBtn) topBtn.classList.remove('active');
         });
@@ -2163,6 +2162,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         if (tabId === 'history') loadHistory(1);
         if (tabId === 'stats') loadStats();
     }
+    window.switchTab = switchTab;
 
     document.addEventListener('DOMContentLoaded', () => {
       _initUiLang();
@@ -2460,27 +2460,54 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                 credentials: 'include',
                 body: fd,
             });
-            const data = await res.json();
-            if (!res.ok) { _liveLog('Erreur : ' + (data.error || res.status), '#e55'); return; }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              _liveLog('Erreur : ' + (data.error || ('HTTP ' + res.status)), '#e55');
+              if (data.hint) _liveLog(data.hint, '#888');
+              return;
+            }
             const turn = data.turn || {};
+            const rebound = turn.coach_rebound || {};
             const transcript = (data.transcript || turn.transcript || '').trim();
             if (transcript) {
               _liveLog('Toi : ' + transcript, '#132127');
               _setLiveTranscript(transcript);
             }
-            const reply = data.coach_reply || data.next_question || turn?.coach_rebound?.next_question || '';
-            if (reply) {
-                _liveLog('Coach : ' + reply, '#17353b');
-                document.getElementById('liveCurrentQuestion').textContent = reply;
-                document.getElementById('liveQuestionOverlay').classList.remove('hidden');
-                const replyDiv = document.getElementById('liveReply');
-                document.getElementById('liveReplyText').textContent = reply;
-                replyDiv.classList.remove('hidden');
-                // Auto-chain: start mic automatically after TTS ends (or immediately if TTS off)
-                const _shouldAutoChain = _liveMode !== 'solo' && _liveMode !== 'pitch_only';
-                _speakText(reply, _shouldAutoChain ? () => {
+            const ack = (rebound.ack || '').trim();
+            const critique = (rebound.critique || (rebound.critical_points || [])[0] || '').trim();
+            const advice = (Array.isArray(rebound.advice) && rebound.advice[0]) ? String(rebound.advice[0]).trim() : '';
+            const question = (data.next_question || rebound.next_question || '').trim();
+            const spoken = [ack, question].filter(Boolean).join(' ').trim()
+              || (data.coach_reply || '').trim();
+
+            const setBlock = (id, text) => {
+              const el = document.getElementById(id);
+              if (!el) return;
+              if (text) {
+                el.textContent = text;
+                el.classList.remove('hidden');
+              } else {
+                el.textContent = '';
+                el.classList.add('hidden');
+              }
+            };
+            if (ack || critique || advice || question) {
+              if (ack) _liveLog('Coach : ' + ack, '#17353b');
+              if (critique) _liveLog('Point faible : ' + critique, '#b45309');
+              if (advice) _liveLog('Conseil : ' + advice, '#0f766e');
+              if (question) _liveLog('Question : ' + question, '#17353b');
+
+              document.getElementById('liveCurrentQuestion').textContent = question || spoken;
+              document.getElementById('liveQuestionOverlay').classList.remove('hidden');
+              setBlock('liveReplyAck', ack);
+              setBlock('liveReplyCritique', critique);
+              setBlock('liveReplyAdvice', advice ? ('Conseil : ' + advice) : '');
+              document.getElementById('liveReplyText').textContent = question || spoken;
+              document.getElementById('liveReply').classList.remove('hidden');
+
+              const _shouldAutoChain = _liveMode !== 'solo' && _liveMode !== 'pitch_only';
+              _speakText(spoken, _shouldAutoChain ? () => {
                   if (_liveActive && !_liveTurnInFlight) {
-                    // 700ms buffer so user hears the question before recording starts
                     setTimeout(() => { if (_liveActive && !_liveTurnInFlight) toggleLiveMic(); }, 700);
                   }
                 } : null);
@@ -2499,9 +2526,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                   _liveLog(_tUi('tip') + ' ' + (i + 1) + ': ' + s, '#9a3412');
                 });
               }
-              if (document.getElementById('ttsToggle')?.checked && comm.audio_text) {
-                _speakText(comm.audio_text);
-              }
+              // Avoid a second TTS overlapping the coach question.
             }
           } catch(e) {
             _liveLog('Erreur réseau : ' + e.message, '#e55');
@@ -2544,11 +2569,14 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           _liveLog('Envoi de la dernière réponse avant clôture…', '#888');
           _liveRecorder.stop();
         }
-        // Wait a bit for onstop -> sendLiveTurn to start, then wait until it completes.
-        await new Promise(resolve => setTimeout(resolve, 120));
-        const flushDeadline = Date.now() + 15000;
+        // Wait for onstop -> sendLiveTurn to finish (Whisper can take >30s locally).
+        await new Promise(resolve => setTimeout(resolve, 200));
+        const flushDeadline = Date.now() + 90000;
         while (_liveTurnInFlight && Date.now() < flushDeadline) {
-          await new Promise(resolve => setTimeout(resolve, 120));
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+        if (_liveTurnInFlight) {
+          _liveLog('Analyse encore en cours — le bilan utilisera la transcription captée.', '#b45309');
         }
         const micBtn = document.getElementById('liveMicBtn');
         const micLabel = document.getElementById('liveMicLabel');
@@ -2570,8 +2598,13 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         if (_liveStream) _liveStream.getTracks().forEach(t => t.stop());
 
         const sessionId = _liveSessionId;
+        const capturedTranscript = String(_lastLiveTranscript || document.getElementById('liveTranscriptText')?.textContent || '').trim();
         if (sessionId) {
-            await fetch('/api/coach/sessions/' + sessionId + '/finalize', { method: 'POST' }).catch(() => {});
+            await fetch('/api/coach/sessions/' + sessionId + '/finalize', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ transcript: capturedTranscript }),
+            }).catch(() => {});
         }
         document.getElementById('liveWebcam').classList.add('hidden');
         document.getElementById('liveNoCamera').style.display = '';
@@ -2580,10 +2613,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         document.getElementById('liveStartBtn').classList.remove('hidden');
         document.getElementById('liveEndBtn').classList.add('hidden');
         document.getElementById('liveSetup')?.classList.remove('hidden');
-        document.getElementById('liveTranscriptPanel')?.classList.add('hidden');
-        const liveTranscriptText = document.getElementById('liveTranscriptText');
-        if (liveTranscriptText) liveTranscriptText.textContent = '';
-        _lastLiveTranscript = '';
         const badge = document.getElementById('liveModeBadge');
         if (badge) badge.classList.add('hidden');
         window.speechSynthesis?.cancel();
@@ -2591,12 +2620,17 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         _liveSessionId = null;
         loadInstructorSchedule();
 
-        // Fetch and display session summary
+        // Fetch and display session summary (keep captured transcript until after render)
         if (sessionId) {
             try {
-                const res = await fetch('/api/coach/sessions/' + sessionId + '/summary');
+                const res = await fetch('/api/coach/sessions/' + sessionId + '/summary', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ transcript: capturedTranscript }),
+                });
                 if (res.ok) {
                     const data = await res.json();
+                    if (!data.transcript && capturedTranscript) data.transcript = capturedTranscript;
                     const reportDiv = document.getElementById('liveFullReport');
                     reportDiv.innerHTML = '';
                     reportDiv.classList.remove('hidden');
@@ -2610,6 +2644,10 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                 _liveLog('Impossible de charger le bilan : ' + e.message, '#888');
             }
         }
+        document.getElementById('liveTranscriptPanel')?.classList.add('hidden');
+        const liveTranscriptText = document.getElementById('liveTranscriptText');
+        if (liveTranscriptText) liveTranscriptText.textContent = '';
+        _lastLiveTranscript = '';
     }
 
     // ── Analyser (Upload / YouTube) ──────────────────────────────

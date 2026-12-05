@@ -686,23 +686,261 @@ def compute_dimension_progression(turns: list[dict]) -> dict[str, dict]:
     return progression
 
 
-def compute_transcript_stats(turns: list[dict]) -> dict:
+def compute_transcript_stats(turns: list[dict], fallback_text: str | None = None) -> dict:
     text = " ".join(str((t.get("transcript") or "")).strip() for t in turns).strip()
+    if not text and fallback_text:
+        text = str(fallback_text).strip()
     words = re.findall(r"\b\w+\b", text.lower())
     total_words = len(words)
     unique_words = len(set(words))
-    filler_tokens = {"euh", "hum", "ben", "donc", "genre", "voila"}
+    filler_tokens = {"euh", "hum", "ben", "donc", "genre", "voila", "voilà", "uh", "um"}
     fillers = sum(1 for w in words if w in filler_tokens)
-    avg_words = round(total_words / max(1, len(turns)), 1)
+    turn_count = len(turns) if turns else (1 if text else 0)
+    avg_words = round(total_words / max(1, turn_count), 1)
     diversity = round((unique_words / total_words) * 100.0, 1) if total_words else 0.0
     filler_ratio = round((fillers / total_words) * 100.0, 1) if total_words else 0.0
 
     return {
-        "turn_count": len(turns),
+        "turn_count": turn_count,
         "total_words": total_words,
         "avg_words_per_turn": avg_words,
         "lexical_diversity_pct": diversity,
         "filler_ratio_pct": filler_ratio,
+        "filler_count": fillers,
+    }
+
+
+def combined_session_transcript(session: dict) -> str:
+    turns = list(session.get("turns") or [])
+    parts = [str((t.get("transcript") or "")).strip() for t in turns if str((t.get("transcript") or "")).strip()]
+    if parts:
+        return " ".join(parts).strip()
+    stream = session.get("live_stream") or {}
+    for key in ("last_final_transcript", "cumulative_transcript", "latest_transcript"):
+        text = str(stream.get(key) or "").strip()
+        if text:
+            return text
+    return str(session.get("fallback_transcript") or "").strip()
+
+
+def _narrative_dimension_floor(text: str) -> dict[str, float]:
+    """FR/EN product-narrative floor when keyword scorers under-credit a clear pitch."""
+    from src.domain.grounded_rebound import extract_metrics
+
+    folded = text.lower()
+    words = re.findall(r"\b\w+\b", folded)
+    metrics = extract_metrics(text)
+    base = min(68.0, 30.0 + len(set(words)) * 0.28 + len(metrics) * 5.0)
+
+    def hit(*keys: str) -> bool:
+        return any(k in folded for k in keys)
+
+    return {
+        "problem": base + (12 if hit("problème", "probleme", "salaire", "stage", "pain", "douleur", "pas adaptée", "pas adaptee") else 0),
+        "solution": base + (14 if hit("plateforme", "glassdoor", "tripadvisor", "noter", "solution", "produit", "app") else 0),
+        "market": base + (10 if hit("marché", "marche", "français", "francais", "france", "étudiants", "etudiants", "tam", "sam") else -4),
+        "traction": base + (8 if hit("utilisateurs", "clients", "pilotes", "traction", "mrr", "arr") else -14) + (6 if metrics else 0),
+        "business_model": base + (12 if hit("monétis", "monetis", "pub", "revenu", "pricing", "paie", "abonnement", "publicité", "publicite") else -6),
+        "team": base + (6 if hit("équipe", "equipe", "fondateur", "team") else -16),
+        "ask": base + (8 if hit("lev", "seed", "million", "runway", "financement") else -18),
+        "unique_insight": base + (10 if hit("glassdoor", "pourquoi", "différence", "difference", "contre") else -8),
+    }
+
+
+def _analyze_transcript_content(transcript: str) -> tuple[dict, dict]:
+    """Return (content_payload, feedback_dict) with graceful heuristic fallback."""
+    text = str(transcript or "").strip()
+    if not text:
+        return {
+            "substance_score": 0.0,
+            "dimensions": {k: 0.0 for k in DIMENSION_ORDER[:8]},
+            "evidence": {},
+        }, {
+            "critical_points": ["Aucun discours analysable."],
+            "concrete_advice": ["Refais un tour en parlant plus clairement au micro."],
+            "highlights": [],
+        }
+
+    from src.domain.grounded_rebound import build_grounded_rebound, extract_metrics
+
+    grounded = build_grounded_rebound(text, language="fr")
+    metrics = extract_metrics(text)
+    floor = _narrative_dimension_floor(text)
+    dims = {k: float(v) for k, v in floor.items()}
+    feedback = {
+        "critical_points": grounded.critical_points or [grounded.critique],
+        "concrete_advice": grounded.advice,
+        "highlights": (
+            [f"Narration claire: « {grounded.claims[0][:110]} »"] if grounded.claims
+            else ["Message compréhensible"]
+        ),
+    }
+
+    try:
+        from src.scripts.populate_raw_from_youtube import _content_analysis, _llm_feedback_fallback
+
+        content = _content_analysis(text)
+        llm_fb = _llm_feedback_fallback(text, content) or {}
+        scored = {
+            "problem": float(content.problem),
+            "solution": float(content.solution),
+            "market": float(content.market),
+            "traction": float(content.traction),
+            "business_model": float(content.business_model),
+            "team": float(content.team),
+            "ask": float(content.ask),
+            "unique_insight": float(content.unique_insight),
+        }
+        # Take the max vs narrative floor so coherent FR product pitches aren't crushed
+        # by English-centric keyword banks.
+        dims = {k: round(min(100.0, max(scored.get(k, 0.0), floor.get(k, 0.0))), 1) for k in floor}
+        if llm_fb.get("critical_points"):
+            feedback["critical_points"] = list(llm_fb.get("critical_points") or [])[:3]
+        if llm_fb.get("concrete_advice"):
+            feedback["concrete_advice"] = list(llm_fb.get("concrete_advice") or [])[:3]
+        if llm_fb.get("highlights"):
+            feedback["highlights"] = list(llm_fb.get("highlights") or [])[:3]
+        evidence = dict(getattr(content, "evidence", {}) or {})
+    except Exception:
+        dims = {k: round(min(100.0, max(0.0, v)), 1) for k, v in floor.items()}
+        evidence = {}
+
+    if metrics:
+        evidence = {**(evidence or {}), "metrics": metrics}
+    substance = round(sum(dims.values()) / max(1, len(dims)), 1)
+    # Prefer grounded critique when scorer feedback is still generic.
+    generic_tokens = ("structure globale", "precision des chiffres", "précision des chiffres")
+    if any(any(tok in str(item).lower() for tok in generic_tokens) for item in feedback.get("critical_points") or []):
+        feedback["critical_points"] = grounded.critical_points or [grounded.critique]
+    if any(any(tok in str(item).lower() for tok in generic_tokens) for item in feedback.get("highlights") or []):
+        feedback["highlights"] = (
+            [f"Narration claire: « {grounded.claims[0][:110]} »"] if grounded.claims
+            else ["Intention de produit compréhensible"]
+        )
+
+    return (
+        {"substance_score": substance, "dimensions": dims, "evidence": evidence},
+        feedback,
+    )
+
+
+def ensure_session_analyzed(session: dict, transcript: str | None = None) -> dict:
+    """If the session has speech but no scored turns, create one synthetic analyzed turn.
+
+    This repairs the common live failure mode: audio/transcript captured in the UI,
+    but finalize/summary runs with turn_count=0 (race, ASR delay, or server restart).
+    """
+    turns = list(session.get("turns") or [])
+    text = str(transcript or "").strip() or combined_session_transcript(session)
+    if text:
+        session["fallback_transcript"] = text
+    if turns:
+        # Backfill missing analysis on the latest turn when possible.
+        latest = turns[-1]
+        analysis = latest.get("analysis") or {}
+        if text and (not analysis.get("dimensions") or float(analysis.get("substance_score") or 0) <= 0):
+            payload, feedback = _analyze_transcript_content(text)
+            analysis = {**analysis, **payload}
+            latest["analysis"] = analysis
+            latest.setdefault("transcript", text)
+            rebound = latest.get("coach_rebound") or {}
+            if not rebound.get("critique"):
+                from src.domain.grounded_rebound import build_grounded_rebound
+
+                grounded = build_grounded_rebound(
+                    text,
+                    dimensions=payload.get("dimensions") or {},
+                    language=str(session.get("language") or "fr"),
+                    fallback_feedback=feedback,
+                )
+                latest["coach_rebound"] = {**(rebound or {}), **grounded.as_dict()}
+            session["turns"] = turns
+        return session
+
+    if not text:
+        return session
+
+    payload, feedback = _analyze_transcript_content(text)
+    from src.domain.grounded_rebound import build_grounded_rebound
+
+    grounded = build_grounded_rebound(
+        text,
+        dimensions=payload.get("dimensions") or {},
+        language=str(session.get("language") or "fr"),
+        fallback_feedback=feedback,
+    )
+    session["turns"] = [
+        {
+            "turn_index": 1,
+            "turn_kind": "qa",
+            "transcript": text,
+            "raw_transcript": text,
+            "analysis": payload,
+            "coach_rebound": grounded.as_dict(),
+            "ts": int(__import__("time").time()),
+            "synthetic": True,
+        }
+    ]
+    session["next_question"] = grounded.next_question
+    return session
+
+
+def build_grounded_written_feedback(transcript: str, dimensions: dict[str, float], language: str = "fr") -> dict:
+    from src.domain.grounded_rebound import build_grounded_rebound
+
+    grounded = build_grounded_rebound(
+        transcript,
+        dimensions=dimensions,
+        language=language,
+    )
+    ranked = sorted(
+        ((str(k), float(v or 0.0)) for k, v in (dimensions or {}).items()),
+        key=lambda item: item[1],
+    )
+    weak_labels = {
+        "problem": "problème client chiffré",
+        "solution": "mécanisme différenciant",
+        "market": "marché bottom-up",
+        "traction": "preuve d'adoption",
+        "business_model": "unité économique",
+        "team": "unfair advantage équipe",
+        "ask": "ask (montant + jalons)",
+        "unique_insight": "insight unique",
+    }
+    strengths = []
+    if grounded.claims:
+        strengths.append(f"Narration claire: « {grounded.claims[0][:110]} »")
+    if grounded.metrics:
+        strengths.append(f"Ancrage chiffré détecté ({', '.join(grounded.metrics[:3])})")
+    for dim, score in ranked[::-1]:
+        if score >= 60:
+            strengths.append(f"{weak_labels.get(dim, dim)} plutôt solide ({score:.0f}/100)")
+        if len(strengths) >= 3:
+            break
+    if not strengths:
+        strengths = ["Intention de produit compréhensible"]
+
+    attention = [grounded.critique] if grounded.critique else []
+    for dim, score in ranked:
+        if score < 55:
+            attention.append(f"Renforcer {weak_labels.get(dim, dim)} ({score:.0f}/100)")
+        if len(attention) >= 3:
+            break
+
+    next_focus = list(grounded.advice[:1])
+    for dim, score in ranked[:3]:
+        if score < 60:
+            next_focus.append(f"Préparer une réponse 20s sur {weak_labels.get(dim, dim)}")
+        if len(next_focus) >= 3:
+            break
+    while len(next_focus) < 3:
+        next_focus.append(grounded.next_question)
+        break
+
+    return {
+        "strengths": strengths[:3],
+        "attention_points": attention[:3],
+        "next_focus": next_focus[:3],
     }
 
 
@@ -1099,10 +1337,12 @@ def compute_dimension_consistency(turns: list[dict]) -> dict[str, dict]:
 
 
 def build_session_summary(session: dict) -> dict:
+    ensure_session_analyzed(session)
     turns = list(session.get("turns") or [])
     persona = str(session.get("vertical") or "investor_pitch")
+    transcript = combined_session_transcript(session)
     progression = compute_dimension_progression(turns)
-    transcript_stats = compute_transcript_stats(turns)
+    transcript_stats = compute_transcript_stats(turns, fallback_text=transcript)
     consistency = compute_dimension_consistency(turns)
     nonverbal = compute_nonverbal_summary(turns)
     nonverbal_baseline = session.get("nonverbal_baseline") or None
@@ -1112,11 +1352,20 @@ def build_session_summary(session: dict) -> dict:
     avg_delta = round(sum(deltas) / len(deltas), 1) if deltas else 0.0
     global_trend = _trend_label(avg_delta, epsilon=1.5)
 
-    improved = [k for k, v in progression.items() if v.get("trend") == "improved"]
-    regressed = [k for k, v in progression.items() if v.get("trend") == "regressed"]
-
     latest_analysis = (turns[-1].get("analysis") or {}) if turns else {}
+    latest_dims = {
+        str(k): _safe_float(v)
+        for k, v in (latest_analysis.get("dimensions") or {}).items()
+    }
+    if not latest_dims and progression:
+        latest_dims = {
+            dim: _safe_float((data or {}).get("latest"), 0.0)
+            for dim, data in progression.items()
+        }
     latest_substance = _safe_float(latest_analysis.get("substance_score"), 0.0)
+    if latest_substance <= 0 and latest_dims:
+        latest_substance = round(sum(latest_dims.values()) / max(1, len(latest_dims)), 1)
+
     substance_timeline = [
         round(_safe_float((turn.get("analysis") or {}).get("substance_score"), 0.0), 1)
         for turn in turns
@@ -1124,27 +1373,37 @@ def build_session_summary(session: dict) -> dict:
     qa_turn_count = sum(1 for turn in turns if str(turn.get("turn_kind") or "qa") == "qa")
     pitch_turn_count = sum(1 for turn in turns if str(turn.get("turn_kind") or "") == "pitch_live")
 
-    written_feedback = {
-        "strengths": improved[:3] or ["structure globale"],
-        "attention_points": regressed[:3] or ["precision des chiffres"],
-        "next_focus": [
-            "Rendre l'ask plus concret (montant, runway, jalons)",
-            "Ajouter 1 preuve traction chiffree par reponse",
-            "Conclure chaque reponse avec impact business",
-        ],
-    }
+    if transcript and latest_dims:
+        written_feedback = build_grounded_written_feedback(
+            transcript,
+            latest_dims,
+            language=str(session.get("language") or "fr"),
+        )
+    else:
+        improved = [k for k, v in progression.items() if v.get("trend") == "improved"]
+        regressed = [k for k, v in progression.items() if v.get("trend") == "regressed"]
+        written_feedback = {
+            "strengths": improved[:3] or ["Intention de pitch compréhensible"],
+            "attention_points": regressed[:3] or ["Ajouter des preuves chiffrées datées"],
+            "next_focus": [
+                "Rendre l'ask plus concret (montant, runway, jalons)",
+                "Ajouter 1 preuve traction chiffrée par réponse",
+                "Conclure chaque réponse avec impact business",
+            ],
+        }
 
     return {
         "session_id": session.get("session_id"),
         "user_id": session.get("user_id") or "anonymous",
         "sample_id": session.get("sample_id"),
         "vertical": persona,
-        "turn_count": len(turns),
+        "turn_count": len(turns) or int(transcript_stats.get("turn_count") or 0),
         "progression": progression,
         "nonverbal": nonverbal,
         "nonverbal_baseline": nonverbal_baseline or {},
         "nonverbal_thresholds": nonverbal_thresholds,
         "transcript_stats": transcript_stats,
+        "transcript": transcript,
         "latest_substance_score": round(latest_substance, 1),
         "avg_dimension_delta": avg_delta,
         "global_trend": global_trend,

@@ -719,23 +719,28 @@ def _build_turn_rebound(
     content_payload: dict,
     fallback_feedback: dict,
 ) -> dict:
+    from src.domain.grounded_rebound import build_grounded_rebound
+
     session_lang = _normalize_coach_language(session.get("language"))
     dimensions = content_payload.get("dimensions") or {}
-    weak = _weak_dimensions(dimensions)
     asked_dims = set(session.get("asked_dimensions") or [])
+    previous_question = str(session.get("next_question") or "").strip() or None
 
-    target_dim = None
-    for dim_name, score in weak:
-        if score < 60 and dim_name not in asked_dims:
-            target_dim = dim_name
-            break
-    if target_dim is None and weak:
-        target_dim = weak[0][0]
+    grounded = build_grounded_rebound(
+        transcript_text,
+        dimensions=dimensions,
+        asked_dimensions=sorted(asked_dims),
+        language=session_lang,
+        previous_question=previous_question,
+        fallback_feedback=fallback_feedback,
+    )
 
+    target_dim = grounded.target_dimension
     if target_dim:
         asked_dims.add(target_dim)
     session["asked_dimensions"] = sorted(asked_dims)
 
+    weak = _weak_dimensions(dimensions)
     missing = [
         {
             "dimension": dim,
@@ -746,41 +751,31 @@ def _build_turn_rebound(
         if float(score) < 65
     ]
 
-    criticals = fallback_feedback.get("critical_points") or []
-    advice = fallback_feedback.get("concrete_advice") or []
-    highlights = fallback_feedback.get("highlights") or []
-
-    rebound_question = (
-        _dimension_question(target_dim, session_lang)
-        if target_dim
-        else (
-            "Peux-tu détailler ta réponse avec un exemple réel ?"
-            if _is_french_coach_language(session_lang)
-            else "Can you detail your answer with one real-world example?"
-        )
-    )
+    # Keep the spoken/displayed question clean. Audience tone stays in voice_prompts only.
     coaching_context = session.get("coaching_context") or {}
-    rebound_question, voice_prompts, active_audiences = _compose_audience_question_variants(
-        rebound_question,
+    _, voice_prompts, active_audiences = _compose_audience_question_variants(
+        grounded.next_question,
         use_case=str(session.get("use_case") or "pitch"),
         language=session_lang,
         ai_audience_types=coaching_context.get("ai_audience_types") or [],
         ai_num_voices=coaching_context.get("ai_num_voices") or 1,
     )
-    ack_text = highlights[0] if highlights else (
-        "Merci, j'ai bien noté ton point." if _is_french_coach_language(session_lang) else "Thanks, I noted your point."
+
+    claim_ledger = session.setdefault("claim_ledger", [])
+    for claim in grounded.claims:
+        if claim and claim not in claim_ledger:
+            claim_ledger.append(claim)
+    session["claim_ledger"] = claim_ledger[-24:]
+
+    coach_rebound = grounded.as_dict()
+    coach_rebound.update(
+        {
+            "missing_elements": missing,
+            "voice_prompts": voice_prompts,
+            "active_audiences": active_audiences,
+            "transcript_excerpt": str(transcript_text or "")[:280],
+        }
     )
-    coach_rebound = {
-        "ack": ack_text,
-        "missing_elements": missing,
-        "critical_points": criticals[:2],
-        "advice": advice[:2],
-        "next_question": rebound_question,
-        "coach_reply": f"{ack_text} {rebound_question}".strip(),
-        "voice_prompts": voice_prompts,
-        "active_audiences": active_audiences,
-        "transcript_excerpt": transcript_text[:280],
-    }
     return coach_rebound
 
 
@@ -846,6 +841,7 @@ def _build_communication_feedback(raw_text: str, corrected_text: str, language: 
     corrected_out = corrected
     improved_out = fallback_rewrite
     suggestions_out = default_suggestions
+    llm_ok = False
     try:
         llm_out = _ollama_generate_text(prompt)
         json_match = re.search(r"\{[\s\S]*\}", llm_out)
@@ -858,8 +854,43 @@ def _build_communication_feedback(raw_text: str, corrected_text: str, language: 
                 cleaned = [str(s).strip() for s in sugg if str(s).strip()]
                 if cleaned:
                     suggestions_out = cleaned[:3]
+                    llm_ok = True
     except Exception:
         pass
+
+    if not llm_ok:
+        from src.domain.grounded_rebound import build_grounded_rebound, extract_metrics
+
+        grounded = build_grounded_rebound(corrected, language=language)
+        metrics = extract_metrics(corrected)
+        if _is_french_coach_language(language):
+            improved_out = (
+                f"En clair : {grounded.claims[0]}" if grounded.claims
+                else corrected
+            )
+            suggestions_out = [
+                grounded.critique,
+                grounded.advice[0] if grounded.advice else default_suggestions[0],
+                (
+                    f"Ancre ta phrase sur {metrics[0]} avec une période (30 jours / trimestre)."
+                    if metrics else
+                    "Ajoute une preuve datée : chiffre + période + source."
+                ),
+            ]
+        else:
+            improved_out = (
+                f"In short: {grounded.claims[0]}" if grounded.claims
+                else corrected
+            )
+            suggestions_out = [
+                grounded.critique,
+                grounded.advice[0] if grounded.advice else default_suggestions[0],
+                (
+                    f"Anchor the line on {metrics[0]} with a timeframe (30 days / quarter)."
+                    if metrics else
+                    "Add dated proof: number + timeframe + source."
+                ),
+            ]
 
     return {
         "language": language,
@@ -868,7 +899,7 @@ def _build_communication_feedback(raw_text: str, corrected_text: str, language: 
         "improved_phrase": improved_out,
         "suggestions": suggestions_out[:3],
         "has_corrections": corrected_out != raw,
-        "audio_text": improved_out,
+        "audio_text": "",  # never double-speak over the coach question
     }
 
 
@@ -1565,12 +1596,8 @@ def _compose_audience_question_variants(
             }
         )
 
-    if len(voice_prompts) == 1:
-        return voice_prompts[0]["prompt"], voice_prompts, selected_audiences
-
-    joiner = " Ensuite, " if _is_french_coach_language(language) else " Next, "
-    combined = joiner.join(item["prompt"] for item in voice_prompts)
-    return combined, voice_prompts, selected_audiences
+    # Primary return stays the clean question. Tone prompts are for optional TTS personas.
+    return clean_question, voice_prompts, selected_audiences
 
 
 def _default_rubric(vertical: str) -> dict:
@@ -2814,20 +2841,14 @@ def api_register():
     pwd = data.get("password")
     full_name = data.get("full_name", "")
     iso = data.get("data_isolation", True)
-    invite_code = data.get("invite_code", "").strip()
     
-    if not email or not pwd or not invite_code:
-        return jsonify({"error": "Email, mot de passe et clé d'activation requis"}), 400
+    if not email or not pwd:
+        return jsonify({"error": "Email et mot de passe requis"}), 400
 
     try:
         db = get_db()
-        
-        # 1. Check invitation code validity
-        code_res = db.table("invitation_codes").select("*").eq("code", invite_code).is_("used_by", "null").execute()
-        if not code_res.data:
-            return jsonify({"error": "Clé d'activation invalide ou déjà utilisée."}), 403
 
-        # 2. Hash and create user
+        # 1. Hash and create user
         pwd_hash = _hash_pwd(pwd)
         user_data = {
             "email": email,
@@ -2840,13 +2861,8 @@ def api_register():
             return jsonify({"error": "Erreur lors de la création du compte"}), 400
             
         user = res.data[0]
-        
-        # 3. Mark invitation code as used (we must update in ISO format for TIMESTAMPTZ, or let Supabase default to now() via RPC, but a python datetime string is fine, or simple API logic)
-        from datetime import datetime, timezone
-        now_str = datetime.now(timezone.utc).isoformat()
-        db.table("invitation_codes").update({"used_by": user["id"], "used_at": now_str}).eq("code", invite_code).execute()
 
-        # 4. Stockage session — clear first to prevent session fixation
+        # 2. Stockage session — clear first to prevent session fixation
         session.clear()
         session["user"] = {"id": user["id"], "email": user["email"], "plan": user["plan"], "full_name": user["full_name"], "role": user.get("role", "user"), "data_isolation": iso}
         return jsonify({"user": session["user"]})
@@ -3998,7 +4014,22 @@ def api_coach_session_turn(session_id: str):
     try:
         transcript = _transcribe_coach_turn(raw_audio_path, language=session_lang)
     except Exception as exc:
-        return jsonify({"error": f"ASR failed: {exc}"}), 500
+        msg = str(exc)
+        if "metadata_errors" in msg:
+            err = (
+                "Transcription locale cassée (PyAV / faster-whisper). "
+                "Réinstalle avec: pip install \"av>=18.1.1,<19\""
+            )
+        elif "ffmpeg" in msg.lower():
+            err = "ffmpeg introuvable — requis pour convertir l'audio du navigateur."
+        elif "OPENAI_API_KEY" in msg or "not set" in msg:
+            err = "Clé OpenAI manquante et Whisper local indisponible."
+        else:
+            err = f"Transcription impossible : {msg[:220]}"
+        return jsonify({
+            "error": err,
+            "hint": "Vérifie le micro, réessaie une phrase plus longue, ou configure WHISPER_BACKEND=local.",
+        }), 503
 
     cumulative_live = str(stream_state.get("cumulative_transcript") or "").strip()
     latest_live = str(stream_state.get("latest_transcript") or "").strip()
@@ -4028,7 +4059,15 @@ def api_coach_session_turn(session_id: str):
         transcript = raw_transcript
         correction_method = None
     speech_quality = _speech_quality_payload(transcript, live_chunk=False)
-    communication_feedback = _build_communication_feedback(raw_transcript, transcript, session_lang)
+    try:
+        communication_feedback = _build_communication_feedback(raw_transcript, transcript, session_lang)
+    except Exception:
+        communication_feedback = {
+            "corrected_text": transcript,
+            "suggestions": [],
+            "improved_phrase": "",
+            "audio_text": "",
+        }
 
     try:
         from src.scripts.populate_raw_from_youtube import _content_analysis, _llm_feedback_fallback
@@ -4411,12 +4450,24 @@ def api_coach_get_session(session_id: str):
     return jsonify(session)
 
 
-@app.route("/api/coach/sessions/<session_id>/summary")
-@app.route("/api/coach/sessions/<session_id>/summary")
+@app.route("/api/coach/sessions/<session_id>/summary", methods=["GET", "POST"])
 def api_coach_session_summary(session_id: str):
     session = COACH_SESSIONS.get(session_id)
     if not session:
         abort(404, f"coach session {session_id!r} not found")
+
+    # Client may send the last captured transcript when turns were lost (race / restart).
+    recovery_transcript = ""
+    if request.method == "POST":
+        payload = request.get_json(silent=True) or {}
+        recovery_transcript = str(payload.get("transcript") or "").strip()
+    if not recovery_transcript:
+        recovery_transcript = str(request.args.get("transcript") or "").strip()
+    if recovery_transcript:
+        from src.dashboard.coach_live import ensure_session_analyzed
+
+        ensure_session_analyzed(session, recovery_transcript)
+
     summary = build_session_summary(session)
     plan, _, _, _ = _session_improvement_plan(session)
     rubric = session.get("rubric") or {}
@@ -4667,9 +4718,23 @@ def api_coach_session_finalize(session_id: str):
     if not session:
         abort(404, f"coach session {session_id!r} not found")
 
+    payload = request.get_json(silent=True) or {}
+    recovery_transcript = str(payload.get("transcript") or "").strip()
+    if recovery_transcript:
+        from src.dashboard.coach_live import ensure_session_analyzed
+
+        ensure_session_analyzed(session, recovery_transcript)
+
     stream_state = session.get("live_stream") or {}
     pending_live_text = str(stream_state.get("cumulative_transcript") or "").strip()
-    if pending_live_text:
+    # If a pending stream transcript exists but no scored turns, convert it into analysis
+    # instead of hard-blocking finalize (common when the user clicks TERMINER quickly).
+    if pending_live_text and not (session.get("turns") or []):
+        from src.dashboard.coach_live import ensure_session_analyzed
+
+        ensure_session_analyzed(session, pending_live_text)
+        stream_state.update({"cumulative_transcript": "", "latest_transcript": ""})
+    elif pending_live_text and (session.get("turns") or []):
         return jsonify(
             {
                 "error": "Un tour live est encore en cours ou non soumis. Arrête l'enregistrement pour lancer l'analyse avant de finaliser.",
@@ -5872,7 +5937,5 @@ if __name__ == "__main__":
         from src.dashboard.local_db import ensure_local_db
         local_db = ensure_local_db()
         print(f"  Local database -> {local_db.path}")
-        if local_db.invite_code:
-            print(f"  Activation code -> {local_db.invite_code}")
     print(f"\n  Project X Dashboard -> http://127.0.0.1:{port}\n")
     socketio.run(app, host="0.0.0.0", port=port, debug=False)

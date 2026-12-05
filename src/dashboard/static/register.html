@@ -74,16 +74,16 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
     </a>
     <div class="brand-headline">
       <h2>Commence ton<br><em>parcours</em> maintenant.</h2>
-      <p>Un code d'invitation suffit. Données sécurisées, consentement d'amélioration configurable dès le début.</p>
+      <p>Crée ton profil en quelques secondes. Données sécurisées, consentement d'amélioration configurable dès le début.</p>
     </div>
     <div class="brand-steps">
       <div class="brand-step">
         <div class="step-num">1</div>
-        <div class="step-copy"><strong>Saisis ton code</strong><span>Obtenu auprès de ton institution ou coach</span></div>
+        <div class="step-copy"><strong>Crée ton profil</strong><span>Email + mot de passe</span></div>
       </div>
       <div class="brand-step">
         <div class="step-num">2</div>
-        <div class="step-copy"><strong>Crée ton profil</strong><span>Email + mot de passe — rien d'autre</span></div>
+        <div class="step-copy"><strong>Choisis tes options</strong><span>Isolation des données et cohorte optionnelle</span></div>
       </div>
       <div class="brand-step">
         <div class="step-num">3</div>
@@ -98,7 +98,7 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
     <a class="form-back" href="/login"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Déjà un compte ?</a>
     <p class="form-eyebrow">Inscription</p>
     <h1 class="form-title">Créer mon profil</h1>
-    <p class="form-sub">Tu as un code d'invitation — c'est tout ce qu'il te faut.</p>
+    <p class="form-sub">Crée ton profil et commence ton entraînement.</p>
     <div class="form-card">
       <div id="errorMsg" class="error-msg"></div>
       <form id="regForm" onsubmit="event.preventDefault(); register();">
@@ -114,15 +114,9 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
           <label class="form-label">Mot de passe</label>
           <input type="password" id="pwd" required class="form-input" placeholder="8 caractères minimum" autocomplete="new-password">
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Code invitation</label>
-            <input type="text" id="inviteCode" required class="form-input" placeholder="XXXX-XXXX" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Code cohorte <span class="optional">(optionnel)</span></label>
-            <input type="text" id="cohortCode" class="form-input" placeholder="NEOMA-26" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
-          </div>
+        <div class="form-group">
+          <label class="form-label">Code cohorte <span class="optional">(optionnel)</span></label>
+          <input type="text" id="cohortCode" class="form-input" placeholder="NEOMA-26" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
         </div>
         <div class="checkbox-group">
           <input type="checkbox" id="dataIso" name="dataIso">
@@ -143,7 +137,7 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
 <script>
 function resolvePostAuthPath(u){const r=String((u&&u.role)||'').toLowerCase();if(r==='admin')return'/admin';if(r==='instructor')return'/instructor';if(r==='institution')return'/institution';return'/dashboard';}
 async function register(){const btn=document.getElementById('btnSubmit');const err=document.getElementById('errorMsg');btn.disabled=true;btn.textContent='Création…';err.style.display='none';
-const body={email:document.getElementById('email').value,password:document.getElementById('pwd').value,full_name:document.getElementById('fullName').value,invite_code:document.getElementById('inviteCode').value,data_isolation:document.getElementById('dataIso').checked};
+const body={email:document.getElementById('email').value,password:document.getElementById('pwd').value,full_name:document.getElementById('fullName').value,data_isolation:document.getElementById('dataIso').checked};
 const cc=document.getElementById('cohortCode').value.trim();if(cc)body.cohort_code=cc;
 try{const res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){const p=await res.json();window.location.href=resolvePostAuthPath(p.user||{});}else{const d=await res.json();err.textContent=d.error||'Erreur lors de la création.';err.style.display='block';}}catch(e){err.textContent='Erreur réseau.';err.style.display='block';}finally{btn.disabled=false;btn.innerHTML='Créer mon compte <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>';}}
 </script>

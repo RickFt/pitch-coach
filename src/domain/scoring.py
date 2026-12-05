@@ -148,20 +148,43 @@ def build_rebound(
     context: PitchContext | None = None,
 ) -> CoachRebound:
     """Compute the coach's structured rebound from a pitch turn analysis."""
+    from src.domain.grounded_rebound import build_grounded_rebound
+
     ctx = context or getattr(session, "pitch_context", None)
     weak = analysis.dimensions.weak_dimensions(top_n=4)
     asked = set(session.asked_dimensions)
+    dims = analysis.dimensions.as_dict() if analysis.dimensions is not None else {}
 
-    target_dim: str | None = None
-    for dim_name, score in weak:
-        if score < 60 and dim_name not in asked:
-            target_dim = dim_name
-            break
-    if target_dim is None and weak:
-        target_dim = weak[0][0]
+    mode = getattr(session, "pitch_mode", "standard")
+    if getattr(session, "pitch_mode", None) == "pitch_only" or mode == "pitch_only":
+        next_q = "L'analyse est en cours ou terminée. Clique sur « TERMINER » pour voir ton bilan complet."
+        if weak:
+            target_dim = weak[0][0]
+            asked.add(target_dim)
+            session.asked_dimensions = sorted(asked)
+        return CoachRebound(
+            ack=analysis.highlights[0] if analysis.highlights else "Merci, j'ai bien noté ton point.",
+            next_question=next_q,
+            missing_elements=[],
+            critical_points=analysis.critical_points[:2],
+            advice=analysis.concrete_advice[:2],
+            transcript_excerpt=transcript[:280],
+        )
 
-    if target_dim:
-        asked.add(target_dim)
+    grounded = build_grounded_rebound(
+        transcript,
+        dimensions=dims,
+        asked_dimensions=sorted(asked),
+        language=getattr(session, "language", "fr") or "fr",
+        previous_question=str(getattr(session, "next_question", "") or "") or None,
+        fallback_feedback={
+            "critical_points": list(analysis.critical_points or []),
+            "concrete_advice": list(analysis.concrete_advice or []),
+            "highlights": list(analysis.highlights or []),
+        },
+    )
+    if grounded.target_dimension:
+        asked.add(grounded.target_dimension)
         session.asked_dimensions = sorted(asked)
 
     missing_elements = [
@@ -174,18 +197,12 @@ def build_rebound(
         if float(score) < 65
     ]
 
-    mode = getattr(session, "pitch_mode", "standard")
-    if getattr(session, "pitch_mode", None) == "pitch_only" or mode == "pitch_only":
-        next_q = "L'analyse est en cours ou terminée. Clique sur « TERMINER » pour voir ton bilan complet."
-    else:
-        next_q = dimension_question(target_dim, ctx) if target_dim else "Peux-tu détailler ta réponse avec un exemple réel ?"
-
     return CoachRebound(
-        ack=             analysis.highlights[0] if analysis.highlights else "Merci, j'ai bien noté ton point.",
-        next_question=   next_q,
+        ack=grounded.ack,
+        next_question=grounded.next_question,
         missing_elements=missing_elements,
-        critical_points= analysis.critical_points[:2],
-        advice=          analysis.concrete_advice[:2],
+        critical_points=grounded.critical_points[:2] or analysis.critical_points[:2],
+        advice=grounded.advice[:2] or analysis.concrete_advice[:2],
         transcript_excerpt=transcript[:280],
     )
 

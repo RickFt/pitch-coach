@@ -93,6 +93,34 @@ _WHISPER_INITIAL_PROMPTS: dict[str, str] = {
 }
 
 
+def _patch_faster_whisper_pyav_compat() -> None:
+    """Tolerate PyAV 19+ which dropped av.open(metadata_errors=...).
+
+    faster-whisper 1.2.1 still passes that kwarg; without a pin on av<19,
+    every local transcription crashes before decoding. Patch once at runtime
+    so a clean env stays usable even if av 19 slips back in.
+    """
+    try:
+        import faster_whisper.audio as fw_audio
+    except Exception:
+        return
+    if getattr(fw_audio, "_px_av_compat_patched", False):
+        return
+    orig_open = fw_audio.av.open
+
+    def _open_compat(*args, **kwargs):
+        try:
+            return orig_open(*args, **kwargs)
+        except TypeError as exc:
+            if "metadata_errors" not in str(exc):
+                raise
+            kwargs.pop("metadata_errors", None)
+            return orig_open(*args, **kwargs)
+
+    fw_audio.av.open = _open_compat  # type: ignore[assignment]
+    fw_audio._px_av_compat_patched = True  # type: ignore[attr-defined]
+
+
 def transcribe_audio_local(
     audio_path: Path,
     *,
@@ -105,6 +133,7 @@ def transcribe_audio_local(
     Falls back gracefully: raises RuntimeError only on config issues.
     If _meta is provided, it will be populated with {'language', 'language_probability'}.
     """
+    _patch_faster_whisper_pyav_compat()
     model = _get_local_whisper_model()
     log.info(
         "[Whisper-local] transcribing file=%s | lang=%s",
