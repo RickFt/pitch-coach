@@ -110,8 +110,8 @@ a{color:inherit;text-decoration:none}
 }
 .eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 16px var(--teal)}
 .hero-copy h1{
-  margin:0;max-width:12ch;font-family:"Syne",sans-serif;font-size:clamp(3.5rem,8vw,7.2rem);
-  line-height:.92;letter-spacing:-.06em;text-transform:uppercase;
+  margin:0;max-width:13ch;font-family:"Syne",sans-serif;font-size:clamp(3.2rem,7.4vw,6.6rem);
+  line-height:1.02;letter-spacing:-.04em;text-transform:uppercase;text-wrap:balance;
 }
 .hero-copy h1 span{display:block;color:#cfe0ff}
 .hero-copy p{
@@ -147,7 +147,7 @@ a{color:inherit;text-decoration:none}
 .section-divider{height:1px;background:linear-gradient(90deg, transparent, rgba(141,224,207,.34), transparent);opacity:.6}
 .section-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:34px;flex-wrap:wrap}
 .section-kicker{color:#c5d4ea;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
-.section-title{margin:0;font-family:"Syne",sans-serif;font-size:clamp(2rem,4vw,3.7rem);line-height:.96;letter-spacing:-.05em;text-transform:uppercase;max-width:10ch}
+.section-title{margin:0;font-family:"Syne",sans-serif;font-size:clamp(1.9rem,3.8vw,3.4rem);line-height:1.05;letter-spacing:-.04em;text-transform:uppercase;max-width:12ch;text-wrap:balance}
 .section-copy{max-width:58ch;color:var(--muted);font-size:16px;line-height:1.8}
 .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .feature-card,.metric-card,.journey-card,.case-card,.cta-panel{
@@ -1842,10 +1842,11 @@ body:after{
   }
 
   function applyLanguage(lang) {
-    currentLanguage = lang;
-    const t = text[lang];
-    document.documentElement.lang = lang;
-    langButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.lang === lang));
+    currentLanguage = (lang === "fr") ? "fr" : "en";
+    const t = text[currentLanguage];
+    document.documentElement.lang = currentLanguage;
+    try { localStorage.setItem("px_ui_lang", currentLanguage); } catch (e) {}
+    langButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.lang === currentLanguage));
 
     const brandSub = safeQuery(document, ".brand-copy span");
     if (brandSub) {
@@ -3314,7 +3315,14 @@ body:after{
   });
 
   resize();
-  applyLanguage("en");
+  (function initLandingLang() {
+    let v = "en";
+    try { v = localStorage.getItem("px_ui_lang") || v; } catch (e) {}
+    if (v !== "fr" && v !== "en") {
+      v = (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+    }
+    applyLanguage(v);
+  })();
   window.addEventListener("pointerdown", unlockJourneyMediaPlayback, { passive: true, once: true });
   window.addEventListener("wheel", unlockJourneyMediaPlayback, { passive: true, once: true });
   window.addEventListener("keydown", unlockJourneyMediaPlayback, { once: true });

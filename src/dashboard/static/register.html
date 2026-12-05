@@ -21,9 +21,9 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
 .brand-logo-text strong{display:block;font-family:"Syne",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#fff;}
 .brand-logo-text span{font-size:12px;color:rgba(255,255,255,.5);}
 .brand-headline{padding:40px 0 32px;}
-.brand-headline h2{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(26px,3vw,40px);color:#fff;line-height:1.12;margin-bottom:16px;}
+.brand-headline h2{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(24px,2.5vw,34px);color:#fff;line-height:1.28;letter-spacing:-0.01em;margin-bottom:18px;text-wrap:balance;}
 .brand-headline h2 em{font-style:normal;color:#ef7d47;}
-.brand-headline p{font-size:15px;color:rgba(255,255,255,.52);line-height:1.7;max-width:320px;}
+.brand-headline p{font-size:15px;color:rgba(255,255,255,.55);line-height:1.75;max-width:340px;}
 .brand-steps{display:flex;flex-direction:column;gap:0;}
 .brand-step{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.07);}
 .brand-step:last-child{border-bottom:none;}
@@ -37,7 +37,7 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
 .form-back:hover{color:var(--text);}
 .form-back svg{width:16px;height:16px;}
 .form-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-family:"Space Grotesk",sans-serif;margin-bottom:10px;}
-.form-title{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(26px,3vw,36px);color:var(--text);margin-bottom:8px;line-height:1.1;}
+.form-title{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(24px,2.8vw,34px);color:var(--text);margin-bottom:8px;line-height:1.2;letter-spacing:-0.015em;text-wrap:balance;}
 .form-sub{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
 .form-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px 32px 28px;box-shadow:0 4px 32px rgba(40,34,23,.06);}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
@@ -69,41 +69,45 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
       <div class="brand-logo-mark">PX</div>
       <div class="brand-logo-text">
         <strong>Project X</strong>
-        <span>Live coaching IA</span>
+        <span id="brandSub">Live coaching IA</span>
       </div>
     </a>
     <div class="brand-headline">
-      <h2>Commence ton<br><em>parcours</em> maintenant.</h2>
-      <p>Crée ton profil en quelques secondes. Données sécurisées, consentement d'amélioration configurable dès le début.</p>
+      <h2 id="brandHeadline">Commence ton<br><em>parcours</em> maintenant.</h2>
+      <p id="brandBody">Crée ton profil en quelques secondes. Données sécurisées, consentement d'amélioration configurable dès le début.</p>
     </div>
     <div class="brand-steps">
       <div class="brand-step">
         <div class="step-num">1</div>
-        <div class="step-copy"><strong>Crée ton profil</strong><span>Email + mot de passe</span></div>
+        <div class="step-copy"><strong id="step1Title">Crée ton profil</strong><span id="step1Desc">Email + mot de passe</span></div>
       </div>
       <div class="brand-step">
         <div class="step-num">2</div>
-        <div class="step-copy"><strong>Choisis tes options</strong><span>Isolation des données et cohorte optionnelle</span></div>
+        <div class="step-copy"><strong id="step2Title">Choisis tes options</strong><span id="step2Desc">Isolation des données et cohorte optionnelle</span></div>
       </div>
       <div class="brand-step">
         <div class="step-num">3</div>
-        <div class="step-copy"><strong>Lance ton premier coaching</strong><span>Résultats en moins de 60 secondes</span></div>
+        <div class="step-copy"><strong id="step3Title">Lance ton premier coaching</strong><span id="step3Desc">Résultats en moins de 60 secondes</span></div>
       </div>
     </div>
-    <p class="brand-footer">© 2026 Project X · Accès privé</p>
+    <p class="brand-footer" id="brandFooter">© 2026 Project X · Accès privé</p>
   </div>
 </aside>
 <section class="form-panel">
   <div class="form-shell">
-    <a class="form-back" href="/login"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Déjà un compte ?</a>
-    <p class="form-eyebrow">Inscription</p>
-    <h1 class="form-title">Créer mon profil</h1>
-    <p class="form-sub">Crée ton profil et commence ton entraînement.</p>
+    <div class="lang-toggle" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px">
+      <button id="langFr" type="button" class="btn-submit" style="width:auto;padding:8px 14px;box-shadow:none;background:rgba(23,53,59,.08);color:var(--teal);letter-spacing:0;text-transform:none;font-size:12px" onclick="setLang('fr')">FR</button>
+      <button id="langEn" type="button" class="btn-submit" style="width:auto;padding:8px 14px;box-shadow:none;background:rgba(23,53,59,.08);color:var(--teal);letter-spacing:0;text-transform:none;font-size:12px" onclick="setLang('en')">EN</button>
+    </div>
+    <a class="form-back" href="/login"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> <span id="txtBackLogin">Déjà un compte ?</span></a>
+    <p class="form-eyebrow" id="txtEyebrow">Inscription</p>
+    <h1 class="form-title" id="txtTitle">Créer mon profil</h1>
+    <p class="form-sub" id="txtSub">Crée ton profil et commence ton entraînement.</p>
     <div class="form-card">
       <div id="errorMsg" class="error-msg"></div>
       <form id="regForm" onsubmit="event.preventDefault(); register();">
         <div class="form-group">
-          <label class="form-label">Nom complet</label>
+          <label class="form-label" id="lblName">Nom complet</label>
           <input type="text" id="fullName" required class="form-input" placeholder="Jean Dupont" autocomplete="name">
         </div>
         <div class="form-group">
@@ -111,35 +115,94 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
           <input type="email" id="email" required class="form-input" placeholder="jean@exemple.com" autocomplete="email">
         </div>
         <div class="form-group">
-          <label class="form-label">Mot de passe</label>
+          <label class="form-label" id="lblPwd">Mot de passe</label>
           <input type="password" id="pwd" required class="form-input" placeholder="8 caractères minimum" autocomplete="new-password">
         </div>
         <div class="form-group">
-          <label class="form-label">Code cohorte <span class="optional">(optionnel)</span></label>
+          <label class="form-label"><span id="lblCohort">Code cohorte</span> <span class="optional" id="lblOptional">(optionnel)</span></label>
           <input type="text" id="cohortCode" class="form-input" placeholder="NEOMA-26" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
         </div>
         <div class="checkbox-group">
           <input type="checkbox" id="dataIso" name="dataIso">
-          <label for="dataIso"><strong>Isolation des données</strong> — Mes sessions ne peuvent pas être partagées avec d'autres utilisateurs.</label>
+          <label for="dataIso" id="lblDataIso"><strong>Isolation des données</strong> — Mes sessions ne peuvent pas être partagées avec d'autres utilisateurs.</label>
         </div>
-        <p class="form-hint" style="margin:0 0 20px">
-          FR: Tes sessions (audio, transcription, scores) peuvent être utilisées pour améliorer le coach IA. Tu peux modifier ce choix à tout moment dans Paramètres.<br>
-          EN: Your sessions (audio, transcript, scores) may be used to improve the AI coach. You can change this anytime in Settings.
-        </p>
-        <button type="submit" id="btnSubmit" class="btn-submit">Créer mon compte <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
+        <p class="form-hint" id="txtConsent" style="margin:0 0 20px"></p>
+        <button type="submit" id="btnSubmit" class="btn-submit"><span id="txtSubmit">Créer mon compte</span> <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg></button>
       </form>
     </div>
     <div class="form-links" style="margin-top:20px;">
-      Déjà un compte ? <a href="/login">Se connecter</a>
+      <span id="txtHaveAccount">Déjà un compte ?</span> <a id="txtSignIn" href="/login">Se connecter</a>
     </div>
   </div>
 </section>
 <script>
+const I18N={
+  fr:{
+    pageTitle:'Créer mon profil — Project X',brandSub:'Live coaching IA',
+    brandHeadline:'Commence ton<br><em>parcours</em> maintenant.',
+    brandBody:"Crée ton profil en quelques secondes. Données sécurisées, consentement d'amélioration configurable dès le début.",
+    step1Title:'Crée ton profil',step1Desc:'Email + mot de passe',
+    step2Title:'Choisis tes options',step2Desc:'Isolation des données et cohorte optionnelle',
+    step3Title:'Lance ton premier coaching',step3Desc:'Résultats en moins de 60 secondes',
+    brandFooter:'© 2026 Project X · Accès privé',
+    backLogin:'Déjà un compte ?',eyebrow:'Inscription',title:'Créer mon profil',sub:'Crée ton profil et commence ton entraînement.',
+    name:'Nom complet',pwd:'Mot de passe',pwdPh:'8 caractères minimum',cohort:'Code cohorte',optional:'(optionnel)',
+    dataIso:'<strong>Isolation des données</strong> — Mes sessions ne peuvent pas être partagées avec d\'autres utilisateurs.',
+    consent:"Tes sessions (audio, transcription, scores) peuvent être utilisées pour améliorer le coach IA. Tu peux modifier ce choix à tout moment dans Paramètres.",
+    submit:'Créer mon compte',creating:'Création…',haveAccount:'Déjà un compte ?',signIn:'Se connecter',
+    errCreate:'Erreur lors de la création.',network:'Erreur réseau.'
+  },
+  en:{
+    pageTitle:'Create my profile — Project X',brandSub:'AI live coaching',
+    brandHeadline:'Start your<br><em>journey</em> now.',
+    brandBody:'Create your profile in seconds. Secure data, improvement consent configurable from day one.',
+    step1Title:'Create your profile',step1Desc:'Email + password',
+    step2Title:'Choose your options',step2Desc:'Data isolation and optional cohort',
+    step3Title:'Start your first coaching',step3Desc:'Results in under 60 seconds',
+    brandFooter:'© 2026 Project X · Private access',
+    backLogin:'Already have an account?',eyebrow:'Sign up',title:'Create my profile',sub:'Create your profile and start training.',
+    name:'Full name',pwd:'Password',pwdPh:'8 characters minimum',cohort:'Cohort code',optional:'(optional)',
+    dataIso:'<strong>Data isolation</strong> — My sessions cannot be shared with other users.',
+    consent:'Your sessions (audio, transcript, scores) may be used to improve the AI coach. You can change this anytime in Settings.',
+    submit:'Create my account',creating:'Creating…',haveAccount:'Already have an account?',signIn:'Sign in',
+    errCreate:'Could not create the account.',network:'Network error.'
+  }
+};
+let _lang='fr';
+function t(k){return (I18N[_lang]&&I18N[_lang][k])||I18N.fr[k]||k;}
+function setLang(lang){
+  _lang=(lang==='en')?'en':'fr';
+  try{localStorage.setItem('px_ui_lang',_lang);}catch(e){}
+  document.documentElement.lang=_lang;
+  document.title=t('pageTitle');
+  const textMap={
+    brandSub:'brandSub',brandBody:'brandBody',step1Title:'step1Title',step1Desc:'step1Desc',step2Title:'step2Title',
+    step2Desc:'step2Desc',step3Title:'step3Title',step3Desc:'step3Desc',brandFooter:'brandFooter',txtBackLogin:'backLogin',
+    txtEyebrow:'eyebrow',txtTitle:'title',txtSub:'sub',lblName:'name',lblPwd:'pwd',lblCohort:'cohort',lblOptional:'optional',
+    txtConsent:'consent',txtSubmit:'submit',txtHaveAccount:'haveAccount',txtSignIn:'signIn'
+  };
+  Object.entries(textMap).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key);});
+  const headline=document.getElementById('brandHeadline'); if(headline) headline.innerHTML=t('brandHeadline');
+  const dataIso=document.getElementById('lblDataIso'); if(dataIso) dataIso.innerHTML=t('dataIso');
+  const pwd=document.getElementById('pwd'); if(pwd) pwd.placeholder=t('pwdPh');
+  const fr=document.getElementById('langFr'); const en=document.getElementById('langEn');
+  if(fr) fr.style.opacity=_lang==='fr'?'1':'.55';
+  if(en) en.style.opacity=_lang==='en'?'1':'.55';
+}
 function resolvePostAuthPath(u){const r=String((u&&u.role)||'').toLowerCase();if(r==='admin')return'/admin';if(r==='instructor')return'/instructor';if(r==='institution')return'/institution';return'/dashboard';}
-async function register(){const btn=document.getElementById('btnSubmit');const err=document.getElementById('errorMsg');btn.disabled=true;btn.textContent='Création…';err.style.display='none';
-const body={email:document.getElementById('email').value,password:document.getElementById('pwd').value,full_name:document.getElementById('fullName').value,data_isolation:document.getElementById('dataIso').checked};
-const cc=document.getElementById('cohortCode').value.trim();if(cc)body.cohort_code=cc;
-try{const res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){const p=await res.json();window.location.href=resolvePostAuthPath(p.user||{});}else{const d=await res.json();err.textContent=d.error||'Erreur lors de la création.';err.style.display='block';}}catch(e){err.textContent='Erreur réseau.';err.style.display='block';}finally{btn.disabled=false;btn.innerHTML='Créer mon compte <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>';}}
+async function register(){
+  const btn=document.getElementById('btnSubmit'); const err=document.getElementById('errorMsg');
+  btn.disabled=true; document.getElementById('txtSubmit').textContent=t('creating'); err.style.display='none';
+  const body={email:document.getElementById('email').value,password:document.getElementById('pwd').value,full_name:document.getElementById('fullName').value,data_isolation:document.getElementById('dataIso').checked};
+  const cc=document.getElementById('cohortCode').value.trim(); if(cc) body.cohort_code=cc;
+  try{
+    const res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(res.ok){const p=await res.json(); window.location.href=resolvePostAuthPath(p.user||{});}
+    else{const d=await res.json(); err.textContent=d.error||t('errCreate'); err.style.display='block';}
+  }catch(e){err.textContent=t('network'); err.style.display='block';}
+  finally{btn.disabled=false; document.getElementById('txtSubmit').textContent=t('submit');}
+}
+(function initLang(){let v='fr';try{v=localStorage.getItem('px_ui_lang')||v;}catch(e){}if(v!=='fr'&&v!=='en'){v=(navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en';}setLang(v);})();
 </script>
 </body>
 </html>

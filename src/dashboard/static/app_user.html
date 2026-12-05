@@ -1269,7 +1269,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     }
 
     function _initUiLang() {
-      let lang = 'fr';
+      let lang = 'en';
       try { lang = localStorage.getItem('px_ui_lang') || lang; } catch(e) {}
       if (lang !== 'fr' && lang !== 'en') {
         lang = (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';

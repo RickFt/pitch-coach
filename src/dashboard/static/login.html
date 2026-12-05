@@ -21,9 +21,9 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
 .brand-logo-text strong{display:block;font-family:"Syne",sans-serif;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#fff;}
 .brand-logo-text span{font-size:12px;color:rgba(255,255,255,.5);}
 .brand-headline{padding:40px 0 32px;}
-.brand-headline h2{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(26px,3vw,40px);color:#fff;line-height:1.12;margin-bottom:16px;}
+.brand-headline h2{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(24px,2.5vw,34px);color:#fff;line-height:1.28;letter-spacing:-0.01em;margin-bottom:18px;text-wrap:balance;}
 .brand-headline h2 em{font-style:normal;color:#ef7d47;}
-.brand-headline p{font-size:15px;color:rgba(255,255,255,.52);line-height:1.7;max-width:320px;}
+.brand-headline p{font-size:15px;color:rgba(255,255,255,.55);line-height:1.75;max-width:340px;}
 .brand-features{display:flex;flex-direction:column;gap:12px;}
 .brand-feat{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);}
 .brand-feat-icon{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.1);}
@@ -37,7 +37,7 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
 .form-back:hover{color:var(--text);}
 .form-back svg{width:16px;height:16px;}
 .form-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-family:"Space Grotesk",sans-serif;margin-bottom:10px;}
-.form-title{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(28px,3vw,38px);color:var(--text);margin-bottom:8px;line-height:1.1;}
+.form-title{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(26px,2.8vw,36px);color:var(--text);margin-bottom:8px;line-height:1.2;letter-spacing:-0.015em;text-wrap:balance;}
 .form-sub{font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.6;}
 .form-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:36px 36px 30px;box-shadow:0 4px 32px rgba(40,34,23,.06);}
 .form-group{margin-bottom:20px;}
@@ -73,28 +73,28 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
       <div class="brand-logo-mark">PX</div>
       <div class="brand-logo-text">
         <strong>Project X</strong>
-        <span>Live coaching IA</span>
+        <span id="brandSub">Live coaching IA</span>
       </div>
     </a>
     <div class="brand-headline">
-      <h2>Entraîne-toi comme<br>un <em>athlète</em> du pitch.</h2>
-      <p>Feedback multimodal en temps réel — analyse vocale, posture, eye contact et structure narrative. Données isolées.</p>
+      <h2 id="brandHeadline">Entraîne-toi comme<br>un <em>athlète</em> du pitch.</h2>
+      <p id="brandBody">Feedback multimodal en temps réel — analyse vocale, posture, eye contact et structure narrative. Données isolées.</p>
     </div>
     <div class="brand-features">
       <div class="brand-feat">
         <div class="brand-feat-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg></div>
-        <div class="brand-feat-copy"><strong>Coaching vidéo live</strong><span>Caméra + micro analysés en temps réel</span></div>
+        <div class="brand-feat-copy"><strong id="feat1Title">Coaching vidéo live</strong><span id="feat1Desc">Caméra + micro analysés en temps réel</span></div>
       </div>
       <div class="brand-feat">
         <div class="brand-feat-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
-        <div class="brand-feat-copy"><strong>Score & progression</strong><span>Comparaison session par session</span></div>
+        <div class="brand-feat-copy"><strong id="feat2Title">Score & progression</strong><span id="feat2Desc">Comparaison session par session</span></div>
       </div>
       <div class="brand-feat">
         <div class="brand-feat-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div>
-        <div class="brand-feat-copy"><strong>Données isolées</strong><span>Rien n'est partagé ni exploité</span></div>
+        <div class="brand-feat-copy"><strong id="feat3Title">Données isolées</strong><span id="feat3Desc">Rien n'est partagé ni exploité</span></div>
       </div>
     </div>
-    <p class="brand-footer">© 2026 Project X · Accès privé</p>
+    <p class="brand-footer" id="brandFooter">© 2026 Project X · Accès privé</p>
   </div>
 </aside>
 <section class="form-panel">
@@ -148,10 +148,67 @@ body{display:flex;min-height:100vh;background:#f7f4ef;}
   </div>
 </section>
 <script>
-const I18N={fr:{home:'Accueil',privateArea:'Espace privé',title:'Connexion',subLogin:"Reprends ton entraînement là où tu t'es arrêté.",subReset:'Réinitialisation du mot de passe.',pwd:'Mot de passe',loginBtn:'Se connecter',loginLoading:'Connexion…',badCreds:'Identifiants incorrects.',network:'Erreur réseau.',resetHint:"Saisis ton email — on t'envoie un lien valable 1 heure.",resetSend:'Envoyer le lien',resetSending:'Envoi…',resetOk:"Si cet email existe, un lien vient d'être envoyé !",forgot:'Mot de passe oublié ?',back:'← Retour',createProfile:'Créer mon profil',noKey:'Découvrir Project X',waitDesc:'Laisse ton email pour recevoir les nouveautés.',waitJoin:'Rejoindre',waitOk:'Super ! On te tient au courant.',waitErr:'Erreur…'},en:{home:'Home',privateArea:'Private area',title:'Sign in',subLogin:'Resume your training where you left off.',subReset:'Password reset.',pwd:'Password',loginBtn:'Sign in',loginLoading:'Signing in…',badCreds:'Invalid credentials.',network:'Network error.',resetHint:'Enter your email. We will send a link valid for 1 hour.',resetSend:'Send link',resetSending:'Sending…',resetOk:'If this email exists, a reset link has been sent.',forgot:'Forgot password?',back:'← Back',createProfile:'Create my profile',noKey:'Discover Project X',waitDesc:'Leave your email to receive updates.',waitJoin:'Join',waitOk:'Great! We will keep you posted.',waitErr:'Error…'}};
+const I18N={
+  fr:{
+    home:'Accueil',privateArea:'Espace privé',title:'Connexion',
+    subLogin:"Reprends ton entraînement là où tu t'es arrêté.",subReset:'Réinitialisation du mot de passe.',
+    pwd:'Mot de passe',loginBtn:'Se connecter',loginLoading:'Connexion…',badCreds:'Identifiants incorrects.',network:'Erreur réseau.',
+    resetHint:"Saisis ton email — on t'envoie un lien valable 1 heure.",resetSend:'Envoyer le lien',resetSending:'Envoi…',
+    resetOk:"Si cet email existe, un lien vient d'être envoyé !",forgot:'Mot de passe oublié ?',back:'← Retour',
+    createProfile:'Créer mon profil',noKey:'Découvrir Project X',waitDesc:'Laisse ton email pour recevoir les nouveautés.',
+    waitJoin:'Rejoindre',waitOk:'Super ! On te tient au courant.',waitErr:'Erreur…',
+    brandSub:'Live coaching IA',
+    brandHeadline:'Entraîne-toi comme<br>un <em>athlète</em> du pitch.',
+    brandBody:'Feedback multimodal en temps réel — analyse vocale, posture, eye contact et structure narrative. Données isolées.',
+    feat1Title:'Coaching vidéo live',feat1Desc:'Caméra + micro analysés en temps réel',
+    feat2Title:'Score & progression',feat2Desc:'Comparaison session par session',
+    feat3Title:'Données isolées',feat3Desc:"Rien n'est partagé ni exploité",
+    brandFooter:'© 2026 Project X · Accès privé',pageTitle:'Connexion — Project X'
+  },
+  en:{
+    home:'Home',privateArea:'Private space',title:'Sign in',
+    subLogin:'Pick up your training where you left off.',subReset:'Password reset.',
+    pwd:'Password',loginBtn:'Sign in',loginLoading:'Signing in…',badCreds:'Invalid credentials.',network:'Network error.',
+    resetHint:'Enter your email — we will send a link valid for 1 hour.',resetSend:'Send link',resetSending:'Sending…',
+    resetOk:'If this email exists, a reset link has been sent.',forgot:'Forgot password?',back:'← Back',
+    createProfile:'Create my profile',noKey:'Discover Project X',waitDesc:'Leave your email to get product updates.',
+    waitJoin:'Join',waitOk:'Great! We will keep you posted.',waitErr:'Error…',
+    brandSub:'AI live coaching',
+    brandHeadline:'Train like a<br>pitch <em>athlete</em>.',
+    brandBody:'Real-time multimodal feedback — voice, posture, eye contact and narrative structure. Isolated data.',
+    feat1Title:'Live video coaching',feat1Desc:'Camera + mic analyzed in real time',
+    feat2Title:'Score & progression',feat2Desc:'Session-to-session comparison',
+    feat3Title:'Isolated data',feat3Desc:'Nothing is shared or exploited',
+    brandFooter:'© 2026 Project X · Private access',pageTitle:'Sign in — Project X'
+  }
+};
 let _lang='fr';
 function t(k){return (I18N[_lang]&&I18N[_lang][k])||I18N.fr[k]||k;}
-function setLang(lang){_lang=(lang==='en')?'en':'fr';try{localStorage.setItem('px_ui_lang',_lang);}catch(e){}document.documentElement.lang=_lang;const map={txtHome:'home',txtPrivateArea:'privateArea',txtTitle:'title',txtPasswordLabel:'pwd',txtLoginBtn:'loginBtn',txtResetHint:'resetHint',txtForgot:'forgot',txtBack:'back',txtCreateProfile:'createProfile',txtNoKey:'noKey',txtWaitlistDesc:'waitDesc'};Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key);});const sub=document.getElementById('formSubText');if(sub&&document.getElementById('loginForm').style.display!=='none')sub.textContent=t('subLogin');const btnReset=document.getElementById('btnReset');if(btnReset&&!btnReset.disabled)btnReset.textContent=t('resetSend');const btnWait=document.getElementById('btnWaitlist');if(btnWait&&!btnWait.disabled)btnWait.textContent=t('waitJoin');const fr=document.getElementById('langFr');const en=document.getElementById('langEn');if(fr)fr.style.opacity=_lang==='fr'?'1':'.65';if(en)en.style.opacity=_lang==='en'?'1':'.65';}
+function setLang(lang){
+  _lang=(lang==='en')?'en':'fr';
+  try{localStorage.setItem('px_ui_lang',_lang);}catch(e){}
+  document.documentElement.lang=_lang;
+  document.title=t('pageTitle');
+  const textMap={
+    txtHome:'home',txtPrivateArea:'privateArea',txtTitle:'title',txtPasswordLabel:'pwd',txtLoginBtn:'loginBtn',
+    txtResetHint:'resetHint',txtForgot:'forgot',txtBack:'back',txtCreateProfile:'createProfile',txtNoKey:'noKey',
+    txtWaitlistDesc:'waitDesc',brandSub:'brandSub',brandBody:'brandBody',feat1Title:'feat1Title',feat1Desc:'feat1Desc',
+    feat2Title:'feat2Title',feat2Desc:'feat2Desc',feat3Title:'feat3Title',feat3Desc:'feat3Desc',brandFooter:'brandFooter'
+  };
+  Object.entries(textMap).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key);});
+  const headline=document.getElementById('brandHeadline');
+  if(headline) headline.innerHTML=t('brandHeadline');
+  const sub=document.getElementById('formSubText');
+  if(sub&&document.getElementById('loginForm').style.display!=='none') sub.textContent=t('subLogin');
+  const btnReset=document.getElementById('btnReset');
+  if(btnReset&&!btnReset.disabled) btnReset.textContent=t('resetSend');
+  const btnWait=document.getElementById('btnWaitlist');
+  if(btnWait&&!btnWait.disabled) btnWait.textContent=t('waitJoin');
+  const fr=document.getElementById('langFr');
+  const en=document.getElementById('langEn');
+  if(fr) fr.style.opacity=_lang==='fr'?'1':'.55';
+  if(en) en.style.opacity=_lang==='en'?'1':'.55';
+}
 function resolvePostAuthPath(u){const r=String((u&&u.role)||'').toLowerCase();if(r==='admin')return'/admin';if(r==='instructor')return'/instructor';if(r==='institution')return'/institution';return'/dashboard';}
 async function login(){const btn=document.getElementById('btnSubmit');const err=document.getElementById('errorMsg');btn.disabled=true;document.getElementById('txtLoginBtn').textContent=t('loginLoading');err.style.display='none';try{const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('pwd').value})});if(res.ok){const p=await res.json();const params=new URLSearchParams(window.location.search);window.location.href=params.get('next')||resolvePostAuthPath(p.user||{});}else{const d=await res.json();err.textContent=d.error||t('badCreds');err.style.display='block';}}catch(e){err.textContent=t('network');err.style.display='block';}finally{btn.disabled=false;document.getElementById('txtLoginBtn').textContent=t('loginBtn');}}
 function showForgot(){document.getElementById('loginForm').style.display='none';document.getElementById('resetForm').style.display='';document.getElementById('forgotLink').style.display='none';document.getElementById('backToLogin').style.display='';document.getElementById('errorMsg').style.display='none';document.getElementById('formSubText').textContent=t('subReset');}
