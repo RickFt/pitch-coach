@@ -202,7 +202,7 @@ async function register(){
   }catch(e){err.textContent=t('network'); err.style.display='block';}
   finally{btn.disabled=false; document.getElementById('txtSubmit').textContent=t('submit');}
 }
-(function initLang(){let v='fr';try{v=localStorage.getItem('px_ui_lang')||v;}catch(e){}if(v!=='fr'&&v!=='en'){v=(navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en';}setLang(v);})();
+(function initLang(){let v='en';try{v=localStorage.getItem('px_ui_lang')||'';}catch(e){v='';}if(v!=='fr'&&v!=='en'){v=(navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en';}setLang(v);})();
 </script>
 </body>
 </html>

@@ -747,33 +747,50 @@ def _narrative_dimension_floor(text: str) -> dict[str, float]:
     }
 
 
-def _analyze_transcript_content(transcript: str) -> tuple[dict, dict]:
+def _analyze_transcript_content(transcript: str, language: str = "fr") -> tuple[dict, dict]:
     """Return (content_payload, feedback_dict) with graceful heuristic fallback."""
     text = str(transcript or "").strip()
+    lang = "en" if str(language or "fr").lower().startswith("en") else "fr"
     if not text:
+        empty_fb = (
+            {
+                "critical_points": ["No analyzable speech."],
+                "concrete_advice": ["Retry a turn and speak more clearly into the mic."],
+                "highlights": [],
+            }
+            if lang == "en"
+            else {
+                "critical_points": ["Aucun discours analysable."],
+                "concrete_advice": ["Refais un tour en parlant plus clairement au micro."],
+                "highlights": [],
+            }
+        )
         return {
             "substance_score": 0.0,
             "dimensions": {k: 0.0 for k in DIMENSION_ORDER[:8]},
             "evidence": {},
-        }, {
-            "critical_points": ["Aucun discours analysable."],
-            "concrete_advice": ["Refais un tour en parlant plus clairement au micro."],
-            "highlights": [],
-        }
+        }, empty_fb
 
     from src.domain.grounded_rebound import build_grounded_rebound, extract_metrics
 
-    grounded = build_grounded_rebound(text, language="fr")
+    grounded = build_grounded_rebound(text, language=lang)
     metrics = extract_metrics(text)
     floor = _narrative_dimension_floor(text)
     dims = {k: float(v) for k, v in floor.items()}
+    if lang == "en":
+        highlight = (
+            [f"Clear narrative: “{grounded.claims[0][:110]}”"] if grounded.claims
+            else ["Understandable product intent"]
+        )
+    else:
+        highlight = (
+            [f"Narration claire: « {grounded.claims[0][:110]} »"] if grounded.claims
+            else ["Message compréhensible"]
+        )
     feedback = {
         "critical_points": grounded.critical_points or [grounded.critique],
         "concrete_advice": grounded.advice,
-        "highlights": (
-            [f"Narration claire: « {grounded.claims[0][:110]} »"] if grounded.claims
-            else ["Message compréhensible"]
-        ),
+        "highlights": highlight,
     }
 
     try:
@@ -791,15 +808,17 @@ def _analyze_transcript_content(transcript: str) -> tuple[dict, dict]:
             "ask": float(content.ask),
             "unique_insight": float(content.unique_insight),
         }
-        # Take the max vs narrative floor so coherent FR product pitches aren't crushed
-        # by English-centric keyword banks.
+        # Take the max vs narrative floor so coherent product pitches aren't crushed
+        # by keyword banks that under-score FR/EN niche vocabulary.
         dims = {k: round(min(100.0, max(scored.get(k, 0.0), floor.get(k, 0.0))), 1) for k in floor}
-        if llm_fb.get("critical_points"):
-            feedback["critical_points"] = list(llm_fb.get("critical_points") or [])[:3]
-        if llm_fb.get("concrete_advice"):
-            feedback["concrete_advice"] = list(llm_fb.get("concrete_advice") or [])[:3]
-        if llm_fb.get("highlights"):
-            feedback["highlights"] = list(llm_fb.get("highlights") or [])[:3]
+        # Keep French scorer copy only when the session language is French.
+        if lang == "fr":
+            if llm_fb.get("critical_points"):
+                feedback["critical_points"] = list(llm_fb.get("critical_points") or [])[:3]
+            if llm_fb.get("concrete_advice"):
+                feedback["concrete_advice"] = list(llm_fb.get("concrete_advice") or [])[:3]
+            if llm_fb.get("highlights"):
+                feedback["highlights"] = list(llm_fb.get("highlights") or [])[:3]
         evidence = dict(getattr(content, "evidence", {}) or {})
     except Exception:
         dims = {k: round(min(100.0, max(0.0, v)), 1) for k, v in floor.items()}
@@ -808,15 +827,12 @@ def _analyze_transcript_content(transcript: str) -> tuple[dict, dict]:
     if metrics:
         evidence = {**(evidence or {}), "metrics": metrics}
     substance = round(sum(dims.values()) / max(1, len(dims)), 1)
-    # Prefer grounded critique when scorer feedback is still generic.
-    generic_tokens = ("structure globale", "precision des chiffres", "précision des chiffres")
+    # Prefer grounded critique when scorer feedback is still generic (usually FR templates).
+    generic_tokens = ("structure globale", "precision des chiffres", "précision des chiffres", "global structure")
     if any(any(tok in str(item).lower() for tok in generic_tokens) for item in feedback.get("critical_points") or []):
         feedback["critical_points"] = grounded.critical_points or [grounded.critique]
     if any(any(tok in str(item).lower() for tok in generic_tokens) for item in feedback.get("highlights") or []):
-        feedback["highlights"] = (
-            [f"Narration claire: « {grounded.claims[0][:110]} »"] if grounded.claims
-            else ["Intention de produit compréhensible"]
-        )
+        feedback["highlights"] = highlight
 
     return (
         {"substance_score": substance, "dimensions": dims, "evidence": evidence},
@@ -839,7 +855,8 @@ def ensure_session_analyzed(session: dict, transcript: str | None = None) -> dic
         latest = turns[-1]
         analysis = latest.get("analysis") or {}
         if text and (not analysis.get("dimensions") or float(analysis.get("substance_score") or 0) <= 0):
-            payload, feedback = _analyze_transcript_content(text)
+            session_lang = str(session.get("language") or "fr")
+            payload, feedback = _analyze_transcript_content(text, language=session_lang)
             analysis = {**analysis, **payload}
             latest["analysis"] = analysis
             latest.setdefault("transcript", text)
@@ -850,7 +867,7 @@ def ensure_session_analyzed(session: dict, transcript: str | None = None) -> dic
                 grounded = build_grounded_rebound(
                     text,
                     dimensions=payload.get("dimensions") or {},
-                    language=str(session.get("language") or "fr"),
+                    language=session_lang,
                     fallback_feedback=feedback,
                 )
                 latest["coach_rebound"] = {**(rebound or {}), **grounded.as_dict()}
@@ -860,13 +877,14 @@ def ensure_session_analyzed(session: dict, transcript: str | None = None) -> dic
     if not text:
         return session
 
-    payload, feedback = _analyze_transcript_content(text)
+    session_lang = str(session.get("language") or "fr")
+    payload, feedback = _analyze_transcript_content(text, language=session_lang)
     from src.domain.grounded_rebound import build_grounded_rebound
 
     grounded = build_grounded_rebound(
         text,
         dimensions=payload.get("dimensions") or {},
-        language=str(session.get("language") or "fr"),
+        language=session_lang,
         fallback_feedback=feedback,
     )
     session["turns"] = [
@@ -897,42 +915,77 @@ def build_grounded_written_feedback(transcript: str, dimensions: dict[str, float
         ((str(k), float(v or 0.0)) for k, v in (dimensions or {}).items()),
         key=lambda item: item[1],
     )
-    weak_labels = {
-        "problem": "problème client chiffré",
-        "solution": "mécanisme différenciant",
-        "market": "marché bottom-up",
-        "traction": "preuve d'adoption",
-        "business_model": "unité économique",
-        "team": "unfair advantage équipe",
-        "ask": "ask (montant + jalons)",
-        "unique_insight": "insight unique",
-    }
-    strengths = []
-    if grounded.claims:
-        strengths.append(f"Narration claire: « {grounded.claims[0][:110]} »")
-    if grounded.metrics:
-        strengths.append(f"Ancrage chiffré détecté ({', '.join(grounded.metrics[:3])})")
-    for dim, score in ranked[::-1]:
-        if score >= 60:
-            strengths.append(f"{weak_labels.get(dim, dim)} plutôt solide ({score:.0f}/100)")
-        if len(strengths) >= 3:
-            break
-    if not strengths:
-        strengths = ["Intention de produit compréhensible"]
-
-    attention = [grounded.critique] if grounded.critique else []
-    for dim, score in ranked:
-        if score < 55:
-            attention.append(f"Renforcer {weak_labels.get(dim, dim)} ({score:.0f}/100)")
-        if len(attention) >= 3:
-            break
-
-    next_focus = list(grounded.advice[:1])
-    for dim, score in ranked[:3]:
-        if score < 60:
-            next_focus.append(f"Préparer une réponse 20s sur {weak_labels.get(dim, dim)}")
-        if len(next_focus) >= 3:
-            break
+    lang = "en" if str(language or "fr").lower().startswith("en") else "fr"
+    if lang == "en":
+        weak_labels = {
+            "problem": "quantified customer pain",
+            "solution": "differentiating mechanism",
+            "market": "bottom-up market",
+            "traction": "adoption proof",
+            "business_model": "unit economics",
+            "team": "team unfair advantage",
+            "ask": "ask (amount + milestones)",
+            "unique_insight": "unique insight",
+        }
+        strengths = []
+        if grounded.claims:
+            strengths.append(f"Clear narrative: “{grounded.claims[0][:110]}”")
+        if grounded.metrics:
+            strengths.append(f"Quantified anchor detected ({', '.join(grounded.metrics[:3])})")
+        for dim, score in ranked[::-1]:
+            if score >= 60:
+                strengths.append(f"{weak_labels.get(dim, dim)} looks solid ({score:.0f}/100)")
+            if len(strengths) >= 3:
+                break
+        if not strengths:
+            strengths = ["Understandable product intent"]
+        attention = [grounded.critique] if grounded.critique else []
+        for dim, score in ranked:
+            if score < 55:
+                attention.append(f"Strengthen {weak_labels.get(dim, dim)} ({score:.0f}/100)")
+            if len(attention) >= 3:
+                break
+        next_focus = list(grounded.advice[:1])
+        for dim, score in ranked[:3]:
+            if score < 60:
+                next_focus.append(f"Prepare a 20s answer on {weak_labels.get(dim, dim)}")
+            if len(next_focus) >= 3:
+                break
+    else:
+        weak_labels = {
+            "problem": "problème client chiffré",
+            "solution": "mécanisme différenciant",
+            "market": "marché bottom-up",
+            "traction": "preuve d'adoption",
+            "business_model": "unité économique",
+            "team": "unfair advantage équipe",
+            "ask": "ask (montant + jalons)",
+            "unique_insight": "insight unique",
+        }
+        strengths = []
+        if grounded.claims:
+            strengths.append(f"Narration claire: « {grounded.claims[0][:110]} »")
+        if grounded.metrics:
+            strengths.append(f"Ancrage chiffré détecté ({', '.join(grounded.metrics[:3])})")
+        for dim, score in ranked[::-1]:
+            if score >= 60:
+                strengths.append(f"{weak_labels.get(dim, dim)} plutôt solide ({score:.0f}/100)")
+            if len(strengths) >= 3:
+                break
+        if not strengths:
+            strengths = ["Intention de produit compréhensible"]
+        attention = [grounded.critique] if grounded.critique else []
+        for dim, score in ranked:
+            if score < 55:
+                attention.append(f"Renforcer {weak_labels.get(dim, dim)} ({score:.0f}/100)")
+            if len(attention) >= 3:
+                break
+        next_focus = list(grounded.advice[:1])
+        for dim, score in ranked[:3]:
+            if score < 60:
+                next_focus.append(f"Préparer une réponse 20s sur {weak_labels.get(dim, dim)}")
+            if len(next_focus) >= 3:
+                break
     while len(next_focus) < 3:
         next_focus.append(grounded.next_question)
         break

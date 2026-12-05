@@ -359,7 +359,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         <div class="brand-mark">PX</div>
         <div class="brand-copy">
           <strong>Project X</strong>
-          <span>Live coaching adaptatif</span>
+          <span data-i18n="brandSub">Live coaching adaptatif</span>
         </div>
       </a>
 
@@ -415,32 +415,32 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             <!-- Navigation -->
             <button class="dropdown-item" onclick="switchTab('dashboard');closeProfileMenu()" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-              Mon Parcours
+              <span id="menuJourneyLabel">Mon Parcours</span>
             </button>
             <button class="dropdown-item" onclick="switchTab('modules');closeProfileMenu()" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-              Modules
+              <span id="menuModulesLabel">Modules</span>
             </button>
             <button class="dropdown-item" onclick="switchTab('history');closeProfileMenu()" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              Historique
+              <span id="menuHistoryLabel">Historique</span>
             </button>
             <button class="dropdown-item" onclick="switchTab('stats');closeProfileMenu()" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-              Statistiques
+              <span id="menuStatsLabel">Statistiques</span>
             </button>
             <div class="dropdown-sep"></div>
             <button class="dropdown-item" onclick="switchTab('settings');closeProfileMenu()" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              Paramètres
+              <span id="menuSettingsLabel">Paramètres</span>
             </button>
             <a class="dropdown-item" href="/admin" id="adminMenuLink" style="display:none" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              Administration
+              <span id="menuAdminLabel">Administration</span>
             </a>
             <a class="dropdown-item" href="/instructor" id="instructorMenuLink" style="display:none" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-              Espace Instructeur
+              <span id="menuInstructorLabel">Espace Instructeur</span>
             </a>
             <a class="dropdown-item" href="/neoma" id="neomaMenuLink" style="display:none" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
@@ -449,7 +449,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             <div class="dropdown-sep"></div>
             <button class="dropdown-item dropdown-item-danger" onclick="logout()" role="menuitem">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-              Déconnexion
+              <span id="menuLogoutLabel">Déconnexion</span>
             </button>
           </div>
         </div>
@@ -476,20 +476,20 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         </div>
 
         <div class="mb-8">
-          <h2 class="text-2xl font-display font-bold text-gray-900">Bonjour ! Prêt pour ton entraînement ?</h2>
-          <p class="text-gray-500 mt-1">Voici ton bilan impartial sur 5 dimensions, basé sur tes dernières sessions.</p>
+          <h2 class="text-2xl font-display font-bold text-gray-900" data-i18n="dashHello">Bonjour ! Prêt pour ton entraînement ?</h2>
+          <p class="text-gray-500 mt-1" data-i18n="dashHelloSub">Voici ton bilan impartial sur 5 dimensions, basé sur tes dernières sessions.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <!-- Radar Chart -->
           <div class="glass-panel p-6 rounded-2xl shadow-sm border border-gray-100 lg:col-span-1 flex flex-col">
-            <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Profil de Performance</h3>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4" data-i18n="dashPerfProfile">Profil de Performance</h3>
             <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
               <canvas id="skillsRadar"></canvas>
             </div>
             <div class="mt-4 text-center">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Prêt pour l'examen
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> <span data-i18n="dashExamReady">Prêt pour l'examen</span>
               </span>
             </div>
           </div>
@@ -497,33 +497,33 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <!-- Stats Overview -->
           <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div class="glass-panel p-6 rounded-2xl shadow-sm border border-gray-100">
-              <div class="text-sm font-medium text-gray-500 mb-1">Score Global Estimé</div>
+              <div class="text-sm font-medium text-gray-500 mb-1" data-i18n="dashGlobalScore">Score Global Estimé</div>
               <div class="text-4xl font-display font-bold text-gray-900"><span id="dashScore">—</span><span class="text-lg text-gray-400 font-normal">/100</span></div>
               <p class="text-sm text-green-600 mt-2 flex items-center gap-1" id="dashScoreTrend"></p>
             </div>
             <div class="glass-panel p-6 rounded-2xl shadow-sm border border-gray-100">
-              <div class="text-sm font-medium text-gray-500 mb-1">Sessions complétées</div>
+              <div class="text-sm font-medium text-gray-500 mb-1" data-i18n="dashSessionsDone">Sessions complétées</div>
               <div class="text-4xl font-display font-bold text-gray-900" id="dashSessionCount">—</div>
               <p class="text-sm text-gray-500 mt-2" id="dashLastSession">—</p>
             </div>
             
             <!-- Axes d'amélioration prioritaires -->
             <div class="glass-panel p-6 rounded-2xl shadow-sm border border-gray-100 sm:col-span-2">
-              <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">Axes d'amélioration prioritaires</h3>
+              <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4" data-i18n="dashImproveAxes">Axes d'amélioration prioritaires</h3>
               <div class="space-y-4">
                 <div class="flex items-start gap-4">
                   <div class="p-2 bg-orange-50 text-accent rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></div>
                   <div>
-                    <h4 class="font-medium text-gray-900">Contact visuel instable</h4>
-                    <p class="text-sm text-gray-600">Dans ta dernière vidéo, ton regard fuit vers la droite à 6 reprises. L'IA détecte une perte d'attention.</p>
-                    <button onclick="switchTab('modules')" class="text-sm text-brand-600 font-medium hover:underline mt-1">Aller à l'exercice "Ancrage visuel" →</button>
+                    <h4 class="font-medium text-gray-900" data-i18n="dashEyeTitle">Contact visuel instable</h4>
+                    <p class="text-sm text-gray-600" data-i18n="dashEyeBody">Dans ta dernière vidéo, ton regard fuit vers la droite à 6 reprises. L'IA détecte une perte d'attention.</p>
+                    <button onclick="switchTab('modules')" class="text-sm text-brand-600 font-medium hover:underline mt-1" data-i18n="dashEyeCta">Aller à l'exercice "Ancrage visuel" →</button>
                   </div>
                 </div>
                 <div class="flex items-start gap-4">
                   <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>
                   <div>
-                    <h4 class="font-medium text-gray-900">Forme : Mots parasites (Tics de langage)</h4>
-                    <p class="text-sm text-gray-600">Tu utilises le mot "du coup" 14 fois par minute. C'est au-dessus du seuil de tolérance (Max : 5).</p>
+                    <h4 class="font-medium text-gray-900" data-i18n="dashFillerTitle">Forme : Mots parasites (Tics de langage)</h4>
+                    <p class="text-sm text-gray-600" data-i18n="dashFillerBody">Tu utilises le mot "du coup" 14 fois par minute. C'est au-dessus du seuil de tolérance (Max : 5).</p>
                   </div>
                 </div>
               </div>
@@ -533,20 +533,20 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
         <!-- Quick actions — Reprends l'entraînement -->
         <div class="mt-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Actions rapides</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3" data-i18n="dashQuickActions">Actions rapides</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button onclick="switchTab('live')" class="glass-panel p-5 rounded-2xl border border-gray-100 shadow-sm text-left hover:shadow-md transition">
               <div class="w-10 h-10 rounded-xl mb-3 flex items-center justify-center" style="background:linear-gradient(135deg,#17353b,#1b8f5f)">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               </div>
-              <div class="font-semibold text-gray-900 text-sm">Session Live</div>
-              <div class="text-xs text-gray-500 mt-0.5">Simuler devant un jury IA</div>
+              <div class="font-semibold text-gray-900 text-sm" data-i18n="navLive">Session Live</div>
+              <div class="text-xs text-gray-500 mt-0.5" data-i18n="dashLiveSub">Simuler devant un jury IA</div>
             </button>
             <button onclick="switchTab('upload')" class="glass-panel p-5 rounded-2xl border border-gray-100 shadow-sm text-left hover:shadow-md transition">
               <div class="w-10 h-10 rounded-xl mb-3 flex items-center justify-center" style="background:linear-gradient(135deg,#dd5a2f,#ef7d47)">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
               </div>
-              <div class="font-semibold text-gray-900 text-sm">Analyser une vidéo</div>
+              <div class="font-semibold text-gray-900 text-sm" data-i18n="dashAnalyzeVideo">Analyser une vidéo</div>
               <div class="text-xs text-gray-500 mt-0.5">Audit complet Fond &amp; Forme</div>
             </button>
             <button onclick="switchTab('modules')" class="glass-panel p-5 rounded-2xl border border-gray-100 shadow-sm text-left hover:shadow-md transition">
@@ -563,18 +563,22 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       <!-- TAB : SIMULATION LIVE -->
       <section id="tab-live" class="tab-content">
         <div class="mb-4">
-          <h2 class="text-2xl font-display font-bold text-gray-900">Simulation en Conditions Réelles</h2>
-          <p class="text-gray-500 mt-1">L'IA analyse ton discours, tes gestes et ton regard en temps réel sans te couper.</p>
+          <h2 id="liveTabTitle" class="text-2xl font-display font-bold text-gray-900" data-i18n="liveTitle">Simulation en Conditions Réelles</h2>
+          <p id="liveTabDescription" class="text-gray-500 mt-1" data-i18n="liveSub">L'IA analyse ton discours, tes gestes et ton regard en temps réel sans te couper.</p>
         </div>
 
         <!-- Mode selector + script (shown before session starts) -->
         <div id="liveSetup" class="mb-6 glass-panel border border-gray-200 rounded-2xl p-5 space-y-4">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Mode de session</div>
-            <div class="flex gap-2 flex-wrap">
-              <button class="live-mode-btn px-4 py-2 rounded-full text-sm font-medium border transition" data-mode="pitch_only" onclick="setLiveMode('pitch_only')">🎤 Pitch seul</button>
-              <button class="live-mode-btn px-4 py-2 rounded-full text-sm font-medium border transition" data-mode="qa_only" onclick="setLiveMode('qa_only')">💬 Q&amp;A pur</button>
-              <button class="live-mode-btn active px-4 py-2 rounded-full text-sm font-medium border transition" data-mode="pitch_qa" onclick="setLiveMode('pitch_qa')">🎤💬 Pitch + Q&amp;A</button>
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2" data-i18n="sessionMode">Mode de session</div>
+            <div id="sessionModeContainer" class="flex gap-2 flex-wrap"></div>
+          </div>
+          <div id="aiAudienceTypesContainer"></div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">AI voices</label>
+            <div class="flex items-center gap-4">
+              <input id="aiNumVoices" type="range" min="1" max="5" value="1" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+              <span id="aiNumVoicesDisplay" class="text-sm font-semibold text-gray-700 min-w-[2rem]">1</span>
             </div>
           </div>
 
@@ -599,7 +603,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
           <!-- ── Coaching context configuration ─────────────────────────── -->
           <div class="border-t border-gray-100 pt-4">
-            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Configuration du coaching</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3" data-i18n="liveConfig">Configuration du coaching</div>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 
               <!-- Use case -->
@@ -616,7 +620,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
               <!-- Coaching audience -->
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Audience cible</label>
+                <label class="block text-xs text-gray-500 mb-1" data-i18n="liveAudience">Audience cible</label>
                 <select id="ctxTarget" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 focus:ring-brand-500 focus:border-brand-500">
                   <option value="instructor_live">🧑‍🏫 Instructeur live (institution)</option>
                   <option value="investor" selected>💼 Investisseur Seed</option>
@@ -631,7 +635,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
               <!-- Goal -->
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Objectif</label>
+                <label class="block text-xs text-gray-500 mb-1" data-i18n="liveGoal">Objectif</label>
                 <select id="ctxGoal" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 focus:ring-brand-500 focus:border-brand-500">
                   <option value="seed" selected>Levée Seed</option>
                   <option value="series_a">Levée Série A</option>
@@ -642,7 +646,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
               <!-- Stage -->
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Stade</label>
+                <label class="block text-xs text-gray-500 mb-1" data-i18n="liveStage">Stade</label>
                 <select id="ctxStage" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 focus:ring-brand-500 focus:border-brand-500">
                   <option value="idea">Idée / Pré-MVP</option>
                   <option value="mvp" selected>MVP</option>
@@ -653,7 +657,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
               <!-- Sector -->
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Secteur</label>
+                <label class="block text-xs text-gray-500 mb-1" data-i18n="liveSector">Secteur</label>
                 <select id="ctxSector" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 focus:ring-brand-500 focus:border-brand-500">
                   <option value="saas" selected>SaaS</option>
                   <option value="fintech">Fintech</option>
@@ -665,7 +669,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
               <!-- Time limit -->
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Durée max pitch</label>
+                <label class="block text-xs text-gray-500 mb-1" data-i18n="liveDuration">Durée max pitch</label>
                 <select id="ctxTimeLimit" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 focus:ring-brand-500 focus:border-brand-500">
                   <option value="60">1 minute</option>
                   <option value="120" selected>2 minutes</option>
@@ -681,7 +685,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
               <!-- Language -->
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Langue du jury</label>
+                <label class="block text-xs text-gray-500 mb-1" data-i18n="liveJuryLang">Langue du jury</label>
                 <select id="ctxLanguage" class="w-full bg-white border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2 focus:ring-brand-500 focus:border-brand-500">
                   <option value="fr" selected>🇫🇷 Français</option>
                   <option value="en">🇬🇧 English</option>
@@ -697,8 +701,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           </div>
           <!-- ─────────────────────────────────────────────────────────── -->
           <div id="scriptInputArea">
-            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Script / Pitch <span class="font-normal text-gray-400">(optionnel — permet des questions contextuelles)</span></div>
-            <textarea id="livePitchScript" rows="3" placeholder="Colle ici ton pitch ou script pour que l'IA prépare des questions ciblées…" class="w-full bg-transparent border border-gray-200 text-gray-900 text-sm rounded-xl p-3 focus:ring-brand-500 focus:border-brand-500 resize-y"></textarea>
+            <div class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2"><span data-i18n="liveScript">Script / Pitch</span> <span class="font-normal text-gray-400" data-i18n="liveScriptOpt">(optionnel — permet des questions contextuelles)</span></div>
+            <textarea id="livePitchScript" rows="3" placeholder="Colle ici ton pitch ou script pour que l'IA prépare des questions ciblées…" data-i18n-placeholder="liveScriptPh" class="w-full bg-transparent border border-gray-200 text-gray-900 text-sm rounded-xl p-3 focus:ring-brand-500 focus:border-brand-500 resize-y"></textarea>
           </div>
           <div class="flex items-center gap-3">
             <label class="flex items-center gap-2 cursor-pointer select-none">
@@ -706,7 +710,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                 <input type="checkbox" id="ttsToggle" class="sr-only peer" checked>
                 <div class="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
               </div>
-              <span class="text-sm text-gray-700">L'IA pose les questions <strong>verbalement</strong> 🔊</span>
+              <span class="text-sm text-gray-700"><span data-i18n="liveTts">L'IA pose les questions verbalement</span> 🔊</span>
             </label>
           </div>
         </div>
@@ -788,8 +792,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                 </button>
                 <span id="liveMicLabel" class="text-white text-xs font-medium" style="text-shadow:0 1px 3px rgba(0,0,0,.8)">Parler</span>
               </div>
-              <button id="liveStartBtn" onclick="startLiveSession()" style="background:linear-gradient(135deg,#17353b,#1b8f5f)" class="text-white px-6 font-medium rounded-full shadow-lg transition hover:opacity-90">COMMENCER</button>
-              <button id="liveEndBtn" onclick="endLiveSession()" class="hidden bg-gray-800 text-white px-6 font-medium rounded-full shadow-lg transition hover:bg-gray-700">TERMINER</button>
+              <button id="liveStartBtn" onclick="startLiveSession()" style="background:linear-gradient(135deg,#17353b,#1b8f5f)" class="text-white px-6 font-medium rounded-full shadow-lg transition hover:opacity-90" data-i18n="btnStart">COMMENCER</button>
+              <button id="liveEndBtn" onclick="endLiveSession()" class="hidden bg-gray-800 text-white px-6 font-medium rounded-full shadow-lg transition hover:bg-gray-700" data-i18n="btnEnd">TERMINER</button>
             </div>
             <!-- Post-session recording actions -->
             <div id="livePostActions" class="hidden absolute top-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
@@ -809,25 +813,25 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           </div>
           
           <div class="glass-panel p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
-            <h3 class="font-display font-semibold text-gray-900 mb-4">Flux d'analyse en direct</h3>
+            <h3 class="font-display font-semibold text-gray-900 mb-4" data-i18n="liveFeed">Flux d'analyse en direct</h3>
             <div id="liveLog" class="flex-1 bg-transparent rounded-xl p-4 border border-gray-100 overflow-y-auto space-y-2 font-mono text-xs text-gray-600 h-64 lg:h-auto">
-              <p><span class="text-green-600">[--:--:--]</span> Prêt. Clique sur <strong>COMMENCER</strong> pour démarrer.</p>
+              <p id="liveLogReady"><span class="text-green-600">[--:--:--]</span> <span data-i18n="liveReady">Prêt. Clique sur COMMENCER pour démarrer.</span></p>
             </div>
             <div id="liveReply" class="mt-4 hidden">
               <div class="bg-brand-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-800 leading-relaxed space-y-2">
-                <span class="text-xs text-brand-600 font-bold uppercase tracking-wider block">Feedback Coach</span>
+                <span class="text-xs text-brand-600 font-bold uppercase tracking-wider block" data-i18n="coachFeedback">Feedback Coach</span>
                 <div id="liveReplyAck" class="hidden font-medium text-gray-900"></div>
                 <div id="liveReplyCritique" class="hidden text-amber-900/90"></div>
                 <div id="liveReplyAdvice" class="hidden text-gray-600 text-xs"></div>
                 <div id="liveReplyQuestion" class="pt-1 border-t border-brand-100/80">
-                  <span class="text-[10px] uppercase tracking-wider text-brand-600 font-bold">Prochaine question</span>
+                  <span class="text-[10px] uppercase tracking-wider text-brand-600 font-bold" data-i18n="nextQuestion">Prochaine question</span>
                   <div id="liveReplyText" class="mt-0.5"></div>
                 </div>
               </div>
             </div>
             <div id="liveTranscriptPanel" class="mt-4 hidden">
               <div class="bg-white border border-gray-200 rounded-xl p-4 text-sm text-gray-800 leading-relaxed">
-                <span class="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-1">Transcription captée (dernier tour)</span>
+                <span class="text-xs text-gray-500 font-bold uppercase tracking-wider block mb-1" data-i18n="capturedTranscript">Transcription captée (dernier tour)</span>
                 <span id="liveTranscriptText" class="whitespace-pre-wrap"></span>
               </div>
             </div>
@@ -898,32 +902,18 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       <!-- TAB : MODULES (GMAT-like) -->
       <section id="tab-modules" class="tab-content">
         <div class="mb-6 flex items-end justify-between">
-           <h2 id="liveTabTitle" class="text-2xl font-display font-bold text-gray-900">Simulation en Conditions Réelles</h2>
-           <p id="liveTabDescription" class="text-gray-500 mt-1">L'IA analyse ton discours, tes gestes et ton regard en temps réel sans te couper.</p>
+          <div>
+            <h2 class="text-2xl font-display font-bold text-gray-900">Modules</h2>
             <p class="text-gray-500 mt-1">Choisis un axe de compétence ciblé pour t'isoler des autres métriques.</p>
           </div>
-          <!-- Progress -->
           <div class="hidden sm:block text-right">
             <div class="text-sm font-medium text-gray-500">Progression Globale</div>
             <div class="w-32 h-2 bg-gray-200 rounded-full mt-2 overflow-hidden"><div class="h-full bg-brand-500 w-[35%]"></div></div>
-             <div id="sessionModeContainer" class="flex gap-2 flex-wrap">
-             </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <!-- Module 1 -->
           <div class="module-card glass-panel rounded-2xl border border-gray-200 overflow-hidden cursor-pointer transition-all" onclick="openModule('density')">
-           <!-- AI Audience Types Selection -->
-           <div>
-             <div id="aiAudienceTypesContainer"></div>
-           </div>
-
-           <!-- Number of AI Voices Slider -->
-           <div>
-             <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Nombre de voix IA à simuler</label>
-             <div class="flex items-center gap-4">
-               <input id="aiNumVoices" type="range" min="1" max="5" value="1" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-               <span id="aiNumVoicesDisplay" class="text-sm font-semibold text-gray-700 min-w-[2rem]">1</span>
-             </div>
-             <p class="text-xs text-gray-500 mt-1">Augmente le nombre de voix pour une simulation plus complexe et réaliste.</p>
-           </div>
             <div class="h-32 bg-gradient-to-br from-blue-500 to-indigo-600 p-6 flex flex-col justify-end">
               <span class="text-blue-100 text-xs font-bold tracking-wider uppercase mb-1">MODULE FOND</span>
               <h3 class="text-xl font-bold text-white leading-tight">Densité du Message</h3>
@@ -1213,28 +1203,168 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
   <script>
     // ── Auth & User ──────────────────────────────────────────────
-    let _uiLang = 'fr';
+    let _uiLang = 'en';
     const _uiTxt = {
       fr: {
+        brandSub: 'Live coaching adaptatif',
         navDashboard: 'Mon Parcours', navLive: 'Session Live', navAnalyze: 'Analyser',
+        liveTitle: 'Simulation en Conditions Réelles',
+        liveSub: "L'IA analyse ton discours, tes gestes et ton regard en temps réel sans te couper.",
+        sessionMode: 'Mode de session',
+        btnStart: 'COMMENCER', btnEnd: 'TERMINER',
+        liveFeed: "Flux d'analyse en direct",
+        liveReady: 'Prêt. Clique sur COMMENCER pour démarrer.',
+        coachFeedback: 'Feedback Coach', nextQuestion: 'Prochaine question',
+        capturedTranscript: 'Transcription captée (dernier tour)',
         loadingSlots: 'Chargement des créneaux…', loadingBookings: 'Chargement de tes rendez-vous…',
         noBookedMeeting: 'Aucun rendez-vous réservé', noSessionYet: 'Aucune session encore',
         lastSessionPrefix: 'Dernière session : ', trendSuffix: 'pts sur les dernières sessions',
         justNow: 'à l\'instant', agoMin: 'il y a {n} min', agoHour: 'il y a {n}h', agoDay: 'il y a {n} j',
-        page: 'Page', entries: 'entrées', correction: 'Correction', improved: 'Version améliorée', tip: 'Conseil'
+        page: 'Page', entries: 'entrées', correction: 'Correction', improved: 'Version améliorée', tip: 'Conseil',
+        scoreGlobal: 'Score Global', overviewRadar: "Vue d'ensemble — Radar", keyIndicators: 'Indicateurs clés',
+        wordsTotal: 'Mots total', lexicalDiversity: 'Diversité lexicale', fillers: 'Tics de langage',
+        formElocution: 'Forme / Élocution', turns: 'Tours de parole', wordsPerTurn: 'Mots / tour',
+        criticalPoints: 'Points critiques', strengths: 'Points forts', nextSteps: 'Prochaines étapes',
+        speechRate: 'Débit de parole', nonverbalTitle: 'Analyse Non-Verbale',
+        dimProblem: 'Problème', dimSolution: 'Solution', dimMarket: 'Marché', dimTraction: 'Traction',
+        dimBusiness: 'Modèle éco.', dimTeam: 'Équipe', dimAsk: 'Ask', dimInsight: 'Insight unique',
+        gradeExcellent: 'Excellent', gradeGood: 'Bon', gradeAverage: 'Moyen', gradeWork: 'À travailler',
+        sourceLive: 'Session live', you: 'Vous', coach: 'Coach', weakPoint: 'Point faible', advice: 'Conseil',
+        question: 'Question', sessionEnded: 'Session terminée. Chargement du bilan…',
+        reportReady: 'Rapport complet affiché.',
+        pitchOnlyDone: 'Mode Pitch seul : analyse terminée. Clique sur TERMINER pour voir tes résultats.',
+        speak: 'Parler', answer: 'Répondre', analyzing: 'Analyse…',
+        menuJourney: 'Mon Parcours', menuModules: 'Modules', menuHistory: 'Historique',
+        menuStats: 'Statistiques', menuSettings: 'Paramètres', menuAdmin: 'Administration',
+        menuInstructor: 'Espace Instructeur', menuLogout: 'Déconnexion',
+        dashHello: 'Bonjour ! Prêt pour ton entraînement ?',
+        dashHelloSub: 'Voici ton bilan impartial sur 5 dimensions, basé sur tes dernières sessions.',
+        dashPerfProfile: 'Profil de Performance', dashExamReady: "Prêt pour l'examen",
+        dashGlobalScore: 'Score Global Estimé', dashSessionsDone: 'Sessions complétées',
+        dashImproveAxes: "Axes d'amélioration prioritaires",
+        dashEyeTitle: 'Contact visuel instable',
+        dashEyeBody: "Dans ta dernière vidéo, ton regard fuit vers la droite à 6 reprises. L'IA détecte une perte d'attention.",
+        dashEyeCta: 'Aller à l\'exercice "Ancrage visuel" →',
+        dashFillerTitle: 'Forme : Mots parasites (Tics de langage)',
+        dashFillerBody: 'Tu utilises le mot "du coup" 14 fois par minute. C\'est au-dessus du seuil de tolérance (Max : 5).',
+        dashQuickActions: 'Actions rapides',
+        dashLiveSub: 'Simuler devant un jury IA',
+        dashAnalyzeVideo: 'Analyser une vidéo',
+        dashAnalyzeSub: 'Upload et feedback multimodal',
+        dashModulesSub: 'Exercices ciblés',
+        liveConfig: 'Configuration du coaching',
+        liveAudience: 'Audience cible', liveGoal: 'Objectif', liveStage: 'Stade',
+        liveSector: 'Secteur', liveDuration: 'Durée max pitch', liveJuryLang: 'Langue du jury',
+        liveScript: 'Script / Pitch', liveScriptOpt: '(optionnel — permet des questions contextuelles)',
+        liveScriptPh: 'Colle ici ton pitch ou script pour que l\'IA prépare des questions ciblées…',
+        liveTts: "L'IA pose les questions verbalement",
+        liveAudienceTypes: "Types d'audience IA à simuler",
+        modeSolo: '🎤 Solo (pitch sans interruptions)',
+        modeQa: '💬 Q&A pur (sans pitch)',
+        modeFull: '🎤💬 Pitch + Q&A',
+        tabSynth: 'Synthèse', tabFond: 'Fond', tabForme: 'Forme', tabNv: 'Non-verbal', tabPlan: 'Plan',
+        transcriptAvail: 'Transcription disponible', transcriptFull: "Version complète accessible dans l'onglet Forme.",
+        nvMissingHint: 'Regard / Gestuelle / Posture non mesurés — soumets une vidéo ou active la webcam (session live)',
+        dimYcTitle: 'Dimensions YC — Contenu du Pitch',
+        formeTitle: 'Élocution & Expression', formeScoreLabel: 'Score Forme / Élocution',
+        wpmUnit: 'mots/min', wpmSlow: 'Trop lent — accélère le rythme', wpmFast: 'Trop rapide — respire davantage', wpmOk: 'Rythme optimal ✓',
+        concreteAdvice: 'Conseils concrets', transcriptOrig: 'Transcription originale',
+        nvEye: 'Regard', nvGesture: 'Gestuelle', nvPosture: 'Posture',
+        nvEyeTip: 'Maintiens le regard caméra en continu. Objectif ≥ 70.',
+        nvGestureTip: 'Gestes ouverts, synchronisés au discours. Objectif ≥ 65.',
+        nvPostureTip: 'Épaules droites et stables, pas de balancement. Objectif ≥ 70.',
+        nvSource: 'Source :', nvProgress: 'Progression score au fil de la session',
+        nvNoneTitle: 'Aucune donnée non-verbale disponible',
+        nvNoneBody: '• <strong>Session live</strong> : active la webcam avant de démarrer.<br>• <strong>Analyse fichier</strong> : soumets une vidéo (mp4, webm…) — pas seulement de l\'audio.',
+        planPriorities: "Priorités d'entraînement", planExercises: 'Exercices ciblés',
+        planGap: 'manque {n} pts', planUnavailable: 'Plan non disponible pour les analyses texte uniquement.',
+        ycTarget: 'Objectif YC', loading: 'Chargement…',
+        ucPitch: '🚀 Pitch', ucRecruit: '✅ Recrutement', ucSales: '🛍️ Sales Training',
+        ucPres: '📊 Presentation Coaching', ucSchool: '🎓 Grande École / Oral académique',
+        sectorOther: 'Autre', minute: 'minute', minutes: 'minutes',
       },
       en: {
+        brandSub: 'Adaptive live coaching',
         navDashboard: 'My Journey', navLive: 'Live Session', navAnalyze: 'Analyze',
+        liveTitle: 'Real-condition simulation',
+        liveSub: 'AI analyzes your speech, gestures and eye contact in real time without interrupting you.',
+        sessionMode: 'Session mode',
+        btnStart: 'START', btnEnd: 'END',
+        liveFeed: 'Live analysis feed',
+        liveReady: 'Ready. Click START to begin.',
+        coachFeedback: 'Coach feedback', nextQuestion: 'Next question',
+        capturedTranscript: 'Captured transcript (last turn)',
         loadingSlots: 'Loading slots…', loadingBookings: 'Loading your bookings…',
         noBookedMeeting: 'No booked meeting', noSessionYet: 'No sessions yet',
         lastSessionPrefix: 'Last session: ', trendSuffix: 'pts over recent sessions',
         justNow: 'just now', agoMin: '{n} min ago', agoHour: '{n}h ago', agoDay: '{n}d ago',
-        page: 'Page', entries: 'entries', correction: 'Correction', improved: 'Improved version', tip: 'Tip'
+        page: 'Page', entries: 'entries', correction: 'Correction', improved: 'Improved version', tip: 'Tip',
+        scoreGlobal: 'Global score', overviewRadar: 'Overview — Radar', keyIndicators: 'Key indicators',
+        wordsTotal: 'Total words', lexicalDiversity: 'Lexical diversity', fillers: 'Filler words',
+        formElocution: 'Delivery / Elocution', turns: 'Speaking turns', wordsPerTurn: 'Words / turn',
+        criticalPoints: 'Critical points', strengths: 'Strengths', nextSteps: 'Next steps',
+        speechRate: 'Speech rate', nonverbalTitle: 'Non-verbal analysis',
+        dimProblem: 'Problem', dimSolution: 'Solution', dimMarket: 'Market', dimTraction: 'Traction',
+        dimBusiness: 'Business model', dimTeam: 'Team', dimAsk: 'Ask', dimInsight: 'Unique insight',
+        gradeExcellent: 'Excellent', gradeGood: 'Good', gradeAverage: 'Average', gradeWork: 'Needs work',
+        sourceLive: 'Live session', you: 'You', coach: 'Coach', weakPoint: 'Gap', advice: 'Tip',
+        question: 'Question', sessionEnded: 'Session ended. Loading the report…',
+        reportReady: 'Full report displayed.',
+        pitchOnlyDone: 'Pitch-only mode: analysis done. Click END to see your results.',
+        speak: 'Speak', answer: 'Answer', analyzing: 'Analyzing…',
+        menuJourney: 'My Journey', menuModules: 'Modules', menuHistory: 'History',
+        menuStats: 'Statistics', menuSettings: 'Settings', menuAdmin: 'Administration',
+        menuInstructor: 'Instructor space', menuLogout: 'Sign out',
+        dashHello: 'Hi! Ready for your training?',
+        dashHelloSub: 'Here is your impartial 5-dimension snapshot based on your latest sessions.',
+        dashPerfProfile: 'Performance profile', dashExamReady: 'Exam-ready',
+        dashGlobalScore: 'Estimated global score', dashSessionsDone: 'Sessions completed',
+        dashImproveAxes: 'Priority improvement areas',
+        dashEyeTitle: 'Unstable eye contact',
+        dashEyeBody: 'In your last video, your gaze drifted right 6 times. The AI flags attention loss.',
+        dashEyeCta: 'Go to the "Visual anchoring" exercise →',
+        dashFillerTitle: 'Delivery: filler words',
+        dashFillerBody: 'You use filler phrases 14 times per minute — above the tolerance threshold (max: 5).',
+        dashQuickActions: 'Quick actions',
+        dashLiveSub: 'Simulate in front of an AI jury',
+        dashAnalyzeVideo: 'Analyze a video',
+        dashAnalyzeSub: 'Upload and multimodal feedback',
+        dashModulesSub: 'Targeted exercises',
+        liveConfig: 'Coaching setup',
+        liveAudience: 'Target audience', liveGoal: 'Goal', liveStage: 'Stage',
+        liveSector: 'Sector', liveDuration: 'Max pitch length', liveJuryLang: 'Jury language',
+        liveScript: 'Script / Pitch', liveScriptOpt: '(optional — unlocks contextual questions)',
+        liveScriptPh: 'Paste your pitch or script so the AI can prepare targeted questions…',
+        liveTts: 'AI asks questions out loud',
+        liveAudienceTypes: 'AI audience types to simulate',
+        modeSolo: '🎤 Solo (pitch, no interruptions)',
+        modeQa: '💬 Q&A only (no pitch)',
+        modeFull: '🎤💬 Pitch + Q&A',
+        tabSynth: 'Summary', tabFond: 'Content', tabForme: 'Delivery', tabNv: 'Non-verbal', tabPlan: 'Plan',
+        transcriptAvail: 'Transcript available', transcriptFull: 'Full version available in the Delivery tab.',
+        nvMissingHint: 'Eye contact / Gestures / Posture not measured — submit a video or enable the webcam (live session)',
+        dimYcTitle: 'YC dimensions — Pitch content',
+        formeTitle: 'Delivery & expression', formeScoreLabel: 'Delivery / elocution score',
+        wpmUnit: 'wpm', wpmSlow: 'Too slow — pick up the pace', wpmFast: 'Too fast — breathe more', wpmOk: 'Optimal pace ✓',
+        concreteAdvice: 'Concrete tips', transcriptOrig: 'Original transcript',
+        nvEye: 'Eye contact', nvGesture: 'Gestures', nvPosture: 'Posture',
+        nvEyeTip: 'Hold camera eye contact continuously. Target ≥ 70.',
+        nvGestureTip: 'Open gestures, synced with speech. Target ≥ 65.',
+        nvPostureTip: 'Shoulders straight and steady, no swaying. Target ≥ 70.',
+        nvSource: 'Source:', nvProgress: 'Score progression across the session',
+        nvNoneTitle: 'No non-verbal data available',
+        nvNoneBody: '• <strong>Live session</strong>: enable the webcam before starting.<br>• <strong>File analysis</strong>: submit a video (mp4, webm…) — not audio only.',
+        planPriorities: 'Training priorities', planExercises: 'Targeted exercises',
+        planGap: 'short {n} pts', planUnavailable: 'Plan unavailable for text-only analyses.',
+        ycTarget: 'YC target', loading: 'Loading…',
+        ucPitch: '🚀 Pitch', ucRecruit: '✅ Recruitment', ucSales: '🛍️ Sales Training',
+        ucPres: '📊 Presentation Coaching', ucSchool: '🎓 Grande École / Academic oral',
+        sectorOther: 'Other', minute: 'minute', minutes: 'minutes',
       }
     };
 
     function _tUi(key, vars) {
-      let txt = (_uiTxt[_uiLang] && _uiTxt[_uiLang][key]) || _uiTxt.fr[key] || key;
+      let txt = (_uiTxt[_uiLang] && _uiTxt[_uiLang][key]) || _uiTxt.en[key] || _uiTxt.fr[key] || key;
       if (vars) {
         Object.keys(vars).forEach((k) => { txt = txt.replace(`{${k}}`, String(vars[k])); });
       }
@@ -1245,21 +1375,67 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       return _uiLang === 'en' ? 'en-US' : 'fr-FR';
     }
 
+    function _syncSessionLanguageSelect() {
+      const sel = document.getElementById('ctxLanguage');
+      if (!sel) return;
+      const wanted = _uiLang === 'en' ? 'en' : 'fr';
+      const has = Array.from(sel.options).some((o) => o.value === wanted);
+      if (has) sel.value = wanted;
+    }
+
     function _applyUiLang() {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (!key) return;
+        el.textContent = _tUi(key);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-html');
+        if (!key) return;
+        el.innerHTML = _tUi(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (!key) return;
+        el.setAttribute('placeholder', _tUi(key));
+      });
       const map = {
         navLabelDashboard: _tUi('navDashboard'),
         navLabelLive: _tUi('navLive'),
         navLabelAnalyze: _tUi('navAnalyze'),
+        menuJourneyLabel: _tUi('menuJourney'),
+        menuModulesLabel: _tUi('menuModules'),
+        menuHistoryLabel: _tUi('menuHistory'),
+        menuStatsLabel: _tUi('menuStats'),
+        menuSettingsLabel: _tUi('menuSettings'),
+        menuAdminLabel: _tUi('menuAdmin'),
+        menuInstructorLabel: _tUi('menuInstructor'),
+        menuLogoutLabel: _tUi('menuLogout'),
+        topbarName: document.getElementById('topbarName')?.dataset?.loaded === '1'
+          ? null
+          : _tUi('loading'),
       };
       Object.entries(map).forEach(([id, text]) => {
+        if (text == null) return;
         const el = document.getElementById(id);
         if (el) el.textContent = text;
       });
+      const micLabel = document.getElementById('liveMicLabel');
+      if (micLabel && !(_liveRecorder && _liveRecorder.state === 'recording')) {
+        micLabel.textContent = _tUi('speak');
+      }
       const frBtn = document.getElementById('uiLangFr');
       const enBtn = document.getElementById('uiLangEn');
       if (frBtn) frBtn.classList.toggle('active', _uiLang === 'fr');
       if (enBtn) enBtn.classList.toggle('active', _uiLang === 'en');
       document.documentElement.lang = _uiLang;
+      _localizeUseCaseSelect();
+      _localizeStaticSelects();
+      if (typeof _applyUseCasePreset === 'function') {
+        _applyUseCasePreset({ preserveSelections: true });
+      } else {
+        _syncSessionLanguageSelect();
+      }
     }
 
     function _setUiLang(lang) {
@@ -1288,7 +1464,9 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             // Topbar dropdown
             const initials = (user.full_name || user.email).substring(0, 2).toUpperCase();
             document.getElementById('topbarAvatar').textContent = initials;
-            document.getElementById('topbarName').textContent = user.full_name || user.email.split('@')[0];
+            const _tbName = document.getElementById('topbarName');
+            _tbName.textContent = user.full_name || user.email.split('@')[0];
+            _tbName.dataset.loaded = '1';
             document.getElementById('dropdownAvatar').textContent = initials;
             document.getElementById('dropdownName').textContent = user.full_name || user.email;
             document.getElementById('dropdownEmail').textContent = user.email;
@@ -1754,7 +1932,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     }
 
     // ── Live session mode selector ────────────────────────────────
-    let _liveMode = 'pitch_qa'; // default
+    let _liveMode = 'full'; // default
     const _useCaseToVertical = {
       pitch: 'investor_pitch',
       recruitment: 'recrutement',
@@ -1766,46 +1944,50 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     const _useCasePresets = {
       pitch: {
         label: '🚀 Pitch / Présentation d\'idée',
+        labelEn: '🚀 Pitch / Idea presentation',
         description: 'Simuler un pitch devant un jury / investisseur IA',
+        descriptionEn: 'Simulate a pitch in front of an AI jury / investor',
         sessionModes: [
-          { value: 'solo', label: '🎤 Solo (pitch sans interruptions)' },
-          { value: 'qa', label: '💬 Q&A pur (sans pitch)' },
-          { value: 'full', label: '🎤💬 Pitch + Q&A' },
+          { value: 'solo', label: '🎤 Solo (pitch sans interruptions)', labelEn: '🎤 Solo (pitch, no interruptions)' },
+          { value: 'qa', label: '💬 Q&A pur (sans pitch)', labelEn: '💬 Q&A only (no pitch)' },
+          { value: 'full', label: '🎤💬 Pitch + Q&A', labelEn: '🎤💬 Pitch + Q&A' },
         ],
         aiAudienceTypes: [
-          { value: 'jury', label: '👥 Jury (sceptique, pose questions)', checked: true },
-          { value: 'investor', label: '💼 Investisseur (cherche ROI)', checked: true },
-          { value: 'coach', label: '🧑‍🏫 Coach (feedback bienveillant)', checked: false },
-          { value: 'public', label: '📢 Public / Audience', checked: false },
+          { value: 'jury', label: '👥 Jury (sceptique, pose questions)', labelEn: '👥 Jury (skeptical, asks questions)', checked: true },
+          { value: 'investor', label: '💼 Investisseur (cherche ROI)', labelEn: '💼 Investor (looks for ROI)', checked: true },
+          { value: 'coach', label: '🧑‍🏫 Coach (feedback bienveillant)', labelEn: '🧑‍🏫 Coach (supportive feedback)', checked: false },
+          { value: 'public', label: '📢 Public / Audience', labelEn: '📢 Public / Audience', checked: false },
         ],
         target: [
-          { value: 'instructor_live', label: '🧑‍🏫 Instructeur live (institution)' },
-          { value: 'investor', label: '💼 Investisseur Seed' },
-          { value: 'yc', label: '🚀 Y Combinator' },
-          { value: 'hec', label: '🤝 Incubateur partenaire (HEC / ESCP / ESSEC)' },
-          { value: 'station_f', label: '🏭 Station F / French Tech' },
-          { value: 'vc_series_a', label: '📈 VC Série A' },
-          { value: 'angel', label: '👼 Business Angel' },
-          { value: 'corporate', label: '🏢 Partenaire Corporate' },
+          { value: 'instructor_live', label: '🧑‍🏫 Instructeur live (institution)', labelEn: '🧑‍🏫 Live instructor (institution)' },
+          { value: 'investor', label: '💼 Investisseur Seed', labelEn: '💼 Seed investor' },
+          { value: 'yc', label: '🚀 Y Combinator', labelEn: '🚀 Y Combinator' },
+          { value: 'hec', label: '🤝 Incubateur partenaire (HEC / ESCP / ESSEC)', labelEn: '🤝 Partner incubator (HEC / ESCP / ESSEC)' },
+          { value: 'station_f', label: '🏭 Station F / French Tech', labelEn: '🏭 Station F / French Tech' },
+          { value: 'vc_series_a', label: '📈 VC Série A', labelEn: '📈 Series A VC' },
+          { value: 'angel', label: '👼 Business Angel', labelEn: '👼 Angel investor' },
+          { value: 'corporate', label: '🏢 Partenaire Corporate', labelEn: '🏢 Corporate partner' },
         ],
         goal: [
-          { value: 'seed', label: 'Levée Seed' },
-          { value: 'series_a', label: 'Levée Série A' },
-          { value: 'partnership', label: 'Partenariat incubateur / corporate' },
-          { value: 'competition', label: 'Concours / Hackathon' },
+          { value: 'seed', label: 'Levée Seed', labelEn: 'Seed raise' },
+          { value: 'series_a', label: 'Levée Série A', labelEn: 'Series A raise' },
+          { value: 'partnership', label: 'Partenariat incubateur / corporate', labelEn: 'Incubator / corporate partnership' },
+          { value: 'competition', label: 'Concours / Hackathon', labelEn: 'Competition / Hackathon' },
         ],
         stage: [
-          { value: 'idea', label: 'Idée / Pré-MVP' },
-          { value: 'mvp', label: 'MVP' },
-          { value: 'revenue', label: 'Revenus' },
-          { value: 'scale', label: 'Scale' },
+          { value: 'idea', label: 'Idée / Pré-MVP', labelEn: 'Idea / Pre-MVP' },
+          { value: 'mvp', label: 'MVP', labelEn: 'MVP' },
+          { value: 'revenue', label: 'Revenus', labelEn: 'Revenue' },
+          { value: 'scale', label: 'Scale', labelEn: 'Scale' },
         ],
         language: ['fr', 'en'],
-        defaults: { target: 'investor', goal: 'seed', stage: 'mvp', language: 'fr', sessionMode: 'full' },
+        defaults: { target: 'investor', goal: 'seed', stage: 'mvp', language: 'en', sessionMode: 'full' },
       },
       recruitment: {
         label: '✅ Recrutement / Entretien d\'embauche',
+        labelEn: '✅ Recruitment / Job interview',
         description: 'S\'entrainer pour des entretiens d\'embauche avec un panel IA',
+        descriptionEn: 'Practice job interviews with an AI panel',
         sessionModes: [
           { value: 'solo', label: '📝 Présentation seul' },
           { value: 'qa', label: '❓ Questions seul' },
@@ -1836,11 +2018,13 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           { value: 'executive', label: 'Executive' },
         ],
         language: ['fr', 'en'],
-        defaults: { target: 'hr', goal: 'shortlisting', stage: 'mid', language: 'fr', sessionMode: 'full' },
+        defaults: { target: 'hr', goal: 'shortlisting', stage: 'mid', language: 'en', sessionMode: 'full' },
       },
       sales_training: {
         label: '🛍️ Sales / Vente & Négociation',
+        labelEn: '🛍️ Sales / Negotiation',
         description: 'Simuler des appels commerciaux et des négociations avec des clients IA',
+        descriptionEn: 'Simulate sales calls and negotiations with AI buyers',
         sessionModes: [
           { value: 'solo', label: '🎤 Pitch produit seul' },
           { value: 'qa', label: '💬 Objections seul' },
@@ -1875,7 +2059,9 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       },
       presentation_coaching: {
         label: '📊 Présentation Interne / Exécutive',
+        labelEn: '📊 Internal / Executive presentation',
         description: 'Entrainez-vous aux présentations C-suite et board meetings',
+        descriptionEn: 'Practice C-suite and board presentations',
         sessionModes: [
           { value: 'solo', label: '🎤 Présentation seule' },
           { value: 'qa', label: '❓ Questions seules' },
@@ -1904,11 +2090,13 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           { value: 'all_hands', label: 'All Hands' },
         ],
         language: ['fr', 'en'],
-        defaults: { target: 'board', goal: 'board_readout', stage: 'decision_meeting', language: 'fr', sessionMode: 'full' },
+        defaults: { target: 'board', goal: 'board_readout', stage: 'decision_meeting', language: 'en', sessionMode: 'full' },
       },
       grande_ecole: {
         label: '🎓 Grande École / Oral académique',
+        labelEn: '🎓 Grande École / Academic oral',
         description: 'Préparer un grand oral, oraux d\'école de commerce, concours (HEC, ESSEC, Polytechnique…)',
+        descriptionEn: 'Prepare for grand oral, business school orals and concours (HEC, ESSEC, Polytechnique…)',
         sessionModes: [
           { value: 'solo', label: '🎤 Oral seul (sans interruption)' },
           { value: 'qa', label: '❓ Questions du jury' },
@@ -1941,7 +2129,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           { value: 'doctorat', label: 'Doctorat' },
         ],
         language: ['fr', 'en'],
-        defaults: { target: 'jury_concours', goal: 'oral_blanc', stage: 'cpge', language: 'fr', sessionMode: 'full' },
+        defaults: { target: 'jury_concours', goal: 'oral_blanc', stage: 'cpge', language: 'en', sessionMode: 'full' },
       },
     };
 
@@ -1969,18 +2157,106 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       }
     }
 
-    function _applyUseCasePreset() {
+    function _locLabel(item) {
+      if (!item) return '';
+      if (typeof item === 'string') return item;
+      if (_uiLang === 'en' && item.labelEn) return item.labelEn;
+      const base = item.label || item.labelEn || item.value || '';
+      if (_uiLang !== 'en') return base;
+      const frEn = {
+        '🧑‍🏫 Instructeur live (institution)': '🧑‍🏫 Live instructor (institution)',
+        '📝 Présentation seul': '📝 Presentation only',
+        '❓ Questions seul': '❓ Questions only',
+        '📝❓ Présentation + Questions': '📝❓ Presentation + Questions',
+        '👔 Interviewer technique': '👔 Technical interviewer',
+        '🧾 RH / Recruteur': '🧾 HR / Recruiter',
+        '🗂️ Manager du poste': '🗂️ Hiring manager',
+        '👥 Panel (plusieurs interviewers)': '👥 Panel (multiple interviewers)',
+        '🧾 RH / Talent Acquisition': '🧾 HR / Talent Acquisition',
+        '🎤 Pitch produit seul': '🎤 Product pitch only',
+        '💬 Objections seul': '💬 Objections only',
+        '🎤💬 Pitch + Objections': '🎤💬 Pitch + Objections',
+        '🤝 Prospect / Client potentiel': '🤝 Prospect / Potential client',
+        '🚫 Gatekeeper (sceptique)': '🚫 Gatekeeper (skeptical)',
+        'Traitement des objections': 'Objection handling',
+        'Négociation': 'Negotiation',
+        '🎤 Présentation seule': '🎤 Presentation only',
+        '❓ Questions seules': '❓ Questions only',
+        '🎤❓ Présentation + Questions': '🎤❓ Presentation + Questions',
+        '🎤 Oral seul (sans interruption)': '🎤 Oral only (no interruption)',
+        '❓ Questions du jury': '❓ Jury questions',
+        '🎤❓ Exposé + Questions': '🎤❓ Talk + Questions',
+        '👥 Jury (concours, examen)': '👥 Jury (exam / concours)',
+        '🧑‍🏫 Coach (feedback bienveillant)': '🧑‍🏫 Coach (supportive feedback)',
+        '📢 Public / Amphi': '📢 Audience / Lecture hall',
+        '🤨 Jury sceptique / Devil\'s advocate': '🤨 Skeptical jury / Devil\'s advocate',
+        '🏆 Jury concours grande école': '🏆 Grande école jury',
+        '📚 Professeur / Examinateur': '📚 Professor / Examiner',
+        'Concours grande école': 'Grande école concours',
+        'Soutenance de mémoire': 'Thesis defense',
+        'Oral blanc / entraînement': 'Mock oral / practice',
+        'Entretien de stage': 'Internship interview',
+        'Licence / Bachelor': 'Bachelor',
+        'Proctoring entretien': 'Interview proctoring',
+      };
+      return frEn[base] || base;
+    }
+
+    function _localizeUseCaseSelect() {
+      const sel = document.getElementById('ctxUseCase');
+      if (!sel) return;
+      const labels = {
+        pitch: _tUi('ucPitch'),
+        recruitment: _tUi('ucRecruit'),
+        sales_training: _tUi('ucSales'),
+        presentation_coaching: _tUi('ucPres'),
+        grande_ecole: _tUi('ucSchool'),
+      };
+      Array.from(sel.options).forEach((o) => {
+        if (labels[o.value]) o.textContent = labels[o.value];
+      });
+    }
+
+    function _localizeStaticSelects() {
+      const sector = document.getElementById('ctxSector');
+      if (sector) {
+        Array.from(sector.options).forEach((o) => {
+          if (o.value === 'other') o.textContent = _tUi('sectorOther');
+        });
+      }
+      const time = document.getElementById('ctxTimeLimit');
+      if (time) {
+        Array.from(time.options).forEach((o) => {
+          const secs = Number(o.value);
+          if (!secs) return;
+          const mins = Math.round(secs / 60);
+          const unit = mins === 1 ? _tUi('minute') : _tUi('minutes');
+          o.textContent = mins + ' ' + unit;
+        });
+      }
+    }
+
+    function _applyUseCasePreset(opts) {
+      const preserve = !!(opts && opts.preserveSelections);
       const useCase = document.getElementById('ctxUseCase')?.value || 'pitch';
       const preset = _useCasePresets[useCase] || _useCasePresets.pitch;
-       // Update title & description
-       const titleEl = document.getElementById('liveTabTitle');
-       const descEl = document.getElementById('liveTabDescription');
-       if (titleEl) titleEl.textContent = preset.label;
-       if (descEl) descEl.textContent = preset.description;
-     
-       _setSelectOptions('ctxTarget', preset.target, preset.defaults.target);
-      _setSelectOptions('ctxGoal', preset.goal, preset.defaults.goal);
-      _setSelectOptions('ctxStage', preset.stage, preset.defaults.stage);
+      const titleEl = document.getElementById('liveTabTitle');
+      const descEl = document.getElementById('liveTabDescription');
+      if (titleEl) titleEl.textContent = _locLabel({ label: preset.label, labelEn: preset.labelEn });
+      if (descEl) descEl.textContent = (_uiLang === 'en' && preset.descriptionEn) ? preset.descriptionEn : preset.description;
+
+      const mapOpts = (arr) => (arr || []).map((item) => {
+        if (typeof item === 'string') return item;
+        return { value: item.value, label: _locLabel(item) };
+      });
+
+      _setSelectOptions('ctxTarget', mapOpts(preset.target), preserve ? undefined : preset.defaults.target);
+      _setSelectOptions('ctxGoal', mapOpts(preset.goal), preserve ? undefined : preset.defaults.goal);
+      _setSelectOptions('ctxStage', mapOpts(preset.stage), preserve ? undefined : preset.defaults.stage);
+
+      const preferredLang = (_uiLang === 'en' || _uiLang === 'fr')
+        ? _uiLang
+        : (preset.defaults.language || 'en');
       _setSelectOptions(
         'ctxLanguage',
         preset.language.map(code => {
@@ -1995,14 +2271,22 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           };
           return { value: code, label: labels[code] || code };
         }),
-        preset.defaults.language,
+        preferredLang,
       );
-     
-       // Update session mode buttons
-       _updateSessionModeButtons(preset.sessionModes, preset.defaults.sessionMode);
-     
-       // Update AI audience type checkboxes
-       _updateAiAudienceTypes(preset.aiAudienceTypes);
+
+      const modeLabels = { solo: _tUi('modeSolo'), qa: _tUi('modeQa'), full: _tUi('modeFull') };
+      const modes = (preset.sessionModes || []).map((m) => ({
+        value: m.value,
+        label: modeLabels[m.value] || _locLabel(m),
+      }));
+      _updateSessionModeButtons(modes, preserve ? _liveMode : preset.defaults.sessionMode);
+
+      const audiences = (preset.aiAudienceTypes || []).map((a) => ({
+        value: a.value,
+        label: _locLabel(a),
+        checked: a.checked,
+      }));
+      _updateAiAudienceTypes(audiences);
     }
 
      function _updateSessionModeButtons(modes, defaultMode) {
@@ -2028,7 +2312,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
      
        const label = document.createElement('div');
        label.className = 'text-xs font-bold uppercase tracking-wider text-gray-500 mb-2';
-       label.textContent = 'Types d\'audience IA à simuler';
+       label.textContent = _tUi('liveAudienceTypes');
        container.appendChild(label);
      
        const checkboxes = document.createElement('div');
@@ -2218,7 +2502,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             video.classList.remove('hidden');
             document.getElementById('liveNoCamera').style.display = 'none';
         } catch(e) {
-            _liveLog('Accès caméra/micro refusé : ' + e.message, '#e55');
+            _liveLog((_uiLang === 'en' ? 'Camera/mic access denied: ' : 'Accès caméra/micro refusé : ') + e.message, '#e55');
             return;
         }
         const pitchScript = (document.getElementById('livePitchScript')?.value || '').trim();
@@ -2231,7 +2515,9 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const _ctxStage     = document.getElementById('ctxStage')?.value     || 'mvp';
         const _ctxSector    = document.getElementById('ctxSector')?.value    || 'saas';
         const _ctxTimeLimit = parseInt(document.getElementById('ctxTimeLimit')?.value || '120', 10);
-        const _ctxLanguage  = document.getElementById('ctxLanguage')?.value  || 'fr';
+        // Keep coach output language aligned with the UI language toggle.
+        _syncSessionLanguageSelect();
+        const sessionLanguage = document.getElementById('ctxLanguage')?.value || _uiLang || 'en';
         const _feedbackMode = document.getElementById('ttsToggle')?.checked ? 'text_and_audio' : 'text_only';
         const _ctxVertical  = _useCaseToVertical[_ctxUseCase] || 'investor_pitch';
          const _aiAudienceTypes = _getSelectedAiAudienceTypes();
@@ -2259,7 +2545,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                 stage: _ctxStage,
                 sector: _ctxSector,
                 time_limit_sec: _ctxTimeLimit,
-                language: _ctxLanguage,
+                language: sessionLanguage,
                 feedback_mode: _feedbackMode,
                  ai_audience_types: _aiAudienceTypes,
                  ai_num_voices: _aiNumVoices,
@@ -2446,12 +2732,12 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       const micBtn = document.getElementById('liveMicBtn');
       const micLabel = document.getElementById('liveMicLabel');
       if (micBtn) micBtn.disabled = true;
-      if (micLabel) micLabel.textContent = 'Analyse…';
+      if (micLabel) micLabel.textContent = _tUi('analyzing');
         const blob = new Blob(_liveChunks, { type: 'audio/webm' });
         const fd = new FormData();
         fd.append('audio', blob, 'turn.webm');
         fd.append('turn_kind', 'qa');
-        fd.append('language', document.getElementById('ctxLanguage')?.value || 'fr');
+        fd.append('language', document.getElementById('ctxLanguage')?.value || _uiLang || 'en');
         fd.append('feedback_mode', document.getElementById('ttsToggle')?.checked ? 'text_and_audio' : 'text_only');
         _liveLog('Transcription + analyse en cours…', '#888');
         try {
@@ -2470,7 +2756,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             const rebound = turn.coach_rebound || {};
             const transcript = (data.transcript || turn.transcript || '').trim();
             if (transcript) {
-              _liveLog('Toi : ' + transcript, '#132127');
+              _liveLog(_tUi('you') + ' : ' + transcript, '#132127');
               _setLiveTranscript(transcript);
             }
             const ack = (rebound.ack || '').trim();
@@ -2492,10 +2778,10 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
               }
             };
             if (ack || critique || advice || question) {
-              if (ack) _liveLog('Coach : ' + ack, '#17353b');
-              if (critique) _liveLog('Point faible : ' + critique, '#b45309');
-              if (advice) _liveLog('Conseil : ' + advice, '#0f766e');
-              if (question) _liveLog('Question : ' + question, '#17353b');
+              if (ack) _liveLog(_tUi('coach') + ' : ' + ack, '#17353b');
+              if (critique) _liveLog(_tUi('weakPoint') + ' : ' + critique, '#b45309');
+              if (advice) _liveLog(_tUi('advice') + ' : ' + advice, '#0f766e');
+              if (question) _liveLog(_tUi('question') + ' : ' + question, '#17353b');
 
               document.getElementById('liveCurrentQuestion').textContent = question || spoken;
               document.getElementById('liveQuestionOverlay').classList.remove('hidden');
@@ -2537,11 +2823,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             if (_liveMode === 'solo' || _liveMode === 'pitch_only') {
               if (micBtn) micBtn.classList.add('hidden');
               if (micLabel) micLabel.classList.add('hidden');
-              _liveLog('Mode Pitch seul : analyse terminée. Clique sur TERMINER pour voir tes résultats.', '#1b8f5f');
+              _liveLog(_tUi('pitchOnlyDone'), '#1b8f5f');
             } else {
               const hasQuestion = !document.getElementById('liveQuestionOverlay')?.classList.contains('hidden');
               if (micLabel) {
-                 micLabel.textContent = hasQuestion ? 'Répondre' : 'Parler';
+                 micLabel.textContent = hasQuestion ? _tUi('answer') : _tUi('speak');
               }
               // Auto-chain handles starting the mic — only animate, don't re-animate if auto-chain fired
               if (hasQuestion && micBtn && !(_liveRecorder && _liveRecorder.state === 'recording')) {
@@ -2616,7 +2902,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const badge = document.getElementById('liveModeBadge');
         if (badge) badge.classList.add('hidden');
         window.speechSynthesis?.cancel();
-        _liveLog('Session terminée. Chargement du bilan…', '#1b8f5f');
+        _liveLog(_tUi('sessionEnded'), '#1b8f5f');
         _liveSessionId = null;
         loadInstructorSchedule();
 
@@ -2636,7 +2922,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                     reportDiv.classList.remove('hidden');
                     _renderFullReport(data, reportDiv);
                     reportDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    _liveLog('Rapport complet affiché.', '#1b8f5f');
+                    _liveLog(_tUi('reportReady'), '#1b8f5f');
                 } else {
                     _liveLog('Bilan indisponible (pas de données côté serveur).', '#888');
                 }
@@ -2695,15 +2981,17 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     async function analyzeManualTranscript() {
         if (_analyzeInFlight) return;
         const text = (document.getElementById('manualTranscriptInput').value || '').trim();
-        if (!text) { alert('Colle d\'abord ton texte ci-dessus.'); return; }
+        if (!text) { alert(_uiLang === 'en' ? 'Paste your text above first.' : 'Colle d\'abord ton texte ci-dessus.'); return; }
         _showAnalyzeLoading();
         const fd = new FormData();
         fd.append('transcript', text);
+        fd.append('language', document.getElementById('ctxLanguage')?.value || _uiLang || 'en');
         await _doAnalyze(fd);
     }
 
     async function _doAnalyze(fd) {
         try {
+            if (!fd.has('language')) fd.append('language', document.getElementById('ctxLanguage')?.value || _uiLang || 'en');
             const res = await fetch('/api/analyze', { method: 'POST', body: fd });
             const data = await res.json();
             document.getElementById('analyzeLoading').classList.add('hidden');
@@ -2771,6 +3059,10 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const feedback = data.feedback || {};
         const plan = data.plan || {};
         const timeline = (isLive && Array.isArray(data.substance_timeline) && data.substance_timeline.length > 1) ? data.substance_timeline : null;
+        const dimNames  = {
+          problem: _tUi('dimProblem'), solution: _tUi('dimSolution'), market: _tUi('dimMarket'), traction: _tUi('dimTraction'),
+          business_model: _tUi('dimBusiness'), team: _tUi('dimTeam'), ask: _tUi('dimAsk'), unique_insight: _tUi('dimInsight'),
+        };
 
         // Fallback metrics: if backend stats are missing/zero but transcript exists,
         // derive a minimal set so the report does not show all zeros.
@@ -2818,12 +3110,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
         const fillerRatio = Number(stats.filler_ratio_pct || 0);
         const formeScore  = Math.round(Math.max(0, Math.min(100, 100 - fillerRatio * 2)));
-        const grade     = score >= 80 ? 'Excellent' : score >= 65 ? 'Bon' : score >= 45 ? 'Moyen' : 'À travailler';
+        const grade     = score >= 80 ? _tUi('gradeExcellent') : score >= 65 ? _tUi('gradeGood') : score >= 45 ? _tUi('gradeAverage') : _tUi('gradeWork');
         const gradeColor= score >= 80 ? '#1b8f5f' : score >= 65 ? '#2563eb' : score >= 45 ? '#dd5a2f' : '#ca3f3f';
         const gradeBg   = score >= 80 ? 'bg-green-50' : score >= 65 ? 'bg-blue-50' : score >= 45 ? 'bg-amber-50' : 'bg-red-50';
-        const srcLabels = { text: 'Texte manuel', file: 'Fichier vidéo', url: 'Lien YouTube', live: 'Session live' };
-        const metaParts = [srcLabels[data.source] || data.source, totalWords ? totalWords + ' mots' : '', turnCount ? turnCount + ' tours' : ''].filter(Boolean);
-        const dimNames  = { problem: 'Problème', solution: 'Solution', market: 'Marché', traction: 'Traction', business_model: 'Modèle éco.', team: 'Équipe', ask: 'Ask', unique_insight: 'Insight unique' };
+        const srcLabels = { text: _uiLang === 'en' ? 'Manual text' : 'Texte manuel', file: _uiLang === 'en' ? 'Video file' : 'Fichier vidéo', url: _uiLang === 'en' ? 'YouTube link' : 'Lien YouTube', live: _tUi('sourceLive') };
+        const metaParts = [srcLabels[data.source] || data.source, totalWords ? totalWords + (_uiLang === 'en' ? ' words' : ' mots') : '', turnCount ? turnCount + (_uiLang === 'en' ? ' turns' : ' tours') : ''].filter(Boolean);
         const dimIcons  = { problem: '🎯', solution: '💡', market: '🌍', traction: '📈', business_model: '💰', team: '👥', ask: '🙋', unique_insight: '🔮' };
 
         // ── Score header (always visible) ───────────────────────────────────
@@ -2832,7 +3123,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <div class="text-5xl font-display font-bold shrink-0" style="color:${gradeColor}">${score}<span class="text-xl text-gray-400 font-normal">/100</span></div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap mb-1">
-              <span class="text-base font-bold text-gray-900">Score Global</span>
+              <span class="text-base font-bold text-gray-900">${_tUi('scoreGlobal')}</span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${gradeBg}" style="color:${gradeColor}">${grade}</span>
             </div>
             <div class="text-xs text-gray-500">${metaParts.join(' · ')}</div>
@@ -2844,19 +3135,19 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         if (data.transcript) {
             const transcriptPreview = data.transcript.length > 450 ? `${data.transcript.slice(0, 450)}...` : data.transcript;
             html += `<div class="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Transcription disponible</h4>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">${_tUi('transcriptAvail')}</h4>
               <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">${transcriptPreview}</p>
-              ${data.transcript.length > 450 ? '<p class="text-xs text-gray-500 mt-2">Version complete accessible dans l\'onglet Forme.</p>' : ''}
+              ${data.transcript.length > 450 ? `<p class="text-xs text-gray-500 mt-2">${_tUi('transcriptFull')}</p>` : ''}
             </div>`;
         }
 
         // ── Tab nav pills ────────────────────────────────────────────────────
         const tabDefs = [
-            { id: 'synthese',  icon: '🎯', label: 'Synthèse'    },
-            { id: 'fond',      icon: '📊', label: 'Fond'        },
-            { id: 'forme',     icon: '🎙️', label: 'Forme'       },
-            { id: 'nonverbal', icon: '👁️', label: 'Non-verbal'  },
-            { id: 'plan',      icon: '🚀', label: 'Plan'        },
+            { id: 'synthese',  icon: '🎯', label: _tUi('tabSynth') },
+            { id: 'fond',      icon: '📊', label: _tUi('tabFond') },
+            { id: 'forme',     icon: '🎙️', label: _tUi('tabForme') },
+            { id: 'nonverbal', icon: '👁️', label: _tUi('tabNv') },
+            { id: 'plan',      icon: '🚀', label: _tUi('tabPlan') },
         ];
         html += `<div class="flex flex-wrap gap-1.5 border-b border-gray-100 pb-2">`;
         for (const t of tabDefs) {
@@ -2869,23 +3160,23 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         html += `<div id="rtp-synthese-${uid}" class="space-y-4">`;
 
         html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Vue d'ensemble — Radar</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">${_tUi('overviewRadar')}</h4>
           <div class="relative h-56"><canvas id="radar_${uid}"></canvas></div>
-          ${!hasNonverbal ? '<p class="text-xs text-gray-400 text-center mt-2">📷 Regard / Gestuelle / Posture non mesurés — soumets une vidéo ou active la webcam (session live)</p>' : ''}
+          ${!hasNonverbal ? `<p class="text-xs text-gray-400 text-center mt-2">📷 ${_tUi('nvMissingHint')}</p>` : ''}
         </div>`;
 
         const statItems = [
-            { label: 'Mots total',        value: totalWords || '—',                          icon: '📝' },
-            { label: 'Diversité lexicale', value: lexicalDiversityPct > 0 ? lexicalDiversityPct + '%' : '—', icon: '🔤' },
-            { label: 'Tics de langage',   value: fillerRatio + '%',   icon: '💬', alert: fillerRatio > 10 },
-            { label: 'Forme / Élocution', value: formeScore + '/100', icon: '🎙️' },
+            { label: _tUi('wordsTotal'),        value: totalWords || '—',                          icon: '📝' },
+            { label: _tUi('lexicalDiversity'), value: lexicalDiversityPct > 0 ? lexicalDiversityPct + '%' : '—', icon: '🔤' },
+            { label: _tUi('fillers'),   value: fillerRatio + '%',   icon: '💬', alert: fillerRatio > 10 },
+            { label: _tUi('formElocution'), value: formeScore + '/100', icon: '🎙️' },
             ...(isLive ? [
-              { label: 'Tours de parole', value: turnCount || '—',         icon: '🔄' },
-              { label: 'Mots / tour',     value: avgWordsPerTurn || '—', icon: '⚡' },
+              { label: _tUi('turns'), value: turnCount || '—',         icon: '🔄' },
+              { label: _tUi('wordsPerTurn'),     value: avgWordsPerTurn || '—', icon: '⚡' },
             ] : []),
         ];
         html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Indicateurs clés</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">${_tUi('keyIndicators')}</h4>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">`;
         for (const c of statItems) {
             html += `<div class="flex flex-col bg-gray-50 rounded-xl px-3 py-2.5 border border-gray-100">
@@ -2903,7 +3194,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const dimEntries = Object.entries(dimensions);
         if (dimEntries.length) {
             html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Dimensions YC — Contenu du Pitch</h4>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">${_tUi('dimYcTitle')}</h4>
               <div class="space-y-3">`;
             for (const [k, v] of dimEntries) {
                 const pct = Math.round(Number(v) || 0);
@@ -2924,8 +3215,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         }
 
         for (const s of [
-            { key: 'critical_points', label: '⚠️ Points critiques', bg: 'bg-red-50',   border: 'border-red-100'   },
-            { key: 'highlights',      label: '✅ Points forts',      bg: 'bg-green-50', border: 'border-green-100' },
+            { key: 'critical_points', label: '⚠️ ' + _tUi('criticalPoints'), bg: 'bg-red-50',   border: 'border-red-100'   },
+            { key: 'highlights',      label: '✅ ' + _tUi('strengths'),      bg: 'bg-green-50', border: 'border-green-100' },
         ]) {
             const items = Array.isArray(feedback[s.key]) ? feedback[s.key] : (feedback[s.key] ? [feedback[s.key]] : []);
             if (!items.length) continue;
@@ -2943,41 +3234,41 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const durationSec = data.duration_s || data.elapsed_seconds || null;
         const totalWordsForWpm = totalWords || 0;
         const wpmCalc = (durationSec && totalWordsForWpm) ? Math.round((totalWordsForWpm / durationSec) * 60) : null;
-        const wpmLabel = wpmCalc ? `${wpmCalc} mots/min` : '—';
+        const wpmLabel = wpmCalc ? `${wpmCalc} ${_tUi('wpmUnit')}` : '—';
         const wpmColor = wpmCalc ? (wpmCalc < 100 ? '#ca3f3f' : wpmCalc > 180 ? '#dd5a2f' : '#1b8f5f') : '#9ca3af';
-        const wpmTip = wpmCalc ? (wpmCalc < 100 ? 'Trop lent — accélère le rythme' : wpmCalc > 180 ? 'Trop rapide — respire davantage' : 'Rythme optimal ✓') : '';
+        const wpmTip = wpmCalc ? (wpmCalc < 100 ? _tUi('wpmSlow') : wpmCalc > 180 ? _tUi('wpmFast') : _tUi('wpmOk')) : '';
         const fillerCount = stats.filler_count || null;
         const weakMarkers = stats.weak_marker_count || null;
 
         html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Élocution & Expression</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">${_tUi('formeTitle')}</h4>
           <div class="flex items-center gap-3 mb-4">
             <span class="text-4xl font-bold shrink-0" style="color:${formeCol}">${formeScore}</span>
             <div class="flex-1">
-              <div class="text-xs text-gray-500 mb-1">Score Forme / Élocution</div>
+              <div class="text-xs text-gray-500 mb-1">${_tUi('formeScoreLabel')}</div>
               <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${formeScore}%;background:${formeCol}"></div></div>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">Mots total</div><div class="text-sm font-bold text-gray-800">${totalWords || '—'}</div></div>
-            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">Diversité lexicale</div><div class="text-sm font-bold text-gray-800">${lexicalDiversityPct > 0 ? lexicalDiversityPct + '%' : '—'}</div></div>
-            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">Tics de langage</div><div class="text-sm font-bold" style="color:${fillerRatio > 10 ? '#ca3f3f' : '#374151'}">${fillerRatio}%${fillerCount ? ' ('+fillerCount+' occ.)' : ''}</div></div>
-            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">Débit de parole</div><div class="text-sm font-bold" style="color:${wpmColor}">${wpmLabel}</div>${wpmTip ? `<div class="text-xs text-gray-400 mt-0.5">${wpmTip}</div>` : ''}</div>
-            ${avgWordsPerTurn ? `<div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">Mots / tour (live)</div><div class="text-sm font-bold text-gray-800">${avgWordsPerTurn}</div></div>` : ''}
-            ${weakMarkers != null ? `<div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">Marqueurs faibles</div><div class="text-sm font-bold" style="color:${weakMarkers > 3 ? '#ca3f3f' : '#374151'}">${weakMarkers} occ.</div></div>` : ''}
+            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">${_tUi('wordsTotal')}</div><div class="text-sm font-bold text-gray-800">${totalWords || '—'}</div></div>
+            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">${_tUi('lexicalDiversity')}</div><div class="text-sm font-bold text-gray-800">${lexicalDiversityPct > 0 ? lexicalDiversityPct + '%' : '—'}</div></div>
+            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">${_tUi('fillers')}</div><div class="text-sm font-bold" style="color:${fillerRatio > 10 ? '#ca3f3f' : '#374151'}">${fillerRatio}%${fillerCount ? ' ('+fillerCount+')' : ''}</div></div>
+            <div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">${_tUi('speechRate')}</div><div class="text-sm font-bold" style="color:${wpmColor}">${wpmLabel}</div>${wpmTip ? `<div class="text-xs text-gray-400 mt-0.5">${wpmTip}</div>` : ''}</div>
+            ${avgWordsPerTurn ? `<div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">${_tUi('wordsPerTurn')}</div><div class="text-sm font-bold text-gray-800">${avgWordsPerTurn}</div></div>` : ''}
+            ${weakMarkers != null ? `<div class="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100"><div class="text-xs text-gray-500">${_uiLang === 'en' ? 'Weak markers' : 'Marqueurs faibles'}</div><div class="text-sm font-bold" style="color:${weakMarkers > 3 ? '#ca3f3f' : '#374151'}">${weakMarkers}</div></div>` : ''}
           </div>
         </div>`;
 
         const advice = Array.isArray(feedback.concrete_advice) ? feedback.concrete_advice : (feedback.concrete_advice ? [feedback.concrete_advice] : []);
         if (advice.length) {
             html += `<div class="bg-amber-50 border border-amber-100 rounded-xl p-4">
-              <div class="text-xs font-bold text-gray-700 mb-2">💡 Conseils concrets</div>
+              <div class="text-xs font-bold text-gray-700 mb-2">💡 ${_tUi('concreteAdvice')}</div>
               <ul class="list-disc list-inside space-y-1">${advice.map(i => `<li class="text-sm text-gray-700">${i}</li>`).join('')}</ul>
             </div>`;
         }
         if (data.transcript) {
             html += `<details class="border border-gray-200 rounded-2xl overflow-hidden">
-              <summary class="cursor-pointer px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 bg-gray-50 hover:bg-gray-100 select-none list-none">📄 Transcription originale</summary>
+              <summary class="cursor-pointer px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 bg-gray-50 hover:bg-gray-100 select-none list-none">📄 ${_tUi('transcriptOrig')}</summary>
               <p class="text-sm text-gray-700 leading-relaxed p-4 max-h-52 overflow-y-auto whitespace-pre-wrap">${data.transcript}</p>
             </details>`;
         }
@@ -2987,14 +3278,14 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         html += `<div id="rtp-nonverbal-${uid}" class="space-y-4 hidden">`;
         if (hasNonverbal) {
             const nvItems = [
-                { key: 'eye_contact', label: 'Regard',    icon: '👁️', tip: 'Maintiens le regard caméra en continu. Objectif ≥ 70.' },
-                { key: 'gesture',     label: 'Gestuelle', icon: '🤲', tip: 'Gestes ouverts, synchronisés au discours. Objectif ≥ 65.' },
-                { key: 'posture',     label: 'Posture',   icon: '🧍', tip: 'Épaules droites et stables, pas de balancement. Objectif ≥ 70.' },
+                { key: 'eye_contact', label: _tUi('nvEye'), icon: '👁️', tip: _tUi('nvEyeTip') },
+                { key: 'gesture',     label: _tUi('nvGesture'), icon: '🤲', tip: _tUi('nvGestureTip') },
+                { key: 'posture',     label: _tUi('nvPosture'), icon: '🧍', tip: _tUi('nvPostureTip') },
             ];
             const srcLabel = nvSource ? nvSource.replace(/_/g, ' ') : '';
             html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Analyse Non-Verbale</h4>
-              ${srcLabel ? `<p class="text-xs text-gray-400 mb-4">Source : ${srcLabel}</p>` : '<div class="mb-4"></div>'}
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">${_tUi('nonverbalTitle')}</h4>
+              ${srcLabel ? `<p class="text-xs text-gray-400 mb-4">${_tUi('nvSource')} ${srcLabel}</p>` : '<div class="mb-4"></div>'}
               <div class="space-y-5">`;
             for (const nv of nvItems) {
                 const val = _nvGet(nv.key);
@@ -3020,18 +3311,15 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             html += `</div></div>`;
             if (timeline) {
                 html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">📈 Progression score au fil de la session</h4>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">📈 ${_tUi('nvProgress')}</h4>
                   <div class="relative h-36"><canvas id="timeline_${uid}"></canvas></div>
                 </div>`;
             }
         } else {
             html += `<div class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
               <span class="text-4xl block mb-3">📷</span>
-              <div class="text-sm font-semibold text-gray-700 mb-2">Aucune donnée non-verbale disponible</div>
-              <div class="text-xs text-gray-500 leading-relaxed">
-                • <strong>Session live</strong> : active la webcam avant de démarrer.<br>
-                • <strong>Analyse fichier</strong> : soumets une vidéo (mp4, webm…) — pas seulement de l'audio.
-              </div>
+              <div class="text-sm font-semibold text-gray-700 mb-2">${_tUi('nvNoneTitle')}</div>
+              <div class="text-xs text-gray-500 leading-relaxed">${_tUi('nvNoneBody')}</div>
             </div>`;
         }
         html += `</div>`; // end nonverbal
@@ -3041,13 +3329,13 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const weaknesses = plan.weakness_ranking || [];
         if (weaknesses.length) {
             html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">🎯 Priorités d'entraînement</h4>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">🎯 ${_tUi('planPriorities')}</h4>
               <div class="space-y-2">`;
             for (const w of weaknesses.slice(0, 5)) {
                 const sev = w.severity_index || 0;
                 const sevCol = sev >= 0.7 ? '#ca3f3f' : sev >= 0.4 ? '#dd5a2f' : '#1b8f5f';
                 const dLabel = dimNames[w.dimension] || (w.dimension || '').replace(/_/g, ' ');
-                const gap = w.rubric_gap != null ? ` — manque ${Math.abs(Math.round(w.rubric_gap))} pts` : '';
+                const gap = w.rubric_gap != null ? ` — ${_tUi('planGap', { n: Math.abs(Math.round(w.rubric_gap)) })}` : '';
                 html += `<div class="flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2.5 border border-gray-100">
                   <span class="text-lg shrink-0">${dimIcons[w.dimension] || '•'}</span>
                   <span class="text-sm font-medium text-gray-900 flex-1">${dLabel}${gap}</span>
@@ -3059,7 +3347,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             const training = plan.targeted_training || [];
             if (training.length) {
                 html += `<div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">💪 Exercices ciblés</h4>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">💪 ${_tUi('planExercises')}</h4>
                   <div class="space-y-3">`;
                 for (const t of training.slice(0, 4)) {
                     const exs = (t.exercises || []).slice(0, 3);
@@ -3076,12 +3364,12 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const nextSteps = Array.isArray(feedback.next_steps) ? feedback.next_steps : (feedback.next_steps ? [feedback.next_steps] : []);
         if (nextSteps.length) {
             html += `<div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
-              <div class="text-xs font-bold text-gray-700 mb-2">🚀 Prochaines étapes</div>
+              <div class="text-xs font-bold text-gray-700 mb-2">🚀 ${_tUi('nextSteps')}</div>
               <ul class="list-disc list-inside space-y-1">${nextSteps.map(i => `<li class="text-sm text-gray-700">${i}</li>`).join('')}</ul>
             </div>`;
         }
         if (!weaknesses.length && !nextSteps.length) {
-            html += `<p class="text-sm text-gray-500 text-center py-8">Plan non disponible pour les analyses texte uniquement.</p>`;
+            html += `<p class="text-sm text-gray-500 text-center py-8">${_tUi('planUnavailable')}</p>`;
         }
         html += `</div>`; // end plan
         html += `</div>`; // end wrapper
@@ -3095,16 +3383,18 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
                 new Chart(radarEl, {
                     type: 'radar',
                     data: {
-                        labels: ['Fond/Contenu', 'Forme/Élocution', 'Regard', 'Gestuelle', 'Posture'],
+                        labels: _uiLang === 'en'
+                          ? ['Content', 'Delivery', 'Eye contact', 'Gestures', 'Posture']
+                          : ['Fond/Contenu', 'Forme/Élocution', 'Regard', 'Gestuelle', 'Posture'],
                         datasets: [{
-                            label: 'Vous',
+                            label: _tUi('you'),
                             data: [score, formeScore, eyeScore ?? 0, gestureScore ?? 0, postureScore ?? 0],
                             backgroundColor: 'rgba(27,143,95,0.15)',
                             borderColor: '#1b8f5f',
                             pointBackgroundColor: '#1b8f5f',
                             borderWidth: 2,
                         }, {
-                            label: 'Objectif YC',
+                            label: _tUi('ycTarget'),
                             data: [85, 80, 80, 75, 80],
                             backgroundColor: 'rgba(156,163,175,0.08)',
                             borderColor: 'rgba(156,163,175,0.5)',

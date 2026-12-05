@@ -5533,22 +5533,22 @@ def api_analyze_pitch():
         # Don't reject — run analysis on what we have.
 
     # ── 4. Content analysis + feedback ────────────────────────────────────
+    analyze_lang = _normalize_coach_language(
+        request.form.get("language") or (request.get_json(silent=True) or {}).get("language")
+    )
+    if analyze_lang == "auto":
+        analyze_lang = "en"
     try:
-        from src.scripts.populate_raw_from_youtube import _content_analysis, _llm_feedback_fallback
-        content = _content_analysis(transcript)
-        feedback = _llm_feedback_fallback(transcript, content)
-        dimensions = {
-            "problem":        content.problem,
-            "solution":       content.solution,
-            "market":         content.market,
-            "traction":       content.traction,
-            "business_model": content.business_model,
-            "team":           content.team,
-            "ask":            content.ask,
-            "unique_insight": content.unique_insight,
-        }
-        substance_score = content.substance_score
-        evidence = getattr(content, "evidence", {}) or {}
+        from src.dashboard.coach_live import _analyze_transcript_content
+
+        payload, feedback = _analyze_transcript_content(transcript, language=analyze_lang)
+        dimensions = dict(payload.get("dimensions") or {})
+        substance_score = float(payload.get("substance_score") or 0.0)
+        evidence = dict(payload.get("evidence") or {})
+        if not feedback:
+            from src.dashboard.coach_live import build_grounded_written_feedback
+
+            feedback = build_grounded_written_feedback(transcript, dimensions, language=analyze_lang)
     except Exception:
         # Lexical fallback
         words = re.findall(r"\b\w+\b", transcript.lower())
@@ -5556,12 +5556,20 @@ def api_analyze_pitch():
         dimensions = {k: 50.0 for k in
                       ["problem","solution","market","traction","business_model","team","ask","unique_insight"]}
         substance_score = min(100.0, 20.0 + unique_words * 0.8)
-        feedback = {
-            "critical_points": ["Analyse LLM indisponible – résultats approchés."],
-            "concrete_advice": ["Ajoute des chiffres et un cas client concret."],
-            "highlights":      ["Transcription obtenue avec succès."],
-            "next_steps":      ["Réessaie avec un modèle LLM configuré pour un scoring précis."],
-        }
+        if _is_french_coach_language(analyze_lang):
+            feedback = {
+                "critical_points": ["Analyse LLM indisponible – résultats approchés."],
+                "concrete_advice": ["Ajoute des chiffres et un cas client concret."],
+                "highlights":      ["Transcription obtenue avec succès."],
+                "next_steps":      ["Réessaie avec un modèle LLM configuré pour un scoring précis."],
+            }
+        else:
+            feedback = {
+                "critical_points": ["LLM analysis unavailable – approximate results."],
+                "concrete_advice": ["Add numbers and a concrete customer case."],
+                "highlights":      ["Transcript captured successfully."],
+                "next_steps":      ["Retry with an LLM configured for precise scoring."],
+            }
         evidence = {}
 
     # ── 5. Compute vertical_score (40 % form proxy + 60 % substance) ──────
