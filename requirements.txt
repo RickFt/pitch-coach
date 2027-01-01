@@ -16,7 +16,7 @@ scikit-learn>=1.5.0
 sentence-transformers>=3.0.1
 
 # ─── Audio / video processing (local nonverbal analysis) ─────────────────────
-opencv-python-headless>=4.10.0
+opencv-python-headless>=5.1.0.95
 mediapipe>=0.10.0
 
 # ─── Cloud storage (optional S3) ──────────────────────────────────────────────
