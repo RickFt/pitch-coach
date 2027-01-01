@@ -44,4 +44,4 @@ python-dotenv>=1.0.0
 
 # Security
 bcrypt>=4.1.0
-flask-limiter>=3.5.0
+flask-limiter>=4.1.1
