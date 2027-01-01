@@ -11,7 +11,7 @@ gevent>=24.0.0
 gevent-websocket>=0.10.1
 
 # ─── Data / ML ────────────────────────────────────────────────────────────────
-numpy>=1.26.0
+numpy>=2.4.6
 scikit-learn>=1.5.0
 sentence-transformers>=3.0.1
 
